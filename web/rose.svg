@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340" fill="none" stroke="#d7c494" stroke-width=".8">
+ <defs>
+  <path id="needle" d="M0-100 12-12 0 0-12-12Z M0-100V0"/>
+  <g id="cross"><use href="#needle"/><use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/></g>
+  <g id="ray"><path d="M0-280V280M-280 0H280M-200-200 200 200M-200 200 200-200"/></g>
+ </defs>
+ <g transform="translate(180 170)">
+  <use href="#ray"/><use href="#ray" transform="rotate(22.5)" stroke-width=".4"/>
+  <circle r="66"/><circle r="70"/><circle r="86" stroke-dasharray="1 4"/>
+  <circle r="110"/><circle r="113"/><circle r="138" stroke-dasharray="2 6"/>
+  <circle r="48"/>
+  <use href="#cross" transform="rotate(45) scale(.63)"/>
+  <use href="#cross" stroke-width="1.7"/>
+  <circle r="7" fill="#d7c494"/>
+ </g>
+ <path d="M-8 240Q146-20 340 118M-10 200Q146 320 310 70M80-10 163 330M144-10 1 300M30 250 300 300" stroke-width=".5"/>
+</svg>

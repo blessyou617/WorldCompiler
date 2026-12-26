@@ -4,6 +4,8 @@ Start with whatever the user gives you. Handle research, evidence organization a
 
 The [constitution](constitution.md) sets the principles. The [base map agreement](base-map.md) describes what to deliver. See [Lanwan](../examples/lanwan/README.md) for a small rehearsal.
 
+To involve the owner during research, open or create the project in the [local workbench](workbench.md) and return the project link. Its [AI interface](agent-api.md) records actual source receipts, analysis, evidence, requests and activity. Keep the geographic handoff separate from the research inventory.
+
 ## A. Identify the world and review prior work
 
 | Starting point | First actions |

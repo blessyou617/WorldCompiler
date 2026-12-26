@@ -37,7 +37,11 @@ class Repository(unittest.TestCase):
         entries = {ROOT / "README.md": "docs/mapping-guide.md", ROOT / "AGENTS.md": "docs/constitution.md"}
         for page in entries:
             self.assertTrue(page.is_file(), page)
-        for page in ROOT.rglob("*.md"):
+        # Local projects may contain private uploads, including unrelated Markdown.
+        pages = list(ROOT.glob("*.md"))
+        for folder in ("docs", "examples"):
+            pages.extend((ROOT / folder).rglob("*.md"))
+        for page in pages:
             links = re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8"))
             for link in links:
                 if "://" not in link:

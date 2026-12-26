@@ -1,0 +1,26 @@
+# The local workbench and the future shared index
+
+The founder chose a combined model. A person's own AI does research, computation and development locally. A reusable browser workbench shows that work and lets the owner contribute. A future public website can help people find projects and collaborate. A world must remain readable and useful if the website disappears. The [twelve founding decisions](constitution.md) still apply.
+
+## One project, two readers
+
+Start from a name or a brief. Make a local working project available immediately. The owner and their AI should see the same inventory, open questions, evidence, activity and decisions. Give an incoming AI a stable world identifier and a readable manifest to find the relevant records without opening large assets. A project name alone does not establish identity, continuity or community recognition.
+
+The browser should let someone answer four questions quickly.
+
+1. **What do we have?** Show the source, version, provenance and access limits. Distinguish receipt, analysis, evidence checks and map adoption. A check mark after upload confirms receipt only. Track duplicate bytes separately from retellings of a common source.
+2. **What do we need?** Show precise requests with attempts, impact and work that can continue. Let the owner supply a file, link or note, defer, or say it is unavailable. Remember that response. Suppress repeated requests and let people make unsolicited contributions.
+3. **What is happening?** Record actual actions and outcomes with times. Report completed tasks out of known tasks and reviewed records out of available records. Never extrapolate a percentage of an undiscovered world. Distinguish activity, waiting, errors and idle time. An interrupted AI must not look permanently active.
+4. **Where can I help?** Keep a coverage report alongside a task list. A missing source, a source awaiting analysis, an unresolved geographic conflict and an independent check call for different work. Record dependencies, useful evidence and completion criteria. Preserve the parent and separate additions from proposed revisions.
+
+As geography becomes available, provide regional views of evidence, inference, simulation, original design, unknowns and disputes. Show adoption independently. For layered settings keep uncertain alignments open and represent conditional access separately from physical distance. Never invent a map to populate an empty screen.
+
+## Local first, discovery later
+
+The merged local stage includes the data contract, owner interface and a way for a local AI to update progress. It must work offline without an account, hosted model, central database or key. A local link is for the same machine. Closing a tab should not destroy a project. Reading local records must not require running the UI. Private files stay out of version control.
+
+Later, let owners opt into sharing selected records. Keep asset access, metadata visibility and permission to reuse separate. A shared manifest can identify the edition, analyzed extent and claim references without distributing private files. A received copy can still be reviewed locally. Never assume permission from a public URL or upload raw materials by default.
+
+The future index should support multilingual names, aliases, scope, continuity, project type, version, contributor credits, provenance, review history and a manifest location. Separate a recognized shared baseline, a research project, a personal fork and a world inspired by another. Popularity and creation date do not decide recognition. The index points to owner- or community-hosted projects. It need not host their assets.
+
+An incoming AI will search the index and other sources, audit candidates, inspect coverage and open work, compare the user's authorized material, and propose a contribution from a working copy. Publication, identity, authorization, approval and recovery rules need a separate collaboration trial. No public discovery, synchronization or submission service belongs in the local release.

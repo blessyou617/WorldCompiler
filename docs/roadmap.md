@@ -4,6 +4,8 @@ Imagine giving an AI a world name today and handing the work to another author y
 
 The durable product is a method and a growing body of geography that survives changes of tools and collaborators. Users bring their own AI. WorldCompiler supplies guidance, conventions, reusable map results and, over time, interfaces for tools and contributions. The [constitution](constitution.md) sets priorities. [Project status](status.md) records what has actually been tested.
 
+The [product direction](product.md) combines a local workbench driven by the owner's AI with a later, optional public discovery service. The founder merged project records and the browser interface into one delivery. The original format comparison remains a research question.
+
 ## Sequence of work
 
 The stages below describe intent. Each later stage needs evidence from the preceding work. A stage does not imply a release, deadline or implementation commitment.
@@ -11,9 +13,10 @@ The stages below describe intent. Each later stage needs evidence from the prece
 | Stage | Work | Evidence needed to advance |
 | --- | --- | --- |
 | 1 · Establish the method | Document the decisions, write an executable field guide and define the minimum geographic handoff. Exercise them on Lanwan. | A fresh reader restores the frozen geography, reproduces the route and depth, fills a gap, protects the disputed coordinate and asks for exactly the missing material. |
-| 2 · Challenge the method | Use a second, materially different original example or authorized user material. Have a different model work from the repository alone. | Record where it fails or needs outside explanation. Test harder questions such as changing periods, independent scale clues, uneven resolution, adjoining terrain or disputed inheritance. Revise the method against observed failures. |
-| 3 · Choose representations and tools | Compare existing standards, readers, reusable data and community algorithms against the examples. Prototype adapters only where the evidence warrants them. | Round-trip identity, datums, uncertainty, partial surfaces, evidence and change history across tools. Document tradeoffs, attribution, permissions and remaining loss. |
-| 4 · Validate collaboration | Exercise independent contributions, review, conflict resolution, release and restoration against a shared map. Test suitable open-source components and a public entry point that starts with a world name. | Newcomers can find the accepted version, submit additions or corrections and verify what changed. Maintainers can recover an earlier version with its provenance and dependencies. |
+| 2 + 3 · Local project and workbench | Combine machine-readable project records and a local web interface. Try an original second case. Track sources, coverage, requests, tasks, evidence and live activity. | Create a world by name. Supply material, distinguish receipt from review, find outstanding work, see changes from a local AI and recover after restart. No public service required. |
+| 4 · Validate collaboration | Have another model take over a local copy. Exercise independent contributions, review, conflict resolution, release and restoration. Test changing periods, adjoining terrain and uneven accuracy. | Track where the method needs outside explanation. Reconcile competing proposals against a preserved baseline without exposing private assets. |
+| 5 · Optional world index | Offer opt-in discovery, multilingual search, scope and version matching, public manifests and a contribution entry point. | Discover and review an existing project, distinguish forks from recognized baselines and keep local projects usable when the index is offline. |
+| Geographic tooling | Compare existing standards, readers, reusable data and community algorithms against the examples. Prototype adapters where needed. | Round-trip identity, datums, uncertainty, partial surfaces, evidence and change history across tools. Document tradeoffs, attribution, permissions and remaining loss. |
 | Longer horizon · Explore and simulate | Refine regions where needed for continuous travel. Connect terrain, hydrology, ecology, settlements and engine adapters. Explore first-person travel, VR, autonomous inhabitants and evolving civilizations. | Independent readers agree on positions, gradients, water and access. Local edits and simulated histories remain traceable to their starting geography and time. |
 
 ## Decisions to leave open

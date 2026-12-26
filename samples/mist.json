@@ -1,0 +1,256 @@
+{
+  "name": "雾潮群岛",
+  "description": "灰岬的灯火刚透过晨雾，早潮已淹没了两岛之间的石路。",
+  "actions": [
+    {
+      "action": "source",
+      "kind": "note",
+      "family": "primary",
+      "title": "灰岬守灯簿",
+      "edition": "春汛卷",
+      "text": "初九。灯塔立在灰岬北面的海崖上。清早换灯芯，从窗里看见送油船绕过钟礁，拐进了西水道。\n初十。雾一整天没散，船靠岸时才听见橹响。"
+    },
+    {
+      "action": "task",
+      "kind": "task",
+      "title": "核对送油船进港的顺序",
+      "priority": "normal",
+      "detail": "从守灯簿中找出船经过的地标，按先后排列，记下日期和观察地点。"
+    },
+    {
+      "action": "analyze",
+      "source_id": "$s0",
+      "summary": "初九从塔窗看得见送油船绕礁进水道。初十只听见橹声，无法判断船走的是哪条水道。"
+    },
+    {
+      "action": "claim",
+      "source_id": "$s0",
+      "locator": "初九条，首句",
+      "basis": "statement",
+      "text": "灰岬灯塔坐落在岬角北侧的海崖上。"
+    },
+    { "action": "review", "claim_id": "$c0", "status": "verified" },
+    {
+      "action": "claim",
+      "source_id": "$s0",
+      "locator": "初九条，塔窗所见",
+      "basis": "statement",
+      "text": "初九清晨，送油船先绕过钟礁，再驶入西水道。"
+    },
+    { "action": "review", "claim_id": "$c1", "status": "verified" },
+    { "action": "task_status", "task_id": "$t0", "status": "done" },
+    {
+      "action": "source",
+      "kind": "note",
+      "family": "visual",
+      "title": "归帆号进港图抄记",
+      "edition": "船长手绘本",
+      "text": "图上方为北。西水道入口处，钟礁和灰岬灯塔画在同一条东西线上，礁在塔西。下沿的比例尺被海水洇成了一团。"
+    },
+    {
+      "action": "source",
+      "kind": "note",
+      "family": "visual",
+      "title": "灰岬巡检图抄记",
+      "edition": "守灯室挂图",
+      "text": "顺着指北针看，钟礁在灰岬灯塔西北。塔基东侧标着一口旧井。图角只剩“据建塔测绘图”六个字，年份和比例尺都缺了。"
+    },
+    {
+      "action": "task",
+      "kind": "task",
+      "title": "比对两张旧图上的钟礁",
+      "priority": "high",
+      "detail": "分别记录钟礁相对灯塔的方位。找到可供两图对照的测点后再尝试叠图，保留方位不合的记录。"
+    },
+    { "action": "task_status", "task_id": "$t1", "status": "doing" },
+    {
+      "action": "analyze",
+      "source_id": "$s1",
+      "summary": "据抄记可读出钟礁与灯塔的相对方向。比例尺模糊，无法量出礁离岸有多远。"
+    },
+    {
+      "action": "claim",
+      "source_id": "$s1",
+      "locator": "西水道入口，东西线",
+      "basis": "statement",
+      "text": "钟礁在灰岬灯塔正西。"
+    },
+    {
+      "action": "analyze",
+      "source_id": "$s2",
+      "summary": "巡检图抄记把钟礁放在西北方，与归帆号进港图不合。两图尚未对齐，旧井可以作为查找原图的线索。"
+    },
+    {
+      "action": "claim",
+      "source_id": "$s2",
+      "locator": "抄记首句，钟礁方位",
+      "basis": "statement",
+      "text": "钟礁在灰岬灯塔西北。"
+    },
+    { "action": "review", "claim_id": "$c2", "status": "disputed" },
+    { "action": "review", "claim_id": "$c3", "status": "disputed" },
+    {
+      "action": "claim",
+      "source_id": "$s2",
+      "locator": "塔基旁的井位标记",
+      "basis": "statement",
+      "text": "旧井在灰岬灯塔的塔基以东。"
+    },
+    {
+      "action": "task",
+      "kind": "task",
+      "title": "估算西水道的航程",
+      "priority": "normal",
+      "detail": "等钟礁的位置和图上比例尺有了依据，再沿送油船的航线分段量距。"
+    },
+    { "action": "task_status", "task_id": "$t2", "status": "deferred" },
+    {
+      "action": "source",
+      "kind": "note",
+      "family": "community",
+      "title": "岛民合编地名笺",
+      "edition": "梨岛篇",
+      "text": "银线。梨岛人这么叫盐渡那条石路，月亮一照，湿漉漉的石头就亮了。第三根石桩的说法见《盐渡看渡手记》春汛初九条。"
+    },
+    {
+      "action": "task",
+      "kind": "request",
+      "title": "《盐渡看渡手记》初九页",
+      "priority": "normal",
+      "detail": "地名笺只提到第三根石桩。请补上春汛初九那一页，看看过路人从哪座岛出发，又在哪座岛上岸。"
+    },
+    {
+      "action": "source",
+      "task_id": "$t3",
+      "kind": "note",
+      "family": "primary",
+      "title": "盐渡看渡手记",
+      "edition": "春汛初九页",
+      "text": "水退到第三根石桩的白线时，挑盐的从梨岛上了石路，一路走到青麦岛。回潮时，路中间那一截最先没入水里。"
+    },
+    {
+      "action": "analyze",
+      "source_id": "$s4",
+      "summary": "初九有人从梨岛步行到青麦岛。手记没有写过路的时刻，单凭这一天还定不出每天能走多久。"
+    },
+    {
+      "action": "claim",
+      "source_id": "$s4",
+      "locator": "初九页，挑盐人行程",
+      "basis": "statement",
+      "text": "盐渡石路连接梨岛和青麦岛。"
+    },
+    { "action": "review", "claim_id": "$c5", "status": "verified" },
+    {
+      "action": "claim",
+      "source_id": "$s4",
+      "locator": "初九页，回潮记录",
+      "basis": "statement",
+      "text": "初九涨潮时，石路中段最先被淹。"
+    },
+    { "action": "review", "claim_id": "$c6", "status": "verified" },
+    {
+      "action": "claim",
+      "source_id": "$s4",
+      "locator": "初九页，第三根石桩",
+      "basis": "inference",
+      "text": "退潮时，第三根石桩上的白线或许能用来判断整条石路是否已经露出水面。"
+    },
+    { "action": "task_status", "task_id": "$t3", "status": "done" },
+    {
+      "action": "task",
+      "kind": "task",
+      "title": "查清“银线”这个地名的来历",
+      "priority": "normal",
+      "detail": "核对地名笺和看渡手记，分清哪些说法出自同一条记载，再找青麦岛一侧的叫法。"
+    },
+    {
+      "action": "task",
+      "kind": "request",
+      "title": "盐渡石路春汛观测表",
+      "priority": "high",
+      "detail": "初九手记有水位，没记时刻。请补几天的观测表，列出石桩白线露出、石路全段露出和再次被淹的时间，方便估算每天能通行多久。"
+    },
+    {
+      "action": "source",
+      "kind": "note",
+      "family": "analog",
+      "title": "潮间带石路对照提纲",
+      "text": "找一条退潮时能步行过海的石路，留意潮尺设在哪儿、哪一段先漫水。只借鉴记录方法，岛上的潮时还要看盐渡自己的观测。"
+    },
+    {
+      "action": "coverage",
+      "family": "primary",
+      "status": "partial",
+      "detail": "已核对守灯簿的两天记录和看渡手记初九页。船行顺序和石路两端有据可查，通行时段待补。"
+    },
+    {
+      "action": "coverage",
+      "family": "community",
+      "status": "unchecked",
+      "detail": "已收录梨岛地名笺。“银线”的用法尚待核对，石桩的记载可能沿用了看渡手记。"
+    },
+    {
+      "action": "coverage",
+      "family": "analog",
+      "status": "unchecked",
+      "detail": "目前只有石路对照提纲，尚未选取实地案例。"
+    },
+    {
+      "action": "task",
+      "kind": "task",
+      "title": "辨认青麦岛速写的视角",
+      "priority": "normal",
+      "detail": "从画背题字确认画者站在哪里、朝哪边看。把画面里能认出的地标和猜测的位置分开记录。"
+    },
+    {
+      "action": "source",
+      "kind": "note",
+      "family": "visual",
+      "title": "青麦岛归航速写题记",
+      "edition": "船工画册第七页",
+      "text": "画背题字“站在青麦岛南岸，向北望”。画面下沿是一排倒扣的小船。两座圆丘之间露出磨坊的风叶，墙身藏在树后。"
+    },
+    {
+      "action": "analyze",
+      "source_id": "$s6",
+      "summary": "题字给出了朝向。风叶出现在两座圆丘之间，磨坊可能就在山坳里，也可能隔着更远的一道坡。"
+    },
+    {
+      "action": "coverage",
+      "family": "visual",
+      "status": "partial",
+      "detail": "已读两份旧图抄记和一篇速写题记，尚未见原图。钟礁方位有分歧，磨坊远近也无法从题记判断。"
+    },
+    {
+      "action": "claim",
+      "source_id": "$s6",
+      "locator": "第七页，画背题字",
+      "basis": "statement",
+      "text": "画者在青麦岛南岸向北眺望。"
+    },
+    { "action": "review", "claim_id": "$c8", "status": "verified" },
+    {
+      "action": "claim",
+      "source_id": "$s6",
+      "locator": "第七页，风叶的位置",
+      "basis": "statement",
+      "text": "从画者的位置望去，磨坊的风叶出现在两座圆丘之间。"
+    },
+    {
+      "action": "claim",
+      "source_id": "$s6",
+      "locator": "第七页，风叶与山丘的相对位置",
+      "basis": "inference",
+      "text": "磨坊可能建在两座圆丘之间的山坳里。"
+    },
+    { "action": "task_status", "task_id": "$t6", "status": "done" },
+    {
+      "action": "task",
+      "kind": "request",
+      "title": "灰岬灯塔旧测绘图",
+      "priority": "high",
+      "detail": "进港图把钟礁画在灯塔正西，巡检图却画在西北。请补上巡检图提到的建塔测绘图，保留年份和比例尺，方便对齐两图、核实礁位。"
+    }
+  ]
+}
