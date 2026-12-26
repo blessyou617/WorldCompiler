@@ -1,0 +1,58 @@
+{
+  "world": { "id": "lanwan", "name": "岚湾", "period": "Unspecified, single exercise setting" },
+  "version": "lanwan-v1",
+  "parent": null,
+  "contributor": "WorldCompiler first mapping exercise",
+  "adoption": "Assumed approved and frozen for the rehearsal only",
+  "basis": "Claim references resolve in evidence.json. Copied values are direct statements. Calculations are inferences. A null value is unknown. Omitted surface types do not apply to that sample kind.",
+  "frame": {
+    "claim": "frame",
+    "model": "local plane",
+    "origin": "P1",
+    "axes": ["east", "north"],
+    "unit": "m",
+    "vertical_positive": "up",
+    "zero": "mean sea level",
+    "assumption": "All sounding elevations use the survey datum. No global transformation is known."
+  },
+  "coverage": {
+    "located_bounds_xy_m": [[0, 0], [6000, 4000]],
+    "resolution": "Two places, one route vertex and two straight segments. Three unlocated cross-section samples. No grid, interpolation or continuous terrain.",
+    "uncertainty": "Measurement errors and sampling intervals unspecified. Route elevations, relief, slope, access away from the walk and positions between soundings are unknown."
+  },
+  "points": {
+    "P1": { "name": "岩港", "aliases": ["Yangang"], "xy_m": [0, 0], "claim": "yangang" },
+    "P2": { "name": "松渡", "aliases": ["Songdu"], "xy_m": [6000, 0], "claim": "songdu" },
+    "W1": { "kind": "test route turn", "xy_m": [3000, 4000], "claim": "bend" }
+  },
+  "route": {
+    "id": "R1",
+    "via": ["P1", "W1", "P2"],
+    "geometry_claim": "bend",
+    "journey_claims": ["walk", "retelling"],
+    "independent_check": "order",
+    "assumptions": "Apply the logged walk to the test polyline. Sum planar straight segments, ignoring slope. No stops, so elapsed time equals moving time.",
+    "inference": {
+      "endpoint_km": 6,
+      "path_km": 10,
+      "speed_kmh": 5,
+      "method": "Euclidean endpoint separation and segment sum in metres divided by 1000. Divide path kilometres by walk hours. Endpoint separation cannot replace the path. Speed is conditional, with no independent measurement or error bounds."
+    }
+  },
+  "river": { "id": "F1", "east_of": "P2", "claim": "river", "xy_m": null, "width_m": null },
+  "section": {
+    "id": "X1",
+    "claim": "section",
+    "east_of": "P2",
+    "xy_m": null,
+    "time_id": "T1",
+    "time_note": "T1 labels the common sounding instant. Its date and clock time are unknown.",
+    "sampling": "West to east by sample ID. No surveyed positions or spacing. The section's attachment to a particular river reach is unconfirmed.",
+    "depth_rule": "At a matched wet sample and instant in this frame, subtract bed elevation from water elevation. Unknown bed or water gives unknown depth.",
+    "samples": {
+      "west":   { "kind": "land", "land_m": 3, "claims": ["west_land"] },
+      "middle": { "kind": "water", "bed_m": -4, "water_m": 1, "depth_m": 5, "depth_basis": "inference", "claims": ["middle_bed", "middle_top"] },
+      "east":   { "kind": "water", "bed_m": null, "water_m": 1, "depth_m": null, "depth_basis": "unknown", "claims": ["east_top"] }
+    }
+  }
+}

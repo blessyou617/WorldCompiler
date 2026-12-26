@@ -1,0 +1,54 @@
+{
+  "scope": "Lanwan (岚湾), original fictional exercise, first packet only",
+  "provenance": "Founder-supplied realignment brief, section 5, first mapping. The supplied descriptions below are the entire evidence available here. Underlying works, images, authors, publication dates and editions were not supplied.",
+  "language": "zh, with English extractions",
+  "use": "Local handoff exercise. No external publication rights assumed.",
+  "sources": {
+    "log": {
+      "family": "primary",
+      "title": "岚湾航道志",
+      "locator": "Chapter 1, journey",
+      "record": "岩港在西、松渡在东，沿路匀速行走两小时到达，中途不休息。"
+    },
+    "survey": {
+      "family": "primary",
+      "title": "岚湾测绘手记",
+      "locator": "Figure 1, control points, frame and test route",
+      "record": "岩港坐标 (0, 0)，松渡坐标 (6000, 0)。局部平面以米计，向东为 x 正向，向北为 y 正向，海拔以平均海面为零点。试验用路线经 (3000, 4000) 转折一次，两段为平面直线，忽略坡度。"
+    },
+    "notes": {
+      "family": "community",
+      "title": "岚湾社区笔记",
+      "locator": "Journey retelling",
+      "record": "转述航道志的行程，没有第二次独立测量。",
+      "retells": "log"
+    },
+    "board": {
+      "family": "visual",
+      "title": "Storyboard description accompanying the community notes",
+      "locator": "River direction, supplied description only",
+      "record": "仅记录河流在松渡东边，不含宽度。"
+    },
+    "table": {
+      "family": "primary",
+      "title": "岚湾测深表",
+      "locator": "Single section, west, middle and east entries",
+      "record": "同一断面在统一时刻的三个样点。西岸陆地表面为 +3 米。中间样点河床为 −4 米、水面为 +1 米。东侧水中样点只记录水面为 +1 米。断面位于松渡以东，具体平面位置未测。"
+    }
+  },
+  "claims": {
+    "order":      { "source": "log", "statement": "Yangang is west of Songdu." },
+    "walk":       { "source": "log", "mode": "walking", "hours": 2, "constant_speed": true, "stops": false },
+    "retelling":  { "source": "notes", "repeats": "walk" },
+    "frame":      { "source": "survey", "model": "local plane", "axes": ["east", "north"], "unit": "m", "zero": "mean sea level" },
+    "yangang":    { "source": "survey", "name": "岩港", "xy_m": [0, 0] },
+    "songdu":     { "source": "survey", "name": "松渡", "xy_m": [6000, 0] },
+    "bend":       { "source": "survey", "xy_m": [3000, 4000], "statement": "One turn, two straight segments in plan. Ignore slope." },
+    "river":      { "source": "board", "statement": "River east of Songdu. Width unspecified." },
+    "section":    { "source": "table", "statement": "One unlocated section east of Songdu, all three samples taken at the same instant." },
+    "west_land":  { "source": "table", "sample": "west", "land_m": 3 },
+    "middle_bed": { "source": "table", "sample": "middle", "bed_m": -4 },
+    "middle_top": { "source": "table", "sample": "middle", "water_m": 1 },
+    "east_top":   { "source": "table", "sample": "east", "water_m": 1 }
+  }
+}
