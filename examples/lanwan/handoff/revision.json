@@ -1,0 +1,24 @@
+{
+  "id": "lanwan-songdu-review",
+  "base": "lanwan-v1",
+  "status": "pending evidence and review",
+  "target": "points.P2.xy_m",
+  "displacement_m": 500,
+  "current": { "xy_m": [6000, 0], "claim": "songdu", "source": "../v1/evidence.json, survey, Figure 1 description" },
+  "candidate": { "xy_m": [6500, 0], "claim": "alternate_point", "source": "incoming.json, erratum, unverified statement" },
+  "reason": "The correction conflicts with a direct survey statement and lacks its figure. Keep both alternatives separate. The independent order claim fits both.",
+  "test": "Assume the same frame and era, unchanged P1 and W1, and the same two-hour walk along R1. Moving P2 500 m east changes the last segment to sqrt(3500^2 + 4000^2) m. Add the unchanged 5000 m, convert to km and divide by 2 h. Calculations are inferences, rounded here. Survey error is unknown.",
+  "effects": {
+    "R1": {
+      "current": { "last_leg_m": 5000, "endpoint_km": 6, "path_km": 10, "speed_kmh": 5 },
+      "candidate": { "last_leg_m": 5315.073, "endpoint_km": 6.5, "path_km": 10.315073, "speed_kmh": 5.157536 }
+    },
+    "coverage.located_bounds_xy_m": {
+      "current": [[0, 0], [6000, 4000]],
+      "candidate": [[0, 0], [6500, 4000]]
+    },
+    "F1 and X1": "East of P2 would require x > 6500 m instead of x > 6000 m. Neither position can be verified. Recheck both relations. No forced relocation or change to matched depths."
+  },
+  "next": "See review.md for the missing page request. Verify the referent, edition, axes, units and scale before reconsidering P2, its claim link and all affected results.",
+  "recovery": "Discard this scenario and use the frozen base. No values were applied."
+}

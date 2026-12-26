@@ -1,0 +1,25 @@
+{
+  "world": "lanwan",
+  "base": "lanwan-v1",
+  "provenance": "Founder-supplied realignment brief, section 5, second packet only. Both records are new to this pass.",
+  "language": "zh, with English extractions",
+  "use": "Local handoff exercise. Authors, dates and editions unspecified.",
+  "sources": {
+    "erratum": {
+      "title": "Correction lead",
+      "locator": "Reported coordinate, accompanying figure page missing",
+      "access": "Statement only, no attachment available",
+      "record": "勘误线索，声称松渡应在 (6500, 0)，但附图缺页。"
+    },
+    "measurement": {
+      "title": "Supplemental sounding",
+      "locator": "Eastern bed entry",
+      "access": "Supplied measurement at the same position and instant as the original eastern reading",
+      "record": "相同位置、相同时刻的东侧河床为 −2 米。"
+    }
+  },
+  "claims": {
+    "alternate_point": { "source": "erratum", "point": "P2", "xy_m": [6500, 0], "status": "unverified" },
+    "east_bed": { "source": "measurement", "section": "X1", "sample": "east", "time_id": "T1", "bed_m": -2, "basis": "direct statement" }
+  }
+}

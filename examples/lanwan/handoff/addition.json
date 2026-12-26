@@ -1,0 +1,15 @@
+{
+  "id": "lanwan-east-bed",
+  "base": "lanwan-v1",
+  "status": "pending review",
+  "target": { "section": "X1", "sample": "east", "time_id": "T1" },
+  "requires": { "kind": "water", "water_m": 1, "bed_m": null, "depth_m": null, "depth_basis": "unknown", "claims": ["east_top"] },
+  "proposed": { "bed_m": -2, "depth_m": 3, "depth_basis": "inference", "claims": ["east_top", "east_bed"] },
+  "evidence": {
+    "east_top": "../v1/evidence.json, table, eastern water surface, direct statement",
+    "east_bed": "incoming.json, measurement, eastern bed, direct statement"
+  },
+  "check": "The supplement explicitly matches the eastern position and instant. Assume the same upward-positive mean sea level datum as v1. Water minus bed gives 1 - (-2) = 3 m. Both nulls were unknown. No measured value, location or adopted relation changes.",
+  "limits": "Measurement errors and absolute position remain unknown. If the datum or sample match fails, leave depth unknown. No interpolation.",
+  "recovery": "Preview only on a matching copy of the frozen base. Discard this overlay to restore the base sample."
+}
