@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, quote
 
-from wc_store import Problem, Store
+from wc_store import MAX_COVER, Problem, Store
 
 
 ROOT = Path(__file__).resolve().parent
@@ -129,16 +129,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response(store.create(self.read_json()), 201)
             return self.json_response(store.list_worlds())
 
-        match = re.fullmatch(WORLDS + r"/([^/]+)(/files(?:/([^/]+))?)?", path)
+        match = re.fullmatch(WORLDS + r"/([^/]+)(/cover|/files(?:/([^/]+))?)?", path)
         if match:
-            world_id, files, source_id = match.groups()
-            if not files:
+            world_id, resource, source_id = match.groups()
+            if not resource:
                 if post:
                     return self.json_response(store.update(world_id, self.read_json()))
                 world = store.read(world_id)
                 if query_fields(query).get("since") == world["revision"]:
                     return self.json_response({"unchanged": True})
                 return self.json_response(world)
+            if resource == "/cover":
+                if post:
+                    size = self.body_size(MAX_COVER)
+                    return self.json_response(store.upload_cover(world_id, query_fields(query), self.rfile, size))
+                suggestion = query_fields(query).get("suggestion", "0")
+                if suggestion not in ("0", "1"):
+                    raise Problem(400, "封面请求参数无效。")
+                return self.send_file(store.cover(world_id, suggestion=suggestion == "1"))
             if post and not source_id:
                 size = self.body_size(MAX_FILE)
                 return self.json_response(store.upload(world_id, query_fields(query), self.rfile, size))

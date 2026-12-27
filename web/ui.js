@@ -1,4 +1,5 @@
 const paths = {
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 5 2.25c-1 .75-2 1-2 2.75m0 3v.2',
   dashboard: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   library: 'M3 4v16M7 4v16M11 6v14M15 4l5 16M4 17h3',
   compass: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16.8 7.2l-3 6.6-6.6 3 3-6.6z',
@@ -55,3 +56,5 @@ export const button = (action, label, symbol='', style='btn', id='') =>
   `<button type="button" class="${style}" data-action="${action}" data-id="${esc(id)}">${symbol?icon(symbol,17):''}${esc(label)}</button>`;
 export const empty = (title,desc='') => `<div class="empty">${icon('inbox',28)}<strong>${esc(title)}</strong><span>${esc(desc)}</span></div>`;
 export const $ = selector => document.querySelector(selector);
+// Only suggest a starting mode. All requests can take a file, a link or a reply.
+export const isQuestion = t => t?.kind==='request' && /[?？]|是否|哪|何时|多少|怎么|如何|什么|吗$/.test(t.title);

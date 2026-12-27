@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -13,13 +14,16 @@ from uuid import uuid4
 
 
 SAMPLE = Path(__file__).with_name("samples") / "mist.json"
+MAX_COVER = 10 * 1024 * 1024
+COVERS = ("auto", "mist", "highlands")
 FAMILIES = {"primary": "一手材料", "community": "社区考据", "visual": "图像与影像", "analog": "现实原型"}
 COVERAGE = {"unchecked": "未调查", "partial": "部分覆盖", "covered": "已覆盖", "unavailable": "无法取得"}
 REVIEWS = {"pending": "待核实", "verified": "已核实", "disputed": "有争议"}
 TASK_STATES = {"open": "待处理", "doing": "进行中", "done": "已完成", "deferred": "稍后处理", "unavailable": "暂无法提供"}
 LABELS = {"name": "名称", "description": "说明", "title": "标题", "text": "正文", "url": "链接", "edition": "版本",
           "summary": "分析摘要", "locator": "出处位置", "basis": "依据", "detail": "详情", "family": "来源类别",
-          "source_id": "来源编号", "claim_id": "证据编号", "task_id": "任务编号",
+          "source_id": "来源编号", "claim_id": "证据编号", "task_id": "任务编号", "cover": "世界封面",
+          "origin": "图片出处", "reason": "推荐理由",
           "priority": "优先级", "action": "操作", "status": "状态", "state": "活动状态", "kind": "类型", "actor": "操作者"}
 STARTERS = (
     ("确认世界身份与时间范围", "检索原名、译名和同名作品，写明候选版本、年代及判断依据。", "high"),
@@ -91,7 +95,8 @@ def new_world(data):
     brief = json.loads(SAMPLE.read_text(encoding="utf-8")) if sample else data
     world = record(schema_version=1, visibility="local",
                    name=field(brief, "name", limit=200), description=field(brief, "description", ""),
-                   revision=0, sample=sample, sources=[], claims=[], tasks=[], events=[], agent=None,
+                   revision=0, sample=sample, cover="auto", cover_version="", cover_suggestion=None,
+                   sources=[], claims=[], tasks=[], events=[], agent=None,
                    coverage={key: {"status": "unchecked", "detail": ""} for key in FAMILIES})
     if not sample and not data.get("empty_tasks"):
         world["tasks"] = [record(title=title, detail=detail, kind="task", status="open", priority=priority)
@@ -202,19 +207,123 @@ def apply_action(world, data):
         world["agent"] = dict(state=state, text=text, updated_at=now())
         log(world, action, actor, text, state=state)
     elif action == "rename":
-        world.update(name=field(data, "name", limit=200), description=field(data, "description", world["description"]))
+        name = field(data, "name", limit=200)
+        description = field(data, "description", world["description"])
+        if (name, description) != (world["name"], world["description"]):
+            # A new scope needs a fresh recommendation. Retain the owner's choice.
+            world.update(name=name, description=description, cover_suggestion=None)
         log(world, action, actor, f"更新世界信息「{world['name']}」")
+    elif action == "cover":
+        if actor != "owner":
+            raise Problem(403, "AI 只能推荐封面，不能更改手动选择。")
+        cover = field(data, "cover", choices=COVERS)
+        world.update(cover=cover, cover_version="")
+        log(world, action, actor, "恢复自动匹配封面" if cover == "auto" else "更换世界封面", cover=cover)
     else:
         raise Problem(400, "不支持此操作。")
 
 
-def safe_path(folder, identifier):
-    if not re.fullmatch("[0-9a-f]{32}", identifier):
+def safe_path(folder, identifier, *, pattern="[0-9a-f]{32}"):
+    if not re.fullmatch(pattern, identifier):
         raise Problem(404, "找不到此世界或文件。")
     path = folder / identifier
     if path.resolve() != path:
         raise Problem(403, "不允许通过链接访问其他位置。")
     return path
+
+
+def cover_path(folder, version):
+    return safe_path(folder / "covers", version, pattern=r"[0-9a-f]{32}\.(jpg|png|webp)")
+
+
+def jpeg_size(data):
+    # Skip metadata by segment length to avoid reading the size of an embedded thumbnail.
+    offset = 2
+    while offset + 4 <= len(data) and data[offset] == 0xff:
+        if data[offset + 1] == 0xff:
+            offset += 1
+            continue
+        marker, length = struct.unpack_from(">BH", data, offset + 1)
+        offset += 2
+        if marker in (0xda, 0xd9) or length < 2 or offset + length > len(data) - 2:
+            break
+        if marker in (0xc0, 0xc1, 0xc2) and length >= 11:
+            height, width = struct.unpack_from(">HH", data, offset + 3)
+            if data.find(b"\xff\xda", offset + length) >= 0:
+                return width, height
+            break
+        offset += length
+    return 0, 0
+
+
+def webp_size(data):
+    chunk = data[12:16]
+    length = int.from_bytes(data[16:20], "little")
+    if length + 20 > len(data):
+        return 0, 0
+    if chunk == b"VP8 " and length >= 10 and data[23:26] == b"\x9d\x01\x2a":
+        width, height = struct.unpack_from("<HH", data, 26)
+        return width & 0x3fff, height & 0x3fff
+    if chunk == b"VP8L" and length >= 5 and data[20] == 0x2f:
+        bits = int.from_bytes(data[21:25], "little")
+        return (bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1
+    if chunk == b"VP8X" and length == 10 and len(data) > 38:
+        return int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1
+    return 0, 0
+
+
+def cover_extension(data):
+    """Check container headers and dimensions without decoding or modifying the image."""
+    if (data.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+            and data.find(b"IDAT", 33) >= 0 and data.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82")):
+        extension = ".png"
+        width, height = struct.unpack_from(">II", data, 16)
+    elif data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"):
+        extension = ".jpg"
+        width, height = jpeg_size(data)
+    elif (data.startswith(b"RIFF") and data[8:12] == b"WEBP"
+          and int.from_bytes(data[4:8], "little") == len(data) - 8):
+        extension = ".webp"
+        width, height = webp_size(data)
+    else:
+        width = height = 0
+    if not width or not height:
+        raise Problem(400, "请选择有效的 JPEG、PNG 或 WebP 图片。")
+    if max(width, height) > 16384 or width * height > 64_000_000:
+        raise Problem(400, "图片每边不能超过 16384 像素，总像素不能超过 6400 万。")
+    return extension
+
+
+def save_cover(folder, world, data, content, source=None):
+    """Store one immutable illustration under the writer lock, preserving each actor's choice."""
+    actor = actor_of(data)
+    version = uuid4().hex + cover_extension(content)
+    if actor == "ai":
+        if "expected_revision" not in data:
+            raise Problem(400, "推荐封面时请提供当前世界版本号。")
+        suggestion = dict(title=field(data, "title", limit=200), reason=field(data, "reason", limit=500),
+                          origin=source["filename"] if source else field(data, "origin", limit=2048),
+                          version=version)
+        if source:
+            suggestion["source_id"] = source["id"]
+        world["cover_suggestion"] = suggestion
+        log(world, "suggest_cover", actor, f"推荐世界封面「{suggestion['title']}」", cover_suggestion=suggestion)
+    else:
+        world.update(cover="custom", cover_version=version)
+        log(world, "cover", actor, "上传自定义世界封面", cover="custom", cover_version=version)
+    dest = cover_path(folder, version)
+    dest.parent.mkdir(exist_ok=True)
+    output = dest.open("xb")
+    try:
+        with output:
+            output.write(content)
+            output.flush()
+            os.fsync(output.fileno())
+        save(folder, world)
+    except Exception:
+        dest.unlink(missing_ok=True)
+        raise
+    return world
 
 
 def save(folder, world):
@@ -250,6 +359,9 @@ class Store:
                 raise ValueError
             if world.get("schema_version") != 1:
                 raise Problem(500, "无法读取此版本的世界记录，请检查 schema_version。")
+            world.setdefault("cover", "auto")
+            world.setdefault("cover_version", "")
+            world.setdefault("cover_suggestion", None)
         except (ValueError, RecursionError):
             raise Problem(500, "世界记录损坏，请检查 world.json。") from None
         return world
@@ -264,6 +376,7 @@ class Store:
                 try:
                     world = self.read(folder.name)
                     row = {key: world[key] for key in ("id", "name", "description", "sample", "revision",
+                                                       "cover", "cover_version", "cover_suggestion",
                                                        "created_at", "updated_at")}
                     for key in ("source", "claim", "task"):
                         row[key + "_count"] = len(world[key + "s"])
@@ -285,9 +398,42 @@ class Store:
     def update(self, world_id, data):
         with self.lock:
             world = self.read(world_id)
+            if data.get("action") == "suggest_cover":
+                if actor_of(data) != "ai":
+                    raise Problem(403, "只有 AI 可以提交封面推荐。")
+                check_revision(world, data)
+                path, source = self._attachment(world, field(data, "source_id"))
+                with path.open("rb") as stream:
+                    content = stream.read(MAX_COVER + 1)
+                if len(content) > MAX_COVER:
+                    raise Problem(413, "封面不能超过 10 MiB。")
+                if hashlib.sha256(content).hexdigest() != source["sha256"]:
+                    raise Problem(409, "原文件与已保存的指纹不符，请先核对资料。")
+                return save_cover(self.root / world_id, world, data, content, source)
             apply_action(world, data)
             save(self.root / world_id, world)
         return world
+
+    def upload_cover(self, world_id, data, stream, size):
+        content = stream.read(size)
+        if len(content) != size:
+            raise Problem(400, "图片传输中断。")
+        with self.lock:
+            world = self.read(world_id)
+            check_revision(world, data)
+            return save_cover(self.root / world_id, world, data, content)
+
+    def cover(self, world_id, *, suggestion=False):
+        world = self.read(world_id)
+        if suggestion:
+            version = (world["cover_suggestion"] or {}).get("version")
+        else:
+            version = world["cover_version"] if world["cover"] == "custom" else None
+        if version:
+            path = cover_path(self.root / world_id, version)
+            if path.is_file():
+                return path
+        raise Problem(404, "找不到此世界的封面图片。")
 
     def upload(self, world_id, data, stream, size):
         name = field(data, "name", limit=255)
@@ -334,10 +480,13 @@ class Store:
         finally:
             staged.unlink(missing_ok=True)
 
-    def attachment(self, world_id, source_id):
-        world = self.read(world_id)
+    def _attachment(self, world, source_id):
         source = lookup(world["sources"], source_id)
-        path = safe_path(self.root / world_id / "files", source_id)
+        path = safe_path(self.root / world["id"] / "files", source_id)
         if source["kind"] != "file" or not path.is_file():
             raise Problem(404, "找不到此文件。")
+        return path, source
+
+    def attachment(self, world_id, source_id):
+        path, source = self._attachment(self.read(world_id), source_id)
         return path, source["filename"]

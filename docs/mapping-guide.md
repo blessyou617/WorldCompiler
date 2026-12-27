@@ -25,6 +25,15 @@ Review each candidate by region or layer. Check origin and contributors, version
 
 Write an inheritance plan. Reference trusted areas directly, credit their creators and identify gaps to fill. Preserve disputed values in the baseline and open specific checks. Exclude unusable inputs from new deductions and explain why. Start a new map only where no reliable baseline exists.
 
+### Choose a cover for the local workbench
+
+On creation or takeover, check the brief and saved cover. Keep the owner's manual choice. In automatic mode, retain a suitable recommendation or use the [agent API](agent-api.md) to suggest one.
+
+1. Identify the intended work, region, edition and period. Distinguish a recreation from an original world inspired by another setting. A passing reference in the brief can be misleading.
+2. Prefer an image already in this project that the owner may use. Inspect the picture and its provenance. A recognizable landmark can identify a city, a region map can distinguish neighboring settings, and a panorama can convey the character of an original landscape. Check that the defining feature remains legible in a wide crop.
+3. If needed, use another authorized image within the owner's scope. Keep the bytes local. Never send private names, briefs or attachments to an external service without permission. Save a short title, traceable origin and reason for the match. Cover selection adds no geographic evidence.
+4. If identity, permission or the image is uncertain, leave the local fallback in place and continue research. Revisit the choice when the scope changes or suitable material arrives.
+
 ## B. Build the evidence library before designing geography
 
 Search broadly in the original language and common translations, including historical place names. Check each source family separately.

@@ -1,8 +1,9 @@
-import {icon,esc,tag,options,button,empty,families,taskStates,claimStates,coverageStates,bases,kinds,shortDate} from './ui.js';
+import {icon,esc,tag,options,button,empty,families,taskStates,claimStates,coverageStates,bases,kinds,shortDate,isQuestion} from './ui.js';
+import {covers,coverKey,coverUrl,displayTitle} from './covers.js';
 
 export const pages = {
-  overview: ['dashboard','世界总览'], sources:['library','资料库'], claims:['layers','地理证据'],
-  coverage:['map','调查覆盖'], tasks:['task','待办事项'], history:['history','建设记录']
+  overview: ['dashboard','总览'], sources:['library','资料库'], claims:['layers','地理证据'],
+  coverage:['map','调查覆盖'], tasks:['task','任务'], history:['history','动态']
 };
 const active = t => ['open','doing'].includes(t.status);
 const newest = a => [...a].reverse();
@@ -10,17 +11,6 @@ const more = (page,label='查看全部') => `<button class="more" data-action="p
 const tile = (symbol,color='') => `<span class="tile ${color}">${icon(symbol,20)}</span>`;
 export const editIcon = `<button class="icon-btn" data-action="edit" aria-label="编辑世界信息" title="编辑世界信息">${icon('edit',16)}</button>`;
 const part = (title,actions,content,cls='') => `<section class="panel ${cls}"><div class="panel-heading"><h2>${title}</h2>${actions}</div>${content}</section>`;
-
-export function sidebar(w,page) {
-  return `<div class="brand"><img src="/mark.svg" alt="" width="34" height="34">WorldCompiler</div>
-    ${w?`<button class="switcher" data-action="switch"><span class="thumb ${w.sample?'isles':''}">${w.sample?'':icon('globe',19)}</span><strong>${esc(w.name)}</strong>${icon('switch',16)}</button>
-    <nav>${Object.entries(pages).map(([id,[sym,label]])=>`<button class="navitem" data-action="page" data-id="${id}" ${id===page?'aria-current="page"':''}>${icon(sym,19)}${label}
-      ${id==='tasks'&& w.tasks.some(active)?`<span class="count">${w.tasks.filter(active).length}</span>`:''}</button>`).join('')}</nav>`:''}
-    <div class="side-foot">
-      ${button('new','新建世界','plus','navitem create-world')}
-      ${button('help','使用指南','book','navitem')}
-    </div>`;
-}
 
 export function agentInfo(w) {
   const a=w.agent;
@@ -30,11 +20,44 @@ export function agentInfo(w) {
 }
 
 export function bar(w,page,online) {
-  return `<button class="icon-btn" data-action="menu" aria-label="切换导航"><span class="wide">${icon('panel',19)}</span><span class="narrow">${icon('menu',20)}</span></button>
-    <span class="crumb">工作台</span><span class="crumb divider">/</span>
-    <b>${w?pages[page][1]:'我的世界'}</b><div class="spacer"></div>
+  return `<div class="bar-inner">
+    <div class="brand"><img src="/mark.svg" width="33" height="33" alt=""><span>WorldCompiler</span></div>
+    ${w?`<button class="switcher" data-action="switch" title="切换世界" aria-label="切换世界，当前为 ${esc(w.name)}">
+      <strong>${esc(displayTitle(w))}</strong>${icon('down',16)}</button>`:''}
+    <div class="spacer"></div>
     <span class="connection ${online?'':'offline'}"><i></i>${online?'本地已连接':'连接中断'}</span>
-    ${w?button('ai','AI 接入','terminal','btn compact')+button('new','新建世界','plus','btn compact narrow'):''}`;
+    <button class="icon-btn" data-action="help" aria-label="使用指南" title="使用指南">${icon('help',20)}</button>
+    ${w?button('new','新建世界','plus','btn compact'):''}
+  </div>`;
+}
+
+function banner(w) {
+  const key=coverKey(w);
+  const name=displayTitle(w);
+  const parts=name.length>15?name.split(/\s+(?:·|—|\|)\s+/):[name];
+  const caption=parts.slice(1).join(' · ')||(w.sample?'示例世界':'本地世界');
+  const art=`<img src="${esc(coverUrl(w))}" alt="">`;
+  return `<section class="hero ${key}">
+    <div class="landscape">${art}${['suggestion','custom'].includes(key)?art:''}</div>
+    <div class="hero-copy">
+      <div class="hero-tag">${icon('compass',18)}<span>${esc(caption)}</span></div>
+      <div class="title"><h1 title="${esc(w.name)}">${esc(parts[0])}</h1>${editIcon}</div>
+      <div class="actions">${button('add','添加资料','plus','btn white')}${button('ai','AI 接入','spark','btn glass')}</div>
+    </div>
+    <button data-action="cover" class="change-cover" aria-label="更换封面" title="更换封面">${icon('photo',16)}<span>更换封面</span></button>
+  </section>`;
+}
+
+function tabs(w,page) {
+  const library=['sources','claims','coverage'];
+  const current=library.includes(page)?'sources':page;
+  const count=w.tasks.filter(active).length;
+  return `<nav class="tabs" aria-label="世界导航">${['overview','sources','tasks','history'].map(id=>
+    `<button data-action="page" data-id="${id}" ${id===current?'aria-current="page"':''}>
+      ${icon(pages[id][0],18)}${pages[id][1]}${id==='tasks'&&count?`<span class="count">${count}</span>`:''}</button>`
+  ).join('')}</nav>` + (current==='sources'?`<nav class="subtabs" aria-label="资料库分类">${library.map(id=>
+    `<button data-action="page" data-id="${id}" ${id===page?'aria-current="page"':''}>${id==='sources'?'全部资料':pages[id][1]}</button>`
+  ).join('')}</nav>`:'');
 }
 
 function progress(w) {
@@ -43,16 +66,16 @@ function progress(w) {
     ['证据核实',w.claims,c=>c.status==='verified','claims'],
     ['任务完成',w.tasks,t=>t.status==='done','tasks'],
   ];
-  return part('建设进度',more('coverage','调查覆盖'),`<div class="meters">${rows.map(([label,items,done,page])=>{
+  return part('建设进度',more('coverage','查看覆盖'),`<div class="meters">${rows.map(([label,items,done,page])=>{
     const n=items.filter(done).length;
     return `<button data-action="page" data-id="${page}"><span>${label}<b>${n} <em>/ ${items.length}</em></b></span>
       <progress value="${n}" max="${items.length||1}"></progress></button>`;
-  }).join('')}</div>`);
+  }).join('')}</div>`,'progress');
 }
 
 function eventList(w,limit) {
   return `<ol class="timeline">${newest(w.events).slice(0,limit).map(ev => {
-    const sym={source:'upload',analyze:'file',review:'verified',claim:'layers',create:'globe',task:'task',task_status:'check',activity:'spark',coverage:'map',duplicate:'copy',rename:'edit'}[ev.type];
+    const sym={source:'upload',analyze:'file',review:'verified',claim:'layers',create:'globe',task:'task',task_status:'check',activity:'spark',coverage:'map',duplicate:'copy',rename:'edit',cover:'photo',suggest_cover:'photo'}[ev.type];
     const dest=ev.claim_id?'claim':ev.task_id?'task':ev.source_id?'source':'';
     const content=`${esc(ev.text)}<small>${shortDate(ev.created_at)} · ${ev.actor==='ai'?'本地 AI':w.sample && ev.sample?'示例':'工作台'}</small>`;
     return `<li><span>${icon(sym||'history',14)}</span>${dest ? `<button data-action="${dest}" data-id="${esc(ev.claim_id||ev.task_id||ev.source_id)}">${content}</button>`:`<div>${content}</div>`}</li>`;
@@ -68,52 +91,43 @@ export function sourceRows(w,items) {
     ${s.status==='analyzed'?tag('已分析','green'):tag('待分析','gold')}${icon('right',15)}</button>`).join('')}</div>`;
 }
 
-function requestRows(w,requests) {
-  const rows=requests.length?requests:w.tasks.filter(active).slice(0,3);
-  return part(requests.length?'待补充资料':'下一步任务',more('tasks'),rows.length?
-    `<div class="rows">${rows.slice(0,3).map((t,i)=>`<div class="row request">
-      <button class="grow" data-action="task" data-id="${t.id}">
-       <strong><i class="priority ${t.priority}"></i>${esc(t.title)}</strong>
-       <small>${esc(t.detail||'点击查看任务详情')}</small></button>
-       ${requests.length?button('supply','补充资料','upload','btn compact supply',t.id):button('task','查看任务','right','btn compact',t.id)}
-    </div>`).join('')}</div>` : empty('当前待办已清空','可以记录新问题，或检查资料覆盖情况。'),'requests');
+function nextStep(w) {
+  const remaining=w.tasks.filter(active);
+  const requests=remaining.filter(t=>t.kind==='request'&&t.status==='open');
+  const research=remaining.filter(t=>t.kind!=='request');
+  const candidates=requests.length?requests:research.length?research:remaining;
+  const t=candidates.find(t=>t.priority==='high')||candidates[0];
+  const reply=isQuestion(t);
+  const received=t?.kind==='request'&&t.status==='doing'&&t.source_id;
+  const prompt=requests.length?(reply?'待你回答':'待你补充'):received?'已收到资料':t?'下一步':'任务已清空';
+  const title=t?.title||'看看还有哪些空白区域';
+  const hint=requests.length?(reply?'写一句话、上传文件或分享一条链接。':'可上传文件、粘贴链接或写一段说明。'):
+    received?'核对收到的资料后，可以将任务标为已完成。':t?t.detail:'根据调查记录，决定下一轮要收集哪些资料。';
+  const action=requests.length?button('supply',reply?'直接回答':'补充资料',reply?'edit':'upload','btn primary',t.id):
+    t?button('task','查看任务','task','btn primary',t.id):button('page','调查覆盖','map','btn primary','coverage');
+  return `<section class="panel focus">
+    <div class="focus-label">${icon(requests.length?'spark':'compass',19)}${prompt}
+      ${requests.length>1?button('requests',`共 ${requests.length} 项`,'','more'):''}</div>
+    <h2>${esc(title)}</h2>
+    <p>${esc(hint)}</p>
+    <div class="actions">${action}${requests.length?button('task','查看详情','','btn quiet',t.id):''}</div>
+  </section>`;
 }
 
 function overview(w) {
-  const requests=newest(w.tasks).filter(t=>t.kind==='request'&&t.status==='open');
   const a=agentInfo(w);
-  const stats=[
-    ['library','资料总数',w.sources.length,'sources',''],
-    ['layers','地理证据',w.claims.length,'claims','blue'],
-    ['task','待办事项',w.tasks.filter(active).length,'tasks','gold'],
-    ['alert','争议记录',w.claims.filter(c=>c.status==='disputed').length,'disputes','rose'],
-  ];
-  return `<div class="hero ${w.sample?'mist':'atlas'}">
-    <div class="hero-copy">
-      <div class="hero-tag">${icon('compass',15)} ${w.sample?'示例世界':'本地世界'} <span></span></div>
-      <div class="title"><h1>${esc(w.name)}</h1>${editIcon}</div>
-      <p>${esc(w.description||'从已有资料开始，逐步建立这个世界的地理档案。')}</p>
-      ${button('add','添加资料','plus','btn primary')}
-    </div>
+  const disputed=w.claims.filter(c=>c.status==='disputed').length;
+  return `<div class="columns">
+    ${nextStep(w)}
+    ${progress(w)}
   </div>
-  ${w.agent && a.state!=='idle'? `<button class="live ${a.state}" data-action="page" data-id="history">${icon('spark')} <b>${a.status}</b><span>${esc(a.detail)}</span>${icon('right',16)}</button>`:''}
-  <section class="stats">${stats.map(([sym,label,n,dest,tone])=>`<button data-action="page" data-id="${dest}">
-    ${tile(sym,tone)}<span>${label}<b>${n}</b></span>${icon('right',15)}</button>`).join('')}</section>
-  <div class="columns">
-    <div class="stack">
-      ${requestRows(w,requests)}
-      ${part('最近资料',more('sources'),sourceRows(w,newest(w.sources).slice(0,4)))}
-    </div>
-    <div class="stack">
-      ${progress(w)}
-      ${part('近期动态',more('history'),`<button class="status ${a.state}" data-action="ai" title="${esc(a.detail)}"><i></i>${a.status}</button>${eventList(w,4)}`,'events')}
-    </div>
-  </div>`;
+  ${disputed?`<button class="warning" data-action="page" data-id="disputes">${icon('alert',17)}有 ${disputed} 条地理证据存在争议，查看出处${icon('right',14)}</button>`:''}
+  ${part(`最近动态 <button class="status ${a.state}" data-action="ai" title="${esc(a.detail)}"><i></i>${a.status}</button>`,more('history'),eventList(w,3),'events')}
+  ${w.sources.length?part('最近资料',more('sources'),sourceRows(w,newest(w.sources).slice(0,3))):''}`;
 }
 
-function heading(w,page,desc,action='') {
-  return `<div class="heading"><div><span>${esc(w.name)}</span><h1>${pages[page][1]}</h1>
-    <p>${desc}</p></div>${action}</div>`;
+function heading(title,action='') {
+  return `<div class="heading">${title?`<h2>${title}</h2>`:''}${action}</div>`;
 }
 const tools=(placeholder,filters) => `<div class="tools">
   <label>${icon('search',16)}<input id="search" aria-label="搜索" type="search" placeholder="${placeholder}"></label>
@@ -139,11 +153,19 @@ export function results(w,page,f) {
 }
 
 export function view(w,page) {
-  if(!w) return `<div class="welcome"><div class="hero mist"><div class="hero-copy"><h1>我的世界</h1><p>用一个名字开始，或先浏览雾潮群岛示例。</p>
-    <div class="actions">${button('new','新建世界','plus','btn primary')}${button('sample','打开示例世界','compass')}</div></div></div></div>`;
+  if(!w) return `<section class="hero welcome mist">
+    <div class="landscape"><img src="${covers.mist.url}" alt=""></div>
+    <div class="hero-copy"><h1>我的世界</h1><p>用一个名字开始，或先浏览雾潮群岛示例。</p>
+    <div class="actions">${button('new','新建世界','plus','btn white')}${button('sample','打开示例世界','compass','btn glass')}</div></div></section>`;
+  const a=agentInfo(w);
+  const live=w.agent && a.state!=='idle' && page!=='history'?
+    `<button class="live ${a.state}" data-action="page" data-id="history">${icon('spark')} <b>${a.status}</b><span>${esc(a.detail)}</span>${icon('right',16)}</button>`:'';
+  return banner(w)+tabs(w,page)+live+content(w,page);
+}
+
+function content(w,page) {
   if(page==='overview') return overview(w);
-  if(page==='coverage') return heading(w,page,'逐类记录查过哪些资料、遇到哪些限制，以及剩余问题会影响哪些区域。')+
-    `<div class="cover-list">${Object.entries(families).map(([key,name],i)=>{
+  if(page==='coverage') return `<div class="cover-list">${Object.entries(families).map(([key,name])=>{
       const c=w.coverage[key];
       const sources=w.sources.filter(s=>s.family===key);
       return part(name,button('coverage','更新','edit','more',key),`<div class="coverage-body">
@@ -153,14 +175,12 @@ export function view(w,page) {
     }).join('')}</div>`;
   if(page==='history') {
     const a=agentInfo(w);
-    return heading(w,page,'按时间倒序排列，来自你和本地 AI 的实际操作。',button('ai','AI 接入','terminal'))+
-      `<div class="panel full-log"><div class="log-info"><span class="status ${a.state}"><i></i>${a.status}</span>${esc(a.detail)}</div>${eventList(w)}</div>`;
+    return `<div class="panel full-log"><div class="log-info"><span class="status ${a.state}"><i></i>${a.status}</span>${esc(a.detail)}</div>${eventList(w)}</div>`;
   }
-  const conf={
-    sources:['文件保存在本机。接收资料后，可在详情中记录分析结果和地理证据。','添加资料','add','搜索名称、内容或版本',[['family',families,'全部来源'],['status',{analyzed:'已分析',pending:'待分析'},'全部状态']]],
-    claims:['核实每条主张的依据与出处。核实结果与底图采纳状态分别记录。','记录证据','new-claim','搜索主张或出处',[['basis',bases,'全部依据'],['status',claimStates,'全部状态']]],
-    tasks:['分开跟进建设任务和资料请求。收到补充材料后，仍需检查它是否解决了问题。','新建任务','new-task','搜索任务',[['kind',{request:'资料请求',task:'建设任务'},'全部类型'],['status',taskStates,'全部状态']]]
+  const [title,action,placeholder,filters]={
+    sources:[`全部资料 · ${w.sources.length}`,'','搜索名称、内容或版本',[['family',families,'全部来源'],['status',{analyzed:'已分析',pending:'待分析'},'全部状态']]],
+    claims:[`地理证据 · ${w.claims.length}`,button('new-claim','记录证据','plus','btn primary'),'搜索主张或出处',[['basis',bases,'全部依据'],['status',claimStates,'全部状态']]],
+    tasks:[`全部任务 · ${w.tasks.length}`,button('new-task','新建任务','plus','btn primary'),'搜索任务',[['kind',{request:'资料请求',task:'建设任务'},'全部类型'],['status',taskStates,'全部状态']]]
   }[page];
-  return heading(w,page,conf[0],button(conf[2],conf[1],'plus','btn primary'))+
-    `<section class="panel list">${tools(conf[3],conf[4])}</section>`;
+  return `<section class="panel list">${heading(title,action)}${tools(placeholder,filters)}</section>`;
 }

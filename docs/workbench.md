@@ -8,16 +8,41 @@ Double-click [start-workbench.cmd](../start-workbench.cmd) on Windows, or run `p
 
 Run only one server per data directory. The launcher can reopen an existing workbench at its default address. If a different application already uses that port, start this workbench with `python workbench.py --port 8770 --open`. For a separate data folder, pass `--data-dir` and a path outside the served `web/` directory. Protect custom directories from version control and cloud synchronization yourself.
 
-Choose **新建世界**. Only a name is required. Add a description if you know the intended edition or time period. A fresh project has three preliminary research tasks and no invented sources. The pencil beside its title edits the brief. Switch projects using the name at the top of the sidebar. On small screens open the menu first. The browser remembers the most recent project. Bookmark the project URL to disambiguate identical names.
+Choose **新建世界**. Only a name is required. Add a description if you know the intended edition or time period. A fresh project has three preliminary research tasks and an empty library. Use the pencil beside the title on the cover to edit the brief.
+
+Click the world name at the top to switch projects. The browser remembers the most recent project. Bookmark the project URL to distinguish projects with the same name.
+
+## Find your way around
+
+Use the four tabs below the cover.
+
+| Tab | What you can do |
+| --- | --- |
+| 总览 | Respond to one highlighted request at a time. With no open requests, look here for the next task or a link to the coverage report. |
+| 资料库 | Inspect sources in **全部资料**, trace claims in **地理证据** and check gaps by source family in **调查覆盖**. |
+| 任务 | Find all requests and research tasks. The badge counts open and in-progress items. |
+| 动态 | Review the history of changes, including work reported by your AI. |
+
+Use **直接回答** to write a reply or **补充资料** to provide material. Either opens a form where you can choose a note, file or link. The workbench saves a direct reply as a note linked to the request. Receiving material moves the request to **进行中**. Check whether the material answers the question before marking the task complete.
+
+Choose **查看详情** on the highlighted request or open it in **任务**. Read the full request and check any related material. To respond later, choose **稍后处理**. If you cannot answer, choose **我不清楚** for a question or **我也没有** for missing material. These responses remove the request from the overview and preserve it in **任务**.
+
+## Change the cover
+
+Each world has its own cover. In **更换封面**, choose **自动匹配** to let your AI recommend a picture after confirming the setting and edition. Look under **为什么选这张图？** for the rationale and origin. Changing the world name or description clears the recommendation. New material can inform the next choice.
+
+The workbench runs offline. Until a recommendation arrives, it uses [local scenery](artwork.md) based on landscape words in the name or description. If there is no clear match, the same project ID always gets the same fallback. The bundled sample starts with **海岸群岛**.
+
+Choose **海岸群岛**, **远山城堡**, or upload a JPEG, PNG or WebP image up to 10 MiB to set a manual cover. It takes priority over AI suggestions until you switch back to automatic mode. Cover changes leave the source and evidence counts unchanged. If an illustration supplies research evidence, record its origin and edition in the source library.
 
 ## Try the Mist Isles
 
-Choose **打开示例世界** on first use or in the project switcher. This imports the [original fixture](../samples/mist.json) into a separate writable project called 雾潮群岛. Its [illustration](artwork.md) is decorative. Events marked 示例 came from the import. Later edits persist in your copy.
+Choose **打开示例世界** on first use or in the project switcher. This imports the [original fixture](../samples/mist.json) into a separate writable project called 雾潮群岛. Events marked 示例 came from the import. Later edits persist in your copy.
 
-1. In **世界总览**, open **争议记录**. Two claims put the reef west and northwest of the lighthouse. Open either one, then follow its source title. Check what the surviving chart notes actually say.
-2. In **待办事项**, open the request for 灰岬灯塔旧测绘图. Read the missing information and its consequences. A missing document can remain an open question. **稍后处理** defers it. **我也没有** records that you cannot supply it. Both responses remove it from the overview and remain visible in the task list.
-3. To test a receipt, choose **补充资料** on a request and provide a clearly labeled test note. Check **资料库** and the task. Receipt moves the task to 进行中. Analysis and completion remain separate.
-4. In **调查覆盖**, read what was examined by family and what is still uncertain. In **建设记录**, trace the changes. Reload the browser and confirm the same records are present.
+1. In **资料库**, open **地理证据** and filter for **有争议**. One claim puts the reef west of the lighthouse, the other northwest. Open either claim and follow its source title to read the surviving chart notes.
+2. In **任务**, open the request for 灰岬灯塔旧测绘图. Read why the survey year and scale matter. Choose **稍后处理** and check that the request stays in the task list.
+3. Return to **总览**. On the remaining request for 盐渡石路春汛观测表, choose **补充资料**, then **直接回答**. Submit a clearly labeled test reply. Find the new note in **资料库** and check that the task is **进行中** while the note is **待分析**.
+4. In **资料库**, open **调查覆盖** to see which source families still have gaps. Open **动态** to trace your changes. Reload the browser and confirm the same records are present.
 
 ## Use your own sources
 
@@ -29,17 +54,17 @@ Choose **打开示例世界** on first use or in the project switcher. This impo
 | 记录证据 | Record one claim with a specific locator and basis. Keep competing accounts separate. Review can mark it verified or disputed. It cannot adopt a map change. |
 | 新建任务 | Record a task or a request. Include what was tried, why it matters, what can proceed independently and how to decide it is resolved. Reopen an existing request instead of repeating it. |
 
-The overview counts active tasks and outstanding requests. Progress bars count analyzed sources, verified claims and completed tasks against their respective known totals. The total number of undiscovered facts is unknown. New evidence can increase a denominator.
+In **总览**, progress bars count analyzed sources, verified claims and completed tasks against their respective known totals. New evidence can increase the totals. The number of undiscovered facts is unknown.
 
 ## Work with your own AI
 
-Open **AI 接入** and copy the project-specific instruction to an AI that can access this repository and the same machine. The workbench supplies a local API. It includes no built-in model, web crawler or automatic file interpreter. The AI must report its work. A visible tab checks for updates every 2.5 seconds. A working report becomes stale after two minutes without a fresh report. Connection loss and the last reported AI state are separate.
+Open **AI 接入** on the cover and copy the project-specific instruction to an AI that can access this repository and the same machine. The workbench supplies a local API. It includes no built-in model, web crawler or automatic file interpreter. The AI must report its work. A visible tab checks for updates every 2.5 seconds. A working report becomes stale after two minutes without a fresh report. Connection loss and the last reported AI state are separate.
 
 When an AI posts an unrelated update while you are editing, the workbench checks whether the record you edited has changed. If the same record changed, compare your draft with the newer value before saving again. A completed request cannot be reopened by a stale upload.
 
 ## Private files and recovery
 
-The default path is `worlds/<id>/`. Its readable `world.json` contains the project identity, revision, source inventory, claims, coverage, tasks and activity. Attachments are stored under `files/` by ID. Download a file from its source detail. **下载项目清单** exports the manifest, including notes and activity, without the attachment bytes.
+The default path is `worlds/<id>/`. Its readable `world.json` contains the project identity, revision, cover selection, source inventory, claims, coverage, tasks and activity. Attachments are stored under `files/` by ID. Download a file from its source detail. Uploaded covers stay in `covers/`, including earlier versions after a change. **下载项目清单** in **AI 接入** exports the manifest, including notes and activity, without attachment or cover image bytes.
 
 For a complete backup, stop the service and copy the entire project folder. To restore, put that copy under a clean data directory with its original ID and start the server against that directory. Never replace a newer copy without comparing revisions. A project revision tracks local writes. It does not imply approval of a shared base map.
 

@@ -13,6 +13,8 @@ The browser should let someone answer four questions quickly.
 3. **What is happening?** Record actual actions and outcomes with times. Report completed tasks out of known tasks and reviewed records out of available records. Never extrapolate a percentage of an undiscovered world. Distinguish activity, waiting, errors and idle time. An interrupted AI must not look permanently active.
 4. **Where can I help?** Keep a coverage report alongside a task list. A missing source, a source awaiting analysis, an unresolved geographic conflict and an independent check call for different work. Record dependencies, useful evidence and completion criteria. Preserve the parent and separate additions from proposed revisions.
 
+Give each project a recognizable cover. Let the owner's AI select an image appropriate to the region, edition and creative brief, and make the origin and reason inspectable. Preserve a manual choice and provide local scenery while the setting remains uncertain. A cover and a map source serve different purposes. Keep decoration outside the evidence counts.
+
 As geography becomes available, provide regional views of evidence, inference, simulation, original design, unknowns and disputes. Show adoption independently. For layered settings keep uncertain alignments open and represent conditional access separately from physical distance. Never invent a map to populate an empty screen.
 
 ## Local first, discovery later

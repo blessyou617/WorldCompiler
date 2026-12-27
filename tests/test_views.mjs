@@ -1,8 +1,10 @@
 // Optional presentation checks. Run with Node 22, no packages or server needed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { agentInfo, pages, results, view } from '../web/views.js';
-import { addForm, claimForm, sourceForm, worldForm } from '../web/dialogs.js';
+import { coverForm, addForm, claimForm, sourceForm, worldForm } from '../web/dialogs.js';
+import { covers } from '../web/covers.js';
 
 const sample = {
   id: 'local', name: 'North Inlet', description: 'Working copy', agent: null,
@@ -15,6 +17,18 @@ const sample = {
   coverage: Object.fromEntries(['primary', 'visual', 'community', 'analog']
     .map(family => [family, {status: 'unchecked', detail: ''}]))
 };
+
+test('the local shell provides its startup elements and every registered cover', () => {
+  const shell = readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+  for (const [element,id] of [['header','bar'],['main','main'],['dialog','modal'],['div','toast']]) {
+    assert.match(shell,new RegExp(`<${element}\\b[^>]* id="${id}"`));
+  }
+  for (const {url} of Object.values(covers)) {
+    const art = readFileSync(new URL('../web'+url,import.meta.url));
+    assert.ok(art.length > 0, url);
+    assert.equal(art[0],url.endsWith('.png')?0x89:0xff, url);
+  }
+});
 
 test('every view and all three source forms render without a running agent', () => {
   for (const page of Object.keys(pages)) assert.ok(view(sample, page).length > 0);
@@ -36,7 +50,9 @@ test('disputes remain discoverable and source text is inert', () => {
   assert.match(claimForm(sample, sample.claims[0]), /&lt;chart&gt;/);
   assert.doesNotMatch(results(sample, 'claims', {search:'', status:'verified'}), /Lighthouse west/);
   assert.match(sourceForm(sample, sample.sources[0]), /River &amp; hill/);
-  assert.doesNotMatch(view({...sample, name:'<img onerror=alert()>'}, 'overview'), /<img/);
+  const page = view({...sample, name:'<img onerror=alert()>'}, 'overview');
+  assert.doesNotMatch(page, /<img\s+onerror=/);
+  assert.match(page, /&lt;img onerror=alert\(\)&gt;/);
 });
 
 test('working reports expire and waiting stays distinct from idle', () => {
@@ -46,4 +62,48 @@ test('working reports expire and waiting stays distinct from idle', () => {
   const old = {...report, updated_at: new Date(Date.now() - 121000).toISOString()};
   assert.equal(agentInfo({agent: old}).state, 'stale');
   assert.equal(agentInfo({agent: {...old, state:'waiting'}}).state, 'waiting');
+});
+
+test('the overview shows one full request, shortcuts and the selected artwork', () => {
+  const question = {...sample.tasks[0], title:'从哪里出发？', priority:'high', id:'q'};
+  const w = {...sample, name:'星河高原', tasks:[...sample.tasks,question]};
+  const html = view(w, 'overview');
+  assert.match(html, /src="\/highlands.png"/);
+  assert.match(html, /从哪里出发？/);
+  assert.match(html, /data-action="supply" data-id="q"/);
+  assert.match(html, /直接回答/);
+  assert.doesNotMatch(html, /Missing legend/);
+  assert.match(html, /data-action="requests"/);
+  assert.match(html, /data-id="disputes"/);
+  assert.match(view({...w,cover:'mist'},'tasks'), /src="\/mist.png"/);
+  assert.match(coverForm(w), /value="auto" checked/);
+  assert.match(coverForm({...w,cover:'custom'}), /value="custom" checked/);
+  const afterReply = view({...w,tasks:[{...question,status:'doing',source_id:'s'}]},'overview');
+  assert.match(afterReply, /已收到资料/);
+  assert.doesNotMatch(afterReply, /data-action="supply"/);
+});
+
+test('a project-specific recommendation displays local artwork with an escaped explanation', () => {
+  const w = {...sample,name:'Unknown world',cover:'auto',cover_suggestion:{
+    version:'file.png', title:'Northern Pass', origin:'<photo> & team', reason:'The ridge above the port'
+  }};
+  assert.match(view(w,'overview'), /src="\/api\/worlds\/local\/cover\?suggestion=1&amp;v=file.png"/);
+  const dialog=coverForm({...w,cover:'mist'});
+  assert.match(dialog,/Northern Pass/);
+  assert.match(dialog,/&lt;photo&gt; &amp; team/);
+  assert.match(dialog,/The ridge above the port/);
+  assert.match(dialog,/value="mist" checked/);
+  assert.doesNotMatch(view({...w,cover:'mist'},'overview'), /cover\?suggestion/);
+});
+
+test('navigation keeps the research tools discoverable across subpages', () => {
+  for (const page of ['sources','claims','coverage']) {
+    const html = view(sample,page);
+    assert.match(html, /data-id="sources" aria-current="page"/);
+    assert.match(html, /地理证据/);
+    assert.match(html, /调查覆盖/);
+  }
+  const idle = view({...sample,tasks:[],sources:[],claims:[]},'overview');
+  assert.match(idle, /任务已清空/);
+  assert.doesNotMatch(idle, /data-action="supply"|NaN|undefined/);
 });

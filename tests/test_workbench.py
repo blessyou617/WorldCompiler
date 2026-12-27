@@ -1,5 +1,6 @@
 """Exercise the same local HTTP API used by the browser and an incoming AI."""
 
+from base64 import b64decode
 from datetime import datetime, timedelta
 import hashlib
 import http.client
@@ -8,12 +9,22 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 from workbench import make_server, running_workbench
 
 
 WORLDS = "/api/worlds"
+# One-pixel fixtures let the HTTP tests exercise real image headers without an image library.
+PNG = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==")
+JPEG = b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIs"
+                 "IxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQQAQAAAA"
+                 "AAAAAAAAAAAAAAAAD/2gAIAQEAAD8AP7//2Q==")
+WEBP = b64decode("UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/v02aAA=")
+WEBP_LOSSLESS = b64decode("UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw==")
+WEBP_EXTENDED = b64decode("UklGRkIAAABXRUJQVlA4WAoAAAAIAAAAAAAAAAAAVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/v02aABF"
+                          "WElGBAAAAHRlc3Q=")
 
 
 class Workbench(unittest.TestCase):
@@ -34,7 +45,7 @@ class Workbench(unittest.TestCase):
         self.server.server_close()
         self.thread.join()
 
-    def request(self, path, data=None, *, expected=200, headers=None, download=False):
+    def request(self, path, data=None, *, expected=200, headers=None, download=False, image=None):
         method = "GET" if data is None else "POST"
         if headers is None:
             headers = {"X-WorldCompiler": "1"} if method == "POST" else {}
@@ -49,6 +60,11 @@ class Workbench(unittest.TestCase):
             self.assertEqual(response.status, expected, (path, body[:300]))
             if download:
                 self.assertTrue(response.getheader("Content-Disposition", "").startswith("attachment"))
+                return body
+            if image:
+                self.assertEqual(response.headers.get_content_type(), image)
+                self.assertIsNone(response.getheader("Content-Disposition"))
+                self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
                 return body
             self.assertEqual(response.headers.get_content_type(), "application/json")
             result = json.loads(body)
@@ -104,6 +120,171 @@ class Workbench(unittest.TestCase):
             linked = [t["source_id"] for t in world["tasks"] if "source_id" in t]
             self.assertTrue(linked)
             self.assertTrue(set(linked) <= sources)
+
+    def test_legacy_manifest_and_preset_covers(self):
+        path, original = self.create()
+        self.assertEqual((original["cover"], original["cover_version"]), ("auto", ""))
+        self.assertIsNone(original["cover_suggestion"])
+        manifest = self.root / original["id"] / "world.json"
+        old = {k: v for k, v in original.items() if k not in ("cover", "cover_version", "cover_suggestion")}
+        manifest.write_text(json.dumps(old), encoding="utf-8")
+        self.assertEqual(self.request(path), original)
+        summary, = self.request(WORLDS)["worlds"]
+        self.assertEqual(summary["cover"], "auto")
+        self.assertIsNone(summary["cover_suggestion"])
+        self.assertEqual(json.loads(manifest.read_text(encoding="utf-8")), old)
+        for cover in ("mist", "highlands", "auto"):
+            changed = self.request(path, {"action": "cover", "cover": cover})
+            self.assertEqual(changed["cover"], cover)
+            self.assertEqual(changed["cover_version"], "")
+            self.assertEqual(changed["events"][-1]["cover"], cover)
+            self.assertEqual(self.request(WORLDS)["worlds"][0]["cover"], cover)
+        self.request(path + "/cover", expected=404)
+        for cover in ("custom", "../mist.png", "https://example.invalid/art", None):
+            self.request(path, {"action": "cover", "cover": cover}, expected=400)
+        self.request(path, {"action": "cover", "cover": "mist", "expected_revision": original["revision"]},
+                     expected=409)
+        self.assertEqual(self.request(path), changed)
+
+    def test_custom_covers_are_versioned_private_and_separate_from_evidence(self):
+        path, original = self.create(sample=True)
+        folder = self.root / original["id"]
+        url = path + "/cover"
+        current = original
+        history = {}
+        for content, mime in [(JPEG, "image/jpeg"), (WEBP, "image/webp"), (WEBP_LOSSLESS, "image/webp"),
+                              (WEBP_EXTENDED, "image/webp"), (PNG, "image/png")]:
+            revision = current["revision"]
+            current = self.request(url + f"?actor=owner&expected_revision={revision}", content)
+            version = current["cover_version"]
+            self.assertTrue(version)
+            self.assertNotIn(version, history)
+            history[version] = content
+            self.assertEqual(current["revision"], revision + 1)
+            self.assertEqual(current["cover"], "custom")
+            event = current["events"][-1]
+            self.assertEqual((event["type"], event["actor"], event["cover_version"]), ("cover", "owner", version))
+            summary, = self.request(WORLDS)["worlds"]
+            self.assertEqual((summary["cover"], summary["cover_version"]), ("custom", version))
+            self.assertEqual(self.request(url + "?v=" + version, image=mime), content)
+        for key in ("sources", "claims", "coverage", "tasks", "agent"):
+            self.assertEqual(current[key], original[key])
+        self.assertFalse(any((folder / "files").iterdir()))
+        self.stop_server()
+        self.start_server()
+        self.assertEqual(self.request(path), current)
+        self.assertEqual(self.request(url, image="image/png"), PNG)
+        other, _ = self.create()
+        self.request(other + "/cover?v=" + version, expected=404)
+        reset = self.request(path, {"action": "cover", "cover": "auto"})
+        self.assertEqual((reset["cover"], reset["cover_version"]), ("auto", ""))
+        self.request(url, expected=404)
+        self.assertEqual({p.name: p.read_bytes() for p in (folder / "covers").iterdir()}, history)
+
+    def test_ai_suggestions_are_separate_from_owner_choices_and_invalidated_by_scope(self):
+        path, original = self.create(name="远港")
+        url = path + "/cover"
+        suggested = url + "?suggestion=1"
+        self.request(suggested, expected=404)
+        params = dict(actor="ai", title="雾中的内港", origin="https://example.invalid/map?edition=2&lang=zh",
+                      reason="第二版的港湾全景。", expected_revision=original["revision"])
+        auto = self.request(url + "?" + urlencode(params), PNG)
+        suggestion = auto["cover_suggestion"]
+        self.assertEqual((auto["cover"], auto["cover_version"]), ("auto", ""))
+        self.assertEqual(suggestion, dict(title=params["title"], origin=params["origin"], reason=params["reason"],
+                                         version=suggestion["version"]))
+        self.assertEqual(auto["events"][-1]["type"], "suggest_cover")
+        self.assertEqual(auto["events"][-1]["cover_suggestion"], suggestion)
+        self.assertEqual(self.request(WORLDS)["worlds"][0]["cover_suggestion"], suggestion)
+        self.assertEqual(self.request(suggested + "&v=" + suggestion["version"], image="image/png"), PNG)
+        self.request(url, expected=404)
+
+        manual = self.request(url, JPEG)
+        self.assertEqual(manual["cover_suggestion"], suggestion)
+        self.request(path, dict(actor="ai", action="cover", cover="auto"), expected=403)
+        self.request(url + "?" + urlencode(params), WEBP, expected=409)
+        self.assertEqual(self.request(path), manual)
+        params.update(expected_revision=manual["revision"])
+        refreshed = self.request(url + "?" + urlencode(params), WEBP)
+        self.assertEqual((refreshed["cover"], refreshed["cover_version"]), ("custom", manual["cover_version"]))
+        self.assertNotEqual(refreshed["cover_suggestion"]["version"], suggestion["version"])
+        self.stop_server()
+        self.start_server()
+        self.assertEqual(self.request(url, image="image/jpeg"), JPEG)
+        self.assertEqual(self.request(suggested, image="image/webp"), WEBP)
+        same = self.request(path, dict(action="rename", name="远港", description=""))
+        self.assertEqual(same["cover_suggestion"], refreshed["cover_suggestion"])
+        renamed = self.request(path, dict(action="rename", name="远港", description="第三版"))
+        self.assertIsNone(renamed["cover_suggestion"])
+        self.assertEqual(self.request(url, image="image/jpeg"), JPEG)
+        self.request(suggested, expected=404)
+        folder = self.root / original["id"] / "covers"
+        self.assertEqual((folder / suggestion["version"]).read_bytes(), PNG)
+        self.assertEqual((folder / refreshed["cover_suggestion"]["version"]).read_bytes(), WEBP)
+        for key in ("sources", "claims", "tasks", "coverage", "agent"):
+            self.assertEqual(renamed[key], original[key])
+
+    def test_ai_reuses_only_local_image_files_and_preserves_the_source_record(self):
+        path, original = self.create()
+        note = self.request(path, dict(action="source", kind="note", title="Caption", text="Bay"))
+        bad = self.request(path + "/files?name=invalid.jpg", b"not a JPEG")
+        image = self.request(path + "/files?name=plate.png", PNG)
+        source = image["sources"][-1]
+        data = dict(actor="ai", action="suggest_cover", source_id=source["id"], title="North Sound",
+                    reason="A panorama of the bay.", expected_revision=image["revision"])
+        self.request(path, {**data, "source_id": note["sources"][0]["id"]}, expected=404)
+        self.request(path, {**data, "source_id": bad["sources"][-1]["id"]}, expected=400)
+        self.request(path, {**data, "actor": "owner"}, expected=403)
+        self.request(path, {k: v for k, v in data.items() if k != "expected_revision"}, expected=400)
+        other, unrelated = self.create()
+        self.request(other, {**data, "expected_revision": unrelated["revision"]}, expected=404)
+        manual = self.request(path, dict(action="cover", cover="mist"))
+        self.request(path, data, expected=409)
+        current = self.request(path, {**data, "expected_revision": manual["revision"]})
+        self.assertEqual(current["cover"], "mist")
+        self.assertEqual(current["sources"], image["sources"])
+        self.assertEqual(current["cover_suggestion"]["origin"], "plate.png")
+        self.assertEqual(current["cover_suggestion"]["source_id"], source["id"])
+        auto = self.request(path, dict(action="cover", cover="auto"))
+        self.assertEqual(auto["cover_suggestion"], current["cover_suggestion"])
+        self.assertEqual(self.request(path + "/cover?suggestion=1", image="image/png"), PNG)
+        (self.root / original["id"] / source["path"]).write_bytes(JPEG)
+        self.request(path, {**data, "expected_revision": auto["revision"]}, expected=409)
+        self.assertEqual(self.request(path), auto)
+        self.assertIsNone(self.request(path, dict(action="rename", name="Outer Sound"))["cover_suggestion"])
+
+    def test_recommendations_require_provenance_and_revision_before_persistence(self):
+        path, world = self.create()
+        url = path + "/cover?"
+        params = dict(actor="ai", title="Chart", origin="Archive", reason="Scope matches",
+                      expected_revision=world["revision"])
+        for field in ("title", "origin", "reason", "expected_revision"):
+            missing = {k: v for k, v in params.items() if k != field}
+            self.request(url + urlencode(missing), PNG, expected=400)
+        self.request(url + "suggestion=2", expected=400)
+        with patch("wc_store.save", side_effect=OSError):
+            self.request(url + urlencode(params), PNG, expected=500)
+        self.assertFalse(any((self.root / world["id"] / "covers").glob("*")))
+        self.assertEqual(self.request(path), world)
+
+    def test_rejected_cover_uploads_leave_previous_image_and_revision_intact(self):
+        path, original = self.create()
+        url = path + "/cover"
+        current = self.request(url, PNG)
+        self.request(url, WEBP, expected=403, headers={})
+        self.request(url, WEBP, expected=413,
+                     headers={"X-WorldCompiler": "1", "Content-Length": str(10 * 1024 * 1024 + 1)})
+        self.request(url + "?expected_revision=" + str(original["revision"]), WEBP, expected=409)
+        for content in (b"", b"<svg/>", JPEG[:24], WEBP[:-2], PNG[:8], PNG[:16] + bytes(4) + PNG[20:],
+                        PNG[:16] + (16385).to_bytes(4, "big") + PNG[20:],
+                        PNG[:16] + (9000).to_bytes(4, "big") * 2 + PNG[24:]):
+            self.request(url, content, headers={"X-WorldCompiler": "1", "Content-Type": "image/png"}, expected=400)
+        with patch("wc_store.save", side_effect=OSError):
+            self.request(url, WEBP, expected=500)
+        self.assertEqual(self.request(path), current)
+        self.assertEqual(self.request(url, image="image/png"), PNG)
+        self.assertEqual([p.name for p in (self.root / current["id"] / "covers").iterdir()],
+                         [current["cover_version"]])
 
     def test_file_receipt_duplicate_and_private_download(self):
         path, original = self.create(empty_tasks=True)
