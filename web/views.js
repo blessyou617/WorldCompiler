@@ -131,6 +131,12 @@ export function results(w,page,f) {
   if(page==='tasks') {
     const rows=newest(w.tasks).filter(t=>(!f.kind||f.kind===t.kind)&&(!f.status||t.status===f.status)&&match(t.title,t.detail))
       .sort((a,b)=>Number(active(b))-Number(active(a)));
+    if(!rows.length&&f.kind==='request'&&f.status==='open'&&!f.search.trim()) {
+      const reviewing=w.tasks.filter(t=>t.kind==='request'&&t.status==='doing').length;
+      return `<div class="empty">${icon('inbox',28)}<strong>暂无待处理的资料请求</strong>
+        <span>${reviewing?`还有 ${reviewing} 项进行中，收到资料后仍需核对。`:'可在全部请求中查看已回应和暂缓的项目。'}</span>
+        ${button('all-requests','查看全部请求','right','btn compact')}</div>`;
+    }
     return rows.map(t=>`<button class="row" data-action="task" data-id="${t.id}">
       ${tile(t.kind==='request'?'inbox':'task',t.kind==='request'?'gold':'')}
       <span class="grow"><strong>${esc(t.title)}</strong><small>${t.kind==='request'?'资料请求':'建设任务'} · ${t.priority==='high'?'高优先级':'普通优先级'}${t.source_id?' · 已收到资料':''}</small></span>

@@ -4,7 +4,9 @@ The browser and your AI use one local project. Start from a name or inspect an e
 
 ## Open and return
 
-Double-click [start-workbench.cmd](../start-workbench.cmd) on Windows, or run `python workbench.py --open` from the repository root. Use a modern browser and Python 3.8 or later. No packages need installing. With the service running, visit [the local address](http://127.0.0.1:8765/). Keep the server window open. Press Ctrl+C in that window to stop the service. Closing a browser tab leaves saved data intact.
+Start with [the complete download](../README.md). Extract it to a writable folder and use a modern browser and Python 3.8 or later. No extra packages are required. On Windows, double-click `start-workbench.cmd` in that folder. On macOS or Linux, run `python3 workbench.py --open` from the repository root. The examples below use `python` for your Python 3 command.
+
+Once the service starts, visit [the local address](http://127.0.0.1:8765/) on the same computer. Keep the server window open. Press Ctrl+C in that window to stop the service. Closing a browser tab leaves saved data intact. To switch between downloaded copies, stop the previous server first. A second launch at the same address can reopen the previous copy.
 
 Run only one server per data directory. The launcher can reopen an existing workbench at its default address. If a different application already uses that port, start this workbench with `python workbench.py --port 8770 --open`. For a separate data folder, pass `--data-dir` and a path outside the served `web/` directory. Protect custom directories from version control and cloud synchronization yourself.
 
@@ -39,6 +41,8 @@ Work points keep their positions relative to the image as you resize the window.
 When there are open requests, **查看资料请求** under **建设进度** opens a filtered task list. Open a request and use **直接回答** to write a reply or **补充资料** to provide material. Either opens a form where you can choose a note, file or link. The workbench saves a direct reply as a note linked to the request. Receiving material moves the request to **进行中**. Check whether the material answers the question before marking the task complete.
 
 Open a request in **任务** to read the details and check any related material. To respond later, choose **稍后处理**. If you cannot answer, choose **我不清楚** for a question or **我也没有** for missing material. These responses remove the request from the open count and preserve it in **任务**.
+
+The open count excludes requests already in progress. After the last open request leaves the filtered list, choose **查看全部请求** to find its new status. You can also set the status filter to **全部状态** at any time.
 
 ## Personal ideas
 
@@ -85,6 +89,6 @@ When an AI posts an unrelated update while you are editing, the workbench checks
 
 The default path is `worlds/<id>/`. Its readable `world.json` contains the project records, including the setting, map selection, work points and personal ideas. Attachments, including the working map image, are stored under `files/` by ID. Download a file from its source detail. Uploaded covers stay in `covers/`, including earlier versions after a change. **下载项目清单** in **AI 接入** exports the manifest, including personal ideas, notes and activity, without attachment or cover image bytes.
 
-For a complete backup, stop the service and copy the entire project folder. To restore, put that copy under a clean data directory with its original ID and start the server against that directory. Never replace a newer copy without comparing revisions. A project revision tracks local writes. It does not imply approval of a shared base map.
+For a complete backup, stop the service and copy the entire project folder. To restore, put that copy under a clean data directory with its original ID and start the server against that directory. Never replace a newer copy without comparing revisions. A project revision tracks local writes. It does not imply approval of a shared base map. If the port changed, reopen the project on the new port, update your bookmark and copy a fresh **AI 接入** instruction.
 
 The service binds to this computer only. It has no login, encryption layer or protection from other local programs with access to the machine. Keep files local, avoid exposing the port or forwarding it, and review what your own AI can access. A browser URL on its own gives a remote collaborator no access. The [public discovery plan](product.md) is future work.

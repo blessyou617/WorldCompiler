@@ -8,7 +8,7 @@ From the repository root, run `python workbench.py --open` if the server is stop
 
 If the ID is unknown, use `GET /api/worlds` to check the `worlds` summaries and any `unreadable` IDs. Names can repeat. Match the owner's ID, edition and scope before writing. For a new brief, create a project once. A name alone creates three starter tasks. Check the cover on creation or takeover using the [mapping guide](mapping-guide.md).
 
-Save this standard-library example as `inventory.py` in UTF-8. It counts pending sources and open requests, then records the result.
+Save this standard-library example as `inventory.py` in UTF-8. Set `base` to the actual server address if you changed ports. Check both open and in-progress requests during takeover. The latter can include partial replies whose evidence still needs review. Fetch the current project through the API for the derived `setting.stale` flag. The on-disk manifest stores the research fingerprint for that calculation.
 
 - `python -X utf8 inventory.py --list` prints local summaries without writing.
 - `python -X utf8 inventory.py --new "北湾" "春汛期间的海岸"` creates a project. The brief is optional.
@@ -60,8 +60,9 @@ else:
 print(base + "/?world=" + w["id"])
 w = act(w, "activity", state="working", text="正在清点待分析资料和待补充请求")
 pending = sum(s["status"] == "pending" for s in w["sources"])
-requests = sum(t["kind"] == "request" and t["status"] == "open" for t in w["tasks"])
-w = act(w, "activity", state="idle", text=f"待分析资料 {pending} 份，待补充请求 {requests} 项")
+requests = [t["status"] for t in w["tasks"] if t["kind"] == "request"]
+w = act(w, "activity", state="idle",
+        text=f"待分析资料 {pending} 份，待处理请求 {requests.count('open')} 项，进行中请求 {requests.count('doing')} 项")
 print(w["agent"]["text"])
 ```
 

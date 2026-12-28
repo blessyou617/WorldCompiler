@@ -13,7 +13,10 @@
 </head>
 <body>
   <header id="bar"></header>
-  <main id="main"><div class="loading">正在打开本地工作台…</div></main>
+  <main id="main"><div class="loading">正在打开本地工作台…
+    <small>如果直接打开了网页文件，请先在解压后的文件夹中启动工作台。Windows 双击 start-workbench.cmd，macOS 或 Linux 运行 python3 workbench.py --open。</small>
+    <noscript>请启用 JavaScript 后重新打开工作台。</noscript>
+  </div></main>
   <dialog id="modal" aria-labelledby="dialog-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>

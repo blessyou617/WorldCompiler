@@ -236,6 +236,7 @@ async function act(action,id) {
     case 'close': return modal.close();
     case 'page': return id==='disputes'?navigate('claims',{status:'disputed'}):navigate(id);
     case 'requests': return navigate('tasks',{kind:'request',status:'open'});
+    case 'all-requests': return navigate('tasks',{kind:'request'});
     case 'cover': return show(forms.coverForm(world));
     case 'family': return navigate('sources',{family:id});
     case 'new': return show(forms.worldForm());

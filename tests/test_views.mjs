@@ -56,6 +56,17 @@ test('disputes remain discoverable and source text is inert', () => {
   assert.match(page, /&lt;img onerror=alert\(\)&gt;/);
 });
 
+test('replying to the last open request leaves a route to work in progress', () => {
+  const w={...sample,tasks:[{...sample.tasks[0],status:'doing',source_id:'s'}]};
+  const filter={kind:'request',status:'open',search:''};
+  assert.doesNotMatch(results(sample,'tasks',filter), /all-requests/);
+  const cleared=results(w,'tasks',filter);
+  assert.match(cleared, /还有 1 项进行中/);
+  assert.match(cleared, /data-action="all-requests"/);
+  assert.match(results(w,'tasks',{...filter,status:''}), /Missing legend[^]*已收到资料[^]*进行中/);
+  assert.doesNotMatch(results(w,'tasks',{...filter,search:'other'}), /暂无待处理/);
+});
+
 test('working reports expire and waiting stays distinct from idle', () => {
   assert.equal(agentInfo(sample).state, 'idle');
   const report = {state:'working', text:'Checking sources', updated_at:new Date().toISOString()};
