@@ -1,6 +1,8 @@
 # How WorldCompiler helps people build worlds
 
-The founder chose a combined model. A person's own AI does research, computation and development locally. A reusable browser workbench shows that work and lets the owner contribute. A future public website can help people find projects and collaborate. A world must remain readable and useful if the website disappears. The [founder decisions](constitution.md) still apply.
+Someone remembers a place from a game, anime, comic or novel and sends the project link to their AI. One request should be enough. The assistant confirms the world, prepares the local environment and returns a working link with a first geographic question worth answering. The owner can supply a name alone. Follow the [founder decisions](constitution.md).
+
+The immediate product is reliable base map data that future assistants, renderers and games can use. Keep evidence, measurement limits and decisions readable as tools change. When builders share a goal, their AIs should [find compatible work](mapping-guide.md) and contribute toward the same map by default. Independent creation remains available. The local workbench works without a website.
 
 ## Teach the method first
 
@@ -50,12 +52,12 @@ The aim is for a person to notice something in the world and choose where to go.
 
 **场景与氛围** keeps personal memories, sourced accounts and design proposals distinct. Let a person record a feeling before a location is known. As the geography develops, connect viewpoints and landmarks to places and evidence. A sourced scene can appear on the overview with its citations. Keep personal memories and design drafts in the library. Follow the [scene guide](scene-guide.md) to test conditions, preserve uncertainty and evaluate whether people actually notice or follow a cue.
 
-## Local first, discovery later
+## Local first, public index undecided
 
 The merged local stage includes the data contract, owner interface and a way for a local AI to update progress. It must work offline without an account, hosted model, central database or key. A local link is for the same machine. Closing a tab should not destroy a project. Reading local records must not require running the UI. Private files stay out of version control.
 
 Later, let owners opt into sharing selected records. Keep asset access, metadata visibility and permission to reuse separate. A shared manifest can identify the edition, analyzed extent and claim references without distributing private files. A received copy can still be reviewed locally. Never assume permission from a public URL or upload raw materials by default.
 
-The future index should support multilingual names, aliases, scope, continuity, project type, version, contributor credits, provenance, review history and a manifest location. Separate a recognized shared baseline, a research project, a personal fork and a world inspired by another. Popularity and creation date do not decide recognition. The index points to owner- or community-hosted projects. It need not host their assets.
+If an index becomes useful, consider multilingual names, aliases, scope, continuity, project type, version, contributor credits, provenance, review history and a manifest location. Separate a recognized shared baseline, a research project, a personal fork and a world inspired by another. Popularity and creation date do not decide recognition. A directory could point to existing projects without hosting their assets.
 
-An incoming AI will search the index and other sources, audit candidates, inspect coverage and open work, compare the user's authorized material, and propose a contribution from a working copy. Publication, identity, authorization, approval and recovery rules need a separate collaboration trial. No public discovery, synchronization or submission service belongs in the local release.
+Publication, identity, authorization, approval and recovery rules need a separate collaboration trial. No public discovery, synchronization or submission service belongs in the local release.

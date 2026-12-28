@@ -62,4 +62,4 @@ class Readmes(unittest.TestCase):
                 self.assertEqual(len(prompts), 1)
                 self.assertIn("https://github.com/blessyou617/WorldCompiler", prompts[0])
                 self.assertIn("AGENTS.md", prompts[0])
-                self.assertRegex(prompts[0], r"\[[^\]\n]+\]", "Missing world name placeholder")
+                self.assertNotRegex(prompts[0], r"\[[^\]\n]+\]", "The prompt should work without edits")

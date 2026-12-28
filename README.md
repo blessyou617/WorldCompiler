@@ -13,15 +13,15 @@ Walk the rim of Aincrad’s first floor. Chart a sea route through Hoenn. Or sta
 
 ## Start with one prompt
 
-Replace **[world name]** and copy the whole block into an AI assistant that can work with files and run commands on your computer.
+Send this as written to an AI that can edit files and run commands on your computer. You can add a world name, an edition or a favorite place now, or tell your AI when it asks.
 
 ```text
-Help me build [world name] with https://github.com/blessyou617/WorldCompiler
-Use my local copy or get one. Follow AGENTS.md, start the workbench,
-and resume the right project or create it. Send me its local link.
-Start researching. Check existing maps, data and tools first. Reuse what fits.
-Show progress and key choices visually in English, with sources. Keep my files local.
+Help me build a world using AGENTS.md at https://github.com/blessyou617/WorldCompiler
+Confirm which world I mean, handle local setup and look for an existing project to build on.
+Start with the geography and send me the workbench link.
 ```
+
+If others are mapping the same world and era, your AI looks for a compatible map and a useful gap to fill. Say “independent project” to work separately. Your files stay local. Sharing a contribution requires your permission.
 
 **What you'll see**
 
@@ -31,7 +31,7 @@ Show progress and key choices visually in English, with sources. Keep my files l
 
 **What might make you take a detour?** Record a scene in **资料库 → 场景与氛围**. Open the [interactive sight lines](examples/scenes/profile.html) locally to compare two evenings at the same fork. A walker stays until dark watching a strip of gold. The following evening, mist swallows the far bank.
 
-The browser interface is in Chinese. Ask your AI to guide you in English. Research runs through your own assistant. The workbench stores local records and displays maps you supply. It does not generate playable terrain.
+The workbench is in Chinese. Your AI guides you in your language. If you dream of playing in this world one day, start with places, routes and elevations that future tools can use. The workbench organizes evidence and displays supplied maps. It does not generate a playable game.
 
 <details>
 <summary><strong>Try it without an AI</strong></summary>

@@ -31,7 +31,19 @@ Review each candidate by region or layer. Check origin and contributors, version
 | --- | --- | --- | --- | --- |
 | [map, layer or region] | [one check] | pass / question / fail / unchecked | [reference or limit] | [next step] |
 
-Write an inheritance plan. Reference trusted areas directly, credit their creators and identify gaps to fill. Preserve disputed values in the baseline and open specific checks. Exclude unusable inputs from new deductions and explain why. Start a new map only where no reliable baseline exists.
+Write an inheritance plan. Reference trusted areas directly, credit their creators and identify gaps to fill. Preserve disputed values in the baseline and open specific checks. Exclude unusable inputs from new deductions and explain why. Start a separate map where no reliable baseline exists or the owner chooses independent work.
+
+### Work together by default
+
+Respect an explicit request for independent work first. Keep a separate local project and leave shared work untouched. Reuse permitted references and tools within the owner's scope. Skip outreach and contribution offers the owner declined.
+
+Otherwise search for an active project before duplicating map work. Use known project links, authorized local records and, when permitted, public repositories and community references under the world's alternate names. Protect private names and briefs. The workbench lists local records only.
+
+- **Compatible project.** Compare the work, continuity, region, era and intended reconstruction. Check its provenance, reuse terms, maintained version and open work. Tell the owner which project and revision fit, what is already covered and which useful gap you can fill. Pick an unclaimed task where possible. Work locally against that revision and keep additions separable for review.
+- **Uncertain or competing matches.** Show the material differences with sources. Keep compatible evidence and continue independent checks. Resolve an ambiguity before adopting a parent. A shared name alone cannot establish a match.
+- **Nothing usable found.** Record search limits and continue locally. If a matching project turns up later, compare both versions before proposing how to reconcile them. Preserve earlier work.
+
+Keep the project link, parent revision, selected gap and contribution state in the local task or handoff. Check these on takeover. Prepare the smallest reviewable change with its sources and checks. Recheck upstream work before submitting. Obtain authorization for the specific external action and material before contacting anyone, claiming a task, uploading or opening a pull request. Local work can continue regardless. Keep general improvements to WorldCompiler and [specialist tools](tool-sharing.md) separate from the world's contribution.
 
 ### Choose a cover for the local workbench
 

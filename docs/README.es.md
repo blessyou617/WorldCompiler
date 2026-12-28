@@ -13,17 +13,15 @@ Traza una ruta por mar entre las islas de Hoenn. Recorre a pie el borde del prim
 
 ## Basta con un mensaje
 
-Sustituye **[nombre del mundo]** y pega el bloque completo en un asistente de IA que pueda trabajar con archivos y ejecutar comandos en tu equipo.
+Copia este mensaje tal cual y envíaselo a una IA que pueda leer y escribir archivos y ejecutar comandos en tu equipo. Si quieres, añade el nombre del mundo, la versión que te interesa o tu preferencia por un proyecto independiente.
 
 ```text
-Ayúdame a crear [nombre del mundo] con https://github.com/blessyou617/WorldCompiler
-Usa mi copia local o descarga una. Sigue las instrucciones de AGENTS.md
-y abre el espacio de trabajo. Retoma el proyecto o créalo si todavía no existe.
-Pásame el enlace local y empieza a investigar. Revisa primero los mapas,
-datos y herramientas disponibles. Reutiliza lo que sirva y crea solo lo que falte.
-Muéstrame de forma visual los avances y las decisiones que requieren mi atención.
-Usa el español, cita las fuentes y conserva mis archivos en mi equipo.
+Ayúdame a crear un mundo siguiendo las instrucciones de AGENTS.md en https://github.com/blessyou617/WorldCompiler
+Confirma conmigo qué mundo quiero crear y prepara el espacio de trabajo en mi equipo.
+Si ya hay un proyecto compatible, retómalo. Empieza por el mapa base y los datos geográficos.
 ```
+
+Por defecto, tu IA busca proyectos con el mismo objetivo. Si tiene permiso para reutilizar el trabajo, continúa en una copia local. Necesita tu autorización para publicar o enviar contribuciones a otros proyectos.
 
 **Lo que verás**
 

@@ -114,4 +114,4 @@ Before relying on a backup, run `python -X utf8 wc_agent.py --verify-files "path
 
 If an original is missing, recover the same bytes from a trusted copy. Uploading them again can restore the original ID. A conflicting download or replacement returns HTTP 409. Preserve the conflicting file and investigate before restoring.
 
-The service binds to this computer only. It has no login, encryption layer or protection from other local programs with access to the machine. Keep files local, avoid exposing the port or forwarding it, and review what your own AI can access. A browser URL on its own gives a remote collaborator no access. The [public discovery plan](product.md) is future work.
+The service binds to this computer only. It has no login, encryption layer or protection from other local programs with access to the machine. Keep files local, avoid exposing the port or forwarding it, and review what your own AI can access. A browser URL on its own gives a remote collaborator no access. Follow the [mapping guide](mapping-guide.md) to build on another project's work locally.

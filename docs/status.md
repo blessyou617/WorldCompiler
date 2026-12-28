@@ -4,7 +4,9 @@
 
 Continue from the existing checkout. At this checkpoint the owner deferred the GitHub push until the next batch of work. Check `git status -sb` and `git log --oneline origin/main..HEAD` for unpublished commits. Follow [AGENTS.md](../AGENTS.md) before editing. A fresh clone only contains changes already pushed. The private world directories remain separate from the code.
 
-The current work covers nine README languages, AI setup and comparison requests, source credits, evidence-linked places and relationships, memorable scenes and a read-only [world handoff](agent-api.md). The workbench interface remains in Simplified Chinese. The [roadmap](roadmap.md) keeps public discovery and shared approval for later trials.
+All nine README prompts now work as text without a name substitution. The [AI setup guide](agent-api.md) assigns local preparation to the assistant. The [mapping guide](mapping-guide.md) distinguishes a local workspace from the shared map it builds on and preserves a choice to work independently. These are instructions for the owner's AI. The workbench remains in Simplified Chinese and has no automatic remote matching or synchronization. The [roadmap](roadmap.md) leaves a website and public index undecided.
+
+This revision covers guidance and static prompt checks. No onboarding rehearsal or external collaboration was performed. An open question for future collaboration work is how two independent contributions can preserve their parent revision and resolve overlapping changes.
 
 ## Improvements proposed by world builders
 

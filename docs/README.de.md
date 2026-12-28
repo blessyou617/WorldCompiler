@@ -13,18 +13,15 @@ Wandere am Rand der ersten Ebene von Aincrad entlang. Zeichne einen Seeweg durch
 
 ## Eine Nachricht genügt
 
-Ersetze **[Name der Welt]** und kopiere den ganzen Textblock in einen KI-Assistenten, der auf deinem Computer mit Dateien arbeiten und Befehle ausführen kann.
+Schick diese Nachricht unverändert an eine KI, die auf deinem Computer Dateien lesen und schreiben sowie Befehle ausführen kann. Du kannst den Namen der Welt und die Version ergänzen oder dazuschreiben, dass du ein eigenes Projekt möchtest.
 
 ```text
-Hilf mir, [Name der Welt] mit https://github.com/blessyou617/WorldCompiler aufzubauen.
-Nutze meine lokale Kopie oder lade das Projekt herunter. Folge den Anweisungen
-in AGENTS.md und starte die Werkstatt. Setze das Projekt für diese Welt fort
-oder lege es an, falls es noch fehlt. Schick mir den lokalen Link dazu.
-Prüfe zu Beginn der Recherche vorhandene Karten, Daten und Werkzeuge.
-Nutze, was passt, und ergänze nur, was fehlt.
-Stelle den Fortschritt und wichtige Wahlmöglichkeiten visuell dar,
-auf Deutsch und mit Quellen. Lass meine Dateien auf meinem Computer.
+Hilf mir, eine Welt aufzubauen. Folge der Anleitung in AGENTS.md unter https://github.com/blessyou617/WorldCompiler
+Kläre mit mir, welche Welt ich meine, und richte die Werkstatt auf meinem Computer ein.
+Falls es ein passendes Projekt gibt, knüpfe daran an. Fang mit der Basiskarte und den geografischen Daten an.
 ```
+
+Deine KI sucht standardmäßig nach Projekten mit demselben Ziel. Wenn sie die bisherigen Ergebnisse nutzen darf, arbeitet sie an einer lokalen Kopie weiter. Sie braucht deine Zustimmung, bevor sie etwas veröffentlicht oder Beiträge an andere Projekte schickt.
 
 **Das erwartet dich**
 
