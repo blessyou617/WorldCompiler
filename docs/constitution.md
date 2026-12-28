@@ -2,7 +2,7 @@
 
 WorldCompiler exists to teach a person's own AI how to build a whole world and leave it intelligible to the next contributor. A reader with a different model, author or renderer must be able to recover the geography, trace the reasoning and find a useful next task.
 
-These are the twelve confirmed founder decisions, in their original order. The checks make them reviewable. They govern changes to the method as well as changes to a map.
+The original brief established decisions 01–12. The founder added decision 13 during work on the local workbench. These commitments govern changes to the method as well as changes to a map.
 
 | ID | Commitment | Test for a handoff |
 | --- | --- | --- |
@@ -18,5 +18,6 @@ These are the twelve confirmed founder decisions, in their original order. The c
 | 10 | Investigate as fully as available material permits before shaping a first map. Build a reusable evidence library first. | Could a second investigator inspect the source inventory, claims, conflicts, gaps and readiness decision before seeing the geometry? |
 | 11 | Accept a world name alone. Work autonomously, integrate later contributions and ask only for critical material or clarification that cannot be obtained independently. | Does a request identify the missing item, attempts, impact and safe progress while waiting? |
 | 12 | Maintain one traceable community baseline per agreed scope. Review existing work before inheritance. Anyone may contribute additions and corrections in separate working copies. | Can a reader distinguish public candidates, reviewed content, private experiments and the shared version, and recover the latter unchanged? |
+| 13 | When a user's request reveals an important omission that could affect other worlds, their AI must identify the shared problem and propose the smallest effective improvement. Protect private work. With authorization, bring the proposal to WorldCompiler on GitHub through an issue or pull request. Keep the core lean. | Can another builder reproduce the problem in a different setting? Does the benefit justify the extra work for users and maintainers? |
 
 Record proposed changes to these commitments separately and keep the current decisions in force pending review. The [mapping guide](mapping-guide.md), [data conventions](base-map.md) and [roadmap](roadmap.md) can evolve as examples expose limitations. File layouts, formats, algorithms, review roles and thresholds remain implementation choices.

@@ -165,3 +165,11 @@ Close each pass with the smallest handoff that supports independent continuation
 Point to existing records instead of copying the library into a second report. For a short pass, a task and closing activity can suffice.
 
 Anyone can propose changes. Keep independent proposals separable and the shared baseline intact pending review. Final review authority remains open. Give the next author a way to verify the baseline is unchanged, repeat calculations, locate pending requests and continue work without relying on this conversation.
+
+## When a world reveals a gap in WorldCompiler
+
+Apply [decision 13](constitution.md) when a user's request exposes a consequential omission. What would go wrong under today's guidance? Would the problem survive a change of setting? Show it with a small fictional example. A single discovery can suffice. Keep individual preferences and map corrections in the world. Route specialist tools to their [own upstream](tool-sharing.md).
+
+1. **Check first.** Review existing guidance, the local handoff and, when online access is permitted, WorldCompiler's open and closed [issues](https://github.com/blessyou617/WorldCompiler/issues) and [pull requests](https://github.com/blessyou617/WorldCompiler/pulls). Use generic search terms. Apply existing solutions. Only add to an existing discussion if you have material new evidence. Respect prior decisions.
+2. **Choose one route.** Draft an issue if the problem is clear but the remedy needs discussion. Give the affected decision, example, actual and expected outcomes and a way to check success. For a clear, tested fix, prepare a focused pull request instead. Apply the [product review criteria](product.md). A shorter instruction or a better example may solve the problem.
+3. **Keep building.** Show the owner the draft, destination and benefit without interrupting the world project. Use synthetic examples free of private information. After checking for duplicates, submit once to [WorldCompiler](https://github.com/blessyou617/WorldCompiler) if explicit authorization covers the content and action. Otherwise keep the draft local. Note any pending check, declined offer or submitted URL in the existing handoff so the next AI avoids repeating it.

@@ -1,6 +1,6 @@
 # How WorldCompiler helps people build worlds
 
-The founder chose a combined model. A person's own AI does research, computation and development locally. A reusable browser workbench shows that work and lets the owner contribute. A future public website can help people find projects and collaborate. A world must remain readable and useful if the website disappears. The [twelve founding decisions](constitution.md) still apply.
+The founder chose a combined model. A person's own AI does research, computation and development locally. A reusable browser workbench shows that work and lets the owner contribute. A future public website can help people find projects and collaborate. A world must remain readable and useful if the website disappears. The [founder decisions](constitution.md) still apply.
 
 ## Teach the method first
 
@@ -14,6 +14,8 @@ WorldCompiler should gain from a more capable assistant without needing a new im
 | World production | The owner's AI chooses existing software, combines methods or fills a specific gap in the working project | Fit a coastline, simulate a catchment, edit vectors or prepare terrain for a renderer. |
 
 **When reviewing a proposed feature**, identify the concrete failure and a small example that exposes it. First try improving the instructions, example or data agreement. If a recurring failure is mechanical, consider a shared check. If two tools lose meaning in transit, test a narrow adapter. Keep specialist production optional and independently replaceable. Require an example, a recovery path and a stated limitation before adding a core dependency. Preserve offline use.
+
+For proposals from [world builders](mapping-guide.md), weigh the benefit against the extra reading, required inputs, interface complexity and maintenance every project would inherit. Prefer clarifying, combining or removing existing rules. When only a few projects need a capability, keep it optional. A useful proposal can also end with an explanation of how to use an existing feature.
 
 A method can be useful in a second world even when none of the first world's assets can travel. Follow the [reuse guide](reuse.md) to separate transferable instructions and tests from project-specific inputs, outputs and permissions.
 

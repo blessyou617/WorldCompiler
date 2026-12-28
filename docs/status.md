@@ -6,6 +6,12 @@ Continue from the existing checkout. At this checkpoint the owner deferred the G
 
 The current work covers nine README languages, AI setup and comparison requests, source credits, evidence-linked places and relationships, memorable scenes and a read-only [world handoff](agent-api.md). The workbench interface remains in Simplified Chinese. The [roadmap](roadmap.md) keeps public discovery and shared approval for later trials.
 
+## Improvements proposed by world builders
+
+[Decision 13](constitution.md) adds a [feedback procedure](mapping-guide.md) for the owner's AI. In an offline exercise, a fresh instance of the same model kept a village bell schedule local and found the existing rule for silence in a journal. It proposed an issue for an unresolved ambiguity in event order, avoided a duplicate conversion fix and chose a small tested pull request when the duplicate was removed from the scenario.
+
+No reporting service, new required fields or public submissions were added. Next, test an independent review of a proposal that simplifies an existing instruction. Check whether another world benefits without extra setup.
+
 ## Scenes and the urge to explore
 
 The [scene guide](scene-guide.md) and [workbench](workbench.md) preserve memories, source accounts and design ideas separately. Scenes can link to both ends of a view. Terrain, obstructions, weather and light have separate checks and citations. The [handoff](agent-api.md) points to current versions and those needing review. A new source can change the interpretation without changing a linked record. Look for new evidence even when no review is flagged.
