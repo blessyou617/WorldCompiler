@@ -1,4 +1,17 @@
-# Local workbench artwork
+# Artwork and credits
+
+## README illustrations
+
+The project owner supplied these two JPEG files for the multilingual introduction. The files retain their original composition, resolution and visible marks. They appear only in the documentation. The workbench does not import them as covers, working maps or evidence.
+
+| Image | Visible attribution | Context |
+| --- | --- | --- |
+| [Aincrad](images/aincrad.jpg) · 1266 × 1080 | ©川原 礫／アスキー・メディアワークス／SAO Project | [Sword Art Online · Aincrad](https://www.swordart-online.net/aincrad/) |
+| [Hoenn](images/hoenn.jpg) · 1200 × 848 | 知乎 @回望风逝 | [Pokémon Omega Ruby and Alpha Sapphire · Hoenn](https://www.pokemon.co.jp/ex/oras/feature/02.html) |
+
+The links identify the settings. The original publication pages and redistribution terms for these particular copies have not been verified. A watermark alone does not establish authorship. This project grants no rights to the third-party images.
+
+## Local workbench artwork
 
 The workbench displays pictures stored on this machine. A cover helps the owner recognize a project. It makes no geographic claim. The [mapping guide](mapping-guide.md) explains how an AI chooses an image, the [API guide](agent-api.md) describes the accompanying records, and the [owner guide](workbench.md) covers overrides and backups.
 

@@ -31,7 +31,7 @@ On creation or takeover, check the brief and saved cover. Keep the owner's manua
 
 1. Identify the intended work, region, edition and period. Distinguish a recreation from an original world inspired by another setting. A passing reference in the brief can be misleading.
 2. Prefer an image already in this project that the owner may use. Inspect the picture and its provenance. A recognizable landmark can identify a city, a region map can distinguish neighboring settings, and a panorama can convey the character of an original landscape. Check that the defining feature remains legible in a wide crop.
-3. If needed, use another authorized image within the owner's scope. Keep the bytes local. Never send private names, briefs or attachments to an external service without permission. Save a short title, traceable origin and reason for the match. Cover selection adds no geographic evidence.
+3. If needed, look for an existing, authorized image online within the owner's scope. Prefer a traceable work or region page and an identifiable edition. Preserve credits. A generated approximation cannot establish the appearance of a known place. Keep the bytes local. Never send private names, briefs or attachments to an external service without permission. Save a short title, traceable origin and reason for the match. Cover selection adds no geographic evidence.
 4. If identity, permission or the image is uncertain, leave the local fallback in place and continue research. Revisit the choice when the scope changes or suitable material arrives.
 
 ## B. Build the evidence library before designing geography
@@ -57,6 +57,8 @@ For example, “I want to walk along the shore” is a personal idea. A coastal 
 | --- | --- |
 | Source | ID, title, author or contributor, family, language, edition, date, access or location, permitted use, upstream source IDs |
 | Claim | ID, source ID, chapter, page, timecode or map detail, subject, period, one statement or observation in original units, uncertainties, conflicting claim IDs |
+
+When a choice of edition or period would change the map and the brief leaves it unresolved, show the alternatives, sources and consequences in the owner's language. Use a [workbench comparison](agent-api.md) and send the direct question link. Keep unresolved evidence visible even if the owner chooses a scope.
 
 If you cannot obtain essential material, combine related gaps into one short request. Keep working elsewhere. Leave affected results, including global scale if necessary, unknown or explicitly provisional.
 

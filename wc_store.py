@@ -23,7 +23,7 @@ TASK_STATES = {"open": "待处理", "doing": "进行中", "done": "已完成", "
 LABELS = {"name": "名称", "description": "说明", "title": "标题", "text": "正文", "url": "链接", "edition": "版本",
           "summary": "分析摘要", "locator": "出处位置", "basis": "依据", "detail": "详情", "family": "来源类别",
           "source_id": "来源编号", "claim_id": "证据编号", "task_id": "任务编号", "cover": "世界封面",
-          "idea_id": "创想编号", "prompt_id": "创想问题编号",
+          "idea_id": "创想编号", "prompt_id": "创想问题编号", "label": "选项名称",
           "origin": "图片出处", "reason": "推荐理由",
           "priority": "优先级", "action": "操作", "status": "状态", "state": "活动状态", "kind": "类型", "actor": "操作者"}
 STARTERS = (
@@ -160,6 +160,30 @@ def check_question(world, title, exclude=None):
             raise Problem(409, "这个问题已在个人创想中。")
 
 
+def request_options(world, options):
+    """Keep comparison sources distinct from the material later supplied in reply."""
+    if not isinstance(options, list) or not 2 <= len(options) <= 5:
+        raise Problem(400, "资料请求需提供 2 到 5 个选项，或省略选项列表。")
+    labels = set()
+    result = []
+    for item in options:
+        if not isinstance(item, dict):
+            raise Problem(400, "请为每个选项提供名称，可附上说明和来源编号。")
+        label = field(item, "label", limit=120)
+        key = label.casefold()
+        if key in labels:
+            raise Problem(400, "选项名称不能重复。")
+        labels.add(key)
+        option = {"label": label}
+        if "detail" in item:
+            option["detail"] = field(item, "detail", "", limit=1000)
+        if "source_id" in item:
+            source = lookup(world["sources"], field(item, "source_id"))
+            option["source_id"] = source["id"]
+        result.append(option)
+    return result
+
+
 def apply_idea(world, data, action, actor):
     if action != "idea" and "expected_revision" not in data:
         raise Problem(400, "请提供当前世界版本号。")
@@ -236,6 +260,8 @@ def apply_action(world, data):
     check_revision(world, data)
     action = field(data, "action")
     actor = actor_of(data)
+    if "options" in data and (action != "task" or field(data, "kind", "task") != "request"):
+        raise Problem(400, "只能在新建资料请求时附上选项。")
     if action in ("idea", "edit_idea", "move_request_to_ideas", "restore_request"):
         apply_idea(world, data, action, actor)
     elif action == "source":
@@ -279,6 +305,8 @@ def apply_action(world, data):
             check_question(world, title)
         task = record(title=title, detail=field(data, "detail", ""), kind=kind, status="open",
                       priority=field(data, "priority", "normal", choices=("high", "normal")))
+        if "options" in data:
+            task["options"] = request_options(world, data["options"])
         world["tasks"].append(task)
         log(world, action, actor, f"新增{'资料请求' if kind == 'request' else '任务'}「{title}」", task_id=task["id"])
     elif action == "task_status":

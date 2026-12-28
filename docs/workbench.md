@@ -40,6 +40,8 @@ Work points keep their positions relative to the image as you resize the window.
 
 When there are open requests, **查看资料请求** under **建设进度** opens a filtered task list. Open a request and use **直接回答** to write a reply or **补充资料** to provide material. Either opens a form where you can choose a note, file or link. The workbench saves a direct reply as a note linked to the request. Receiving material moves the request to **进行中**. Check whether the material answers the question before marking the task complete.
 
+Your AI can link directly to a comparison. Expand the source under an option to check its basis. Choosing A, B or another card fills an editable note. Only submitting saves the answer. Use **自己回答** to write your own or **稍后处理** to defer. Your AI must read the updated project to see the result. Opening the link again shows the current state.
+
 Open a request in **任务** to read the details and check any related material. To respond later, choose **稍后处理**. If you cannot answer, choose **我不清楚** for a question or **我也没有** for missing material. These responses remove the request from the open count and preserve it in **任务**.
 
 The open count excludes requests already in progress. After the last open request leaves the filtered list, choose **查看全部请求** to find its new status. You can also set the status filter to **全部状态** at any time.

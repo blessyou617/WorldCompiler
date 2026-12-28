@@ -1,0 +1,58 @@
+# WorldCompiler
+
+[English](../README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+
+<p align="center">
+  <a href="images/aincrad.jpg"><img src="images/aincrad.jpg" width="45%" alt="《刀剑神域》里悬在云层之上的艾因格朗特"></a>
+  <a href="images/hoenn.jpg"><img src="images/hoenn.jpg" width="54%" alt="《宝可梦》丰缘地区地图，从火山一路延伸到东边的群岛"></a>
+</p>
+
+**如果能走进你最喜欢的世界，你想先去哪儿？**
+
+沿着艾因格朗特第一层的外缘走一圈，要花几天？从丰缘的港口出海，哪条航线能绕开暗礁？也许你想去的地方，只在自己小时候画的一张草图上。
+
+WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字，AI 去找资料、比对线索，逐步把地点和路线标到地图上。
+
+## 复制这段话，换个世界名
+
+把下面整段发给能在你电脑上读写文件、执行命令的 AI。建档和启动工作台都交给它。
+
+```text
+我想用 https://github.com/blessyou617/WorldCompiler 建造「[世界名]」。
+优先用本机已有副本，没有就获取。按 AGENTS.md 启动工作台，
+核对并接手已有项目，找不到匹配项目再新建。把项目链接发给我。
+直接开始考据，用中文展示进度和来源。只在关键问题上请我决定，
+把选项和依据做成可查看的对比。私人文件只留在本机。
+```
+
+## 接下来，你会看到什么？
+
+1. **世界设定有了出处。** AI 整理资料，你可以从一条地貌描述点回原文。两份地图画得不一样，分歧也会留下来。
+2. **真正影响世界的问题，交给你决定。** 旧地图上有桥，新版只剩渡口。要画哪个时期？AI 可以在对话里并排展示依据，或发来工作台里的选项卡。点选后能补充说明，也可以稍后再答。其他调查照常推进。
+3. **地图成了工作台。** 你或 AI 选定工作地图后，首页就能看到全图和编号工作点。点开一处，查看关联任务。想象中的场景可以单独写进「个人创想」，留给下一次设计。
+
+工作台在本机运行，研究由你接入的 AI 完成。当前可以整理设定、查看和标注已有地图。自动生成可游玩的地形仍在规划中。
+
+<details>
+<summary><strong>想先自己试试？</strong></summary>
+
+[下载 ZIP](https://github.com/blessyou617/WorldCompiler/archive/refs/heads/main.zip) 并完整解压，准备好 [Python](https://www.python.org/downloads/) 3.8 或更高版本。Windows 双击 `start-workbench.cmd`，macOS 或 Linux 在解压目录中运行 `python3 workbench.py --open`。保持终端打开。
+
+点 **打开示例世界 → 资料库 → 地理证据**，筛选 **有争议**。两份图抄记把钟礁画在了灯塔的不同方向。点回出处，看还差哪份资料才能定下位置。
+
+按 Ctrl+C 停止服务。更换工作目录前，备份完整的 `worlds/` 文件夹，别把它上传到公开仓库。[中文快速开始](quickstart.zh-CN.md)
+
+</details>
+
+<details>
+<summary><strong>给接手项目的 AI 和贡献者</strong></summary>
+
+[工作台指南](workbench.md) · [制图方法](mapping-guide.md) · [AI 接口](agent-api.md) · [底图约定](base-map.md)
+
+[岚湾交接演练](../examples/lanwan/README.md) 展示如何恢复旧版地图、在独立记录中提出修订。岚湾与雾潮群岛都是虚构示例。
+
+[创始决定](constitution.md) · [产品方向](product.md) · [长期路线](roadmap.md) · [验证记录](status.md) · [参与开发](../AGENTS.md)
+
+</details>
+
+*《刀剑神域》和《宝可梦》配图用于展示创作灵感，工作台不会自动生成这些图片。[图片说明与署名](artwork.md)*

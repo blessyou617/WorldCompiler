@@ -28,6 +28,18 @@ label{display:grid;font-size:13px;gap:6px;font-weight:500;min-width:0}
 .callout{padding:14px 16px;border-radius:8px;background:#f2f5ff;display:grid;gap:6px}
 .callout .detail{font-size:13px}
 .jump{color:var(--accent);overflow-wrap:anywhere;font-size:14px}
+.choices{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.choice-card{border:1px solid var(--line);border-radius:12px;background:#fcfdff}
+.choice-card:has(button.choice:hover),.choice-card:focus-within{background:var(--soft);border-color:#86a5fb}
+.choice{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:11px;align-items:center;
+  width:100%;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.choice b{background:#e4ecff;color:var(--deep);border-radius:8px;text-align:center;line-height:28px}
+.choice small{display:block;line-height:1.6;margin-top:3px;white-space:pre-line}
+.choice svg,.choice-card summary{color:var(--deep)}
+.choice-card details{margin:0 13px 10px;padding-top:8px;border-top:1px solid var(--line)}
+.choice-card summary{cursor:pointer;font-size:13px}
+.choice-card summary svg{display:inline;vertical-align:middle;margin:0 6px}
+.choice-card details[open] summary,.choice-card .detail{margin-bottom:8px}
 .jump:hover{text-decoration:underline}
 #error{font-size:13px;color:#a44235}
 #error:empty{display:none}

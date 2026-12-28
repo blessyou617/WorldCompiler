@@ -2,69 +2,27 @@
 
 Use this interface when the owner asks their AI to work on a project. The workbench stores records and displays reports. Opening it starts no AI worker, performs no research and publishes nothing. Follow the [mapping guide](mapping-guide.md) for the research itself.
 
-From the repository root, run `python workbench.py --open` if the server is stopped. Use one server per data directory. The default browser link is `http://127.0.0.1:8765/?world=<id>`. Give the owner the actual link and keep the ID for the next session. With `--port`, use the printed port throughout.
-
 ## Start or resume
 
-If the ID is unknown, use `GET /api/worlds` to check the `worlds` summaries and any `unreadable` IDs. Names can repeat. Match the owner's ID, edition and scope before writing. For a new brief, create a project once. A name alone creates three starter tasks. Check the cover on creation or takeover using the [mapping guide](mapping-guide.md).
+A copied README prompt authorizes a local investigation of the named world. Work in the owner's language, including visible reports, captions and choices. Keep the original names of sources. The interface labels are currently in Simplified Chinese.
 
-Save this standard-library example as `inventory.py` in UTF-8. Set `base` to the actual server address if you changed ports. Check both open and in-progress requests during takeover. The latter can include partial replies whose evidence still needs review. Fetch the current project through the API for the derived `setting.stale` flag. The on-disk manifest stores the research fingerprint for that calculation.
+1. Reuse the owner's checkout and data location. If there is no copy, clone `https://github.com/blessyou617/WorldCompiler` or extract the [archive](https://github.com/blessyou617/WorldCompiler/archive/refs/heads/main.zip) into a fresh folder. Read [AGENTS.md](../AGENTS.md). Leave other copies and local changes intact. Use an available Python 3.8+ interpreter (`python`, `py -3` or `python3`). No package install or model key is needed.
+2. From the repository root run `python -X utf8 wc_agent.py --list`. If the intended service is stopped, start `python workbench.py` in a background process that can stay alive, then retry the list. Keep one server per data directory. If another program occupies the port, use a free port with `--port PORT` on both commands and all later calls. Respect any existing `--data-dir`. If the assistant lacks local access, explain the specific gap and link the [owner guide](workbench.md). Never claim a service or project is running without checking.
+3. Match the ID, scope, edition and saved brief. Check `unreadable` entries before creating anything. If multiple projects could match, show the candidates and their differences before writing. When no project matches, run `python -X utf8 wc_agent.py --new "World name" "Optional brief"` once. A name alone creates three starter tasks. The helper checks for duplicate names before creation. The API allows repeated names, so avoid concurrent creation.
+4. For an existing project run `python -X utf8 wc_agent.py ID`. Both this read-only command and `--new` return a project `url`, counts and links to unanswered comparisons in `choices`. **Send the project URL now.** Keep the ID for the next session. Fetch the full record to inspect the library, open and in-progress requests, partial replies, `setting.stale`, selected map and history. Check the cover following the [mapping guide](mapping-guide.md). Use `python -X utf8 wc_agent.py --suggest ID SOURCE_ID "Title" "Reason"` for a suitable existing image when there is no manual choice or previous recommendation.
+5. Start the investigation. Report real work through `activity`, record sources and what you could inspect, then deliver a cited synthesis when supported. In chat, show a short progress table with completed work, sources and next steps. Bring only consequential unresolved choices to the owner. Continue independent work, then report `idle` or `waiting` with a specific blocker. Tell the owner how to stop the service you started. The workbench cannot wake an assistant automatically.
 
-- `python -X utf8 inventory.py --list` prints local summaries without writing.
-- `python -X utf8 inventory.py --new "北湾" "春汛期间的海岸"` creates a project. The brief is optional.
-- `python -X utf8 inventory.py <id>` resumes a project. Replace `<id>` with its 32-character ID.
-- `python -X utf8 inventory.py --suggest <id> <source_id> "Title" "Reason"` recommends an existing image for a world without a recommendation. Supply the two IDs from that world and describe the image you inspected.
+Use the bundled [client](../wc_agent.py) from the repository root. The following setup defines the names used in the examples below. Use the actual port throughout.
 
 ```python
-import json
-import re
-import sys
-from urllib.error import HTTPError
-from urllib.request import ProxyHandler, Request, build_opener
+from wc_agent import Client
 
-base = "http://127.0.0.1:8765"
-api = base + "/api/worlds"
-local = build_opener(ProxyHandler({}))
-
-def call(url, data=None):
-    body = None if data is None else json.dumps(data, ensure_ascii=False).encode("utf-8")
-    headers = {"Content-Type": "application/json", "X-WorldCompiler": "1"}
-    try:
-        with local.open(Request(url, body, headers), timeout=15) as response:
-            return json.load(response)
-    except HTTPError as err:
-        sys.exit(f"HTTP {err.code} {json.load(err)['error']}")
-
-def act(world, action, **fields):
-    return call(api + "/" + world["id"], dict(
-        action=action, actor="ai", expected_revision=world["revision"], **fields))
-
-args = sys.argv[1:]
-if args == ["--list"]:
-    print(json.dumps(call(api), ensure_ascii=False, indent=2))
-    sys.exit()
-if len(args) == 5 and args[0] == "--suggest" and re.fullmatch("[0-9a-f]{32}", args[1]):
-    w = call(api + "/" + args[1])
-    if w["cover"] != "auto" or w["cover_suggestion"]:
-        sys.exit("Keeping the existing cover")
-    w = act(w, "suggest_cover", source_id=args[2], title=args[3], reason=args[4])
-    print(json.dumps(w["cover_suggestion"], ensure_ascii=False))
-    sys.exit()
-if len(args) in (2, 3) and args[0] == "--new":
-    w = call(api, dict(actor="ai", name=args[1], description=args[2] if len(args) == 3 else ""))
-elif len(args) == 1 and re.fullmatch("[0-9a-f]{32}", args[0]):
-    w = call(api + "/" + args[0])
-else:
-    sys.exit("Use --list, ID, --new NAME [BRIEF] or --suggest ID SOURCE_ID TITLE REASON")
-
-print(base + "/?world=" + w["id"])
-w = act(w, "activity", state="working", text="正在清点待分析资料和待补充请求")
-pending = sum(s["status"] == "pending" for s in w["sources"])
-requests = [t["status"] for t in w["tasks"] if t["kind"] == "request"]
-w = act(w, "activity", state="idle",
-        text=f"待分析资料 {pending} 份，待处理请求 {requests.count('open')} 项，进行中请求 {requests.count('doing')} 项")
-print(w["agent"]["text"])
+client = Client(port=8765)
+base, api = client.base, client.api
+call, act = client.call, client.act
 ```
+
+Read the full project with `w = call(api + "/" + world_id)` using the ID returned above. For example, when reviewing incoming notes, report `w = act(w, "activity", state="working", text="Checking the new notes against the chart")`. Use the latest returned record for the next write.
 
 ## Read and write
 
@@ -90,7 +48,7 @@ Use `w = act(w, "task_status", task_id=task_id, status="doing")` with an actual 
 
 | Action | Fields and meaning |
 | --- | --- |
-| `task` | `title`, `detail`, `kind` (`task` or `request`), `priority` (`normal` or `high`). Reserve requests for essential material or consequential scope clarifications. Describe the missing item, attempts, impact and work that can continue. |
+| `task` | `title`, `detail`, `kind` (`task` or `request`), `priority` (`normal` or `high`). Use optional `options` for a comparison as described below. Reserve requests for essential material or consequential scope clarifications. Describe the missing item, attempts, impact and work that can continue. |
 | `task_status` | `task_id` and `status` of `open`, `doing`, `done`, `deferred` or `unavailable`. Respect saved responses. Request titles must be unique regardless of case or status. |
 | `source` | `title`, `family`, optional `edition` and `task_id`. Use `kind="note"` with `text` or `kind="link"` with an HTTP(S) `url`. Links are stored without fetching. |
 | `analyze` | `source_id` and `summary`. Describe the portion inspected, provenance, upstream sources and limits. Changes `pending` to `analyzed`. |
@@ -111,6 +69,25 @@ For a file, link or note that answers a request, pass the task ID and its `expec
 
 The owner's **直接回答** creates a `note` source with a `task_id` and `pending` status. Check the note's `text` and the linked request when resuming. A request marked `deferred` or `unavailable` stays in the task list. Respect that response when deciding what to ask next.
 
+## Show a decision with its sources
+
+When the choice changes what will be mapped, explain the impact in the owner's language. Show a compact comparison in chat with one row per alternative, a source and the effect on the map. Link directly to the question in the local workbench. Keep optional design prompts in **个人创想**.
+
+For a `task` with `kind="request"`, supply two to five `options` or omit the field entirely. Each has a unique, nonblank `label` (up to 120 characters, compared without case), optional `detail` (up to 1,000 characters) and optional `source_id` for a library item in this project. Describe which version or passage matters. A citation is separate from any reply. Check existing requests and responses before asking.
+
+For example, in a fictional test project with two previously identified charts, use their actual source IDs as `old_chart` and `new_chart`.
+
+```python
+w = act(w, "task", kind="request", title="Which period should the crossing show?",
+        detail="The brief gives no year. The shoreline survey can proceed in either period.",
+        options=[dict(label="Before the flood", detail="Include the bridge.", source_id=old_chart),
+                 dict(label="After the flood", detail="Mark the ferry.", source_id=new_chart)])
+task_id = w["events"][-1]["task_id"]
+print(f"{base}/?world={w['id']}&request={task_id}")
+```
+
+The link opens the latest request in that world. Clicking an option prepares an editable answer. The owner can instead reply freely, defer or decline. After a submission, read the project again and check the linked pending note. A choice can define the target period without settling the historical facts. Keep the other evidence. Respect existing answers and close the request only after reviewing them.
+
 ## World setting and working map
 
 The overview reads `setting` and `map_overview`. Both default to `null`. Each action requires `expected_revision` and replaces its entire record. Read the current version first and preserve relevant facts and points, including changes by the owner. Use titles up to 200 characters and text or detail up to 65,536. Both records include `actor`, `updated_at` and `based_on_revision`. The corresponding event keeps a snapshot.
@@ -118,7 +95,7 @@ The overview reads `setting` and `map_overview`. Both default to `null`. Each ac
 - `setting` requires `text` and a nonempty list of distinct `source_ids` for analyzed research material in this world. A `title` and a `facts` array are optional. Each fact requires its own `title`, `text` and `source_ids`. Follow the [mapping guide](mapping-guide.md) to review the full library. The API computes `setting.stale` by comparing the current brief, sources and claims with the saved `library_sha256`. If true, check the changes before updating the synthesis. Adding personal ideas or changing task status leaves that flag alone.
 - `map_overview` requires an uploaded image's `source_id` and a `points` array, initially `[]` if needed. The optional `title` defaults to the first 200 characters of the source title. Use a JPEG, PNG or WebP image up to 10 MiB, 16,384 pixels per side and 64 million pixels in total. Each point requires a `title`, `x` and `y`. Both numbers are image fractions in the inclusive range 0 to 1. Measure right and down from the top left. A point carries no latitude, longitude or survey precision. Optional fields are `detail` and an existing `task_id` in this world. Selecting a map leaves source analysis, evidence review and adoption unchanged.
 
-To try a synthesis in isolation, start a test server with `python workbench.py --port 8770 --data-dir <empty-test-directory>`, replacing the placeholder with a fresh directory outside the checkout. Copy the Python example above up to, but excluding, `args = sys.argv[1:]`. Set the port in `base` to `8770` and append this code. It creates a separate [Mist Isles](../samples/mist.json) project, cites the causeway record and keeps both disputed accounts of the reef.
+To try a synthesis in isolation, start a test server with `python workbench.py --port 8770 --data-dir <empty-test-directory>`, replacing the placeholder with a fresh directory outside the checkout. Run the client setup above with `Client(port=8770)` and continue in the same Python session with this code. It creates a separate [Mist Isles](../samples/mist.json) project, cites the causeway record and keeps both disputed accounts of the reef.
 
 ```python
 w = call(api, dict(sample=True, actor="ai"))

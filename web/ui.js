@@ -57,4 +57,4 @@ export const button = (action, label, symbol='', style='btn', id='') =>
 export const empty = (title,desc='') => `<div class="empty">${icon('inbox',28)}<strong>${esc(title)}</strong><span>${esc(desc)}</span></div>`;
 export const $ = selector => document.querySelector(selector);
 // Only suggest a starting mode. All requests can take a file, a link or a reply.
-export const isQuestion = t => t?.kind==='request' && /[?？]|是否|哪|何时|多少|怎么|如何|什么|吗$/.test(t.title);
+export const isQuestion = t => t?.kind==='request' && (!!t.options?.length || /[?？]|是否|哪|何时|多少|怎么|如何|什么|吗$/.test(t.title));

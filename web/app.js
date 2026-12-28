@@ -101,6 +101,7 @@ function navigate(dest='overview',filter={},replace=false) {
   page=dest;
   filters=filter;
   const path=new URL(location.href);
+  path.searchParams.delete('request');
   if(world) path.searchParams.set('world',world.id);
   else path.searchParams.delete('world');
   path.hash=page==='overview'?'':page;
@@ -120,7 +121,9 @@ function openWorld(data,initialPage,replace=false) {
 async function start() {
   try {
     const {worlds,unreadable}=await api(endpoint);
-    const wanted=new URL(location.href).searchParams.get('world');
+    const query=new URL(location.href).searchParams;
+    const wanted=query.get('world');
+    const request=wanted&&query.get('request');
     const id=wanted||localStorage.getItem('wc-world');
     const match=worlds.find(w=>w.id===id);
     const pick=match||worlds[0];
@@ -131,7 +134,12 @@ async function start() {
       toast('此项目不存在或无法读取，请选择其他世界。',true);
       return;
     }
-    openWorld(pick?await api(url(pick.id)):null,Object.hasOwn(pages,dest)?dest:'overview',true);
+    openWorld(pick?await api(url(pick.id)):null,request?'tasks':Object.hasOwn(pages,dest)?dest:'overview',true);
+    if(request&&world) {
+      const task=world.tasks.find(t=>t.kind==='request'&&t.id===request);
+      if(task) show(forms.taskForm(world,task));
+      else toast('这个项目中找不到该请求，请查看最新任务。',true);
+    }
     if(unreadable.length) toast('部分项目无法读取，请检查本地数据目录。',true);
   } catch(e) {
     $('#main').innerHTML=`<div class="empty">${esc(e.message)}${button('retry','重新连接','history')}</div>`;
@@ -256,6 +264,11 @@ async function act(action,id) {
     }
     case 'open': return openWorld(await api(url(id)));
     case 'sample': return openWorld(await api(endpoint,{sample:true}));
+    case 'choose-answer': {
+      const task=find('tasks',modal.querySelector('form').dataset.id,modalWorld);
+      sourceDrafts.clear();
+      return show(forms.addForm(task,'note',task.options[id].label),modalWorld);
+    }
     case 'add':
     case 'supply': {
       // Keep the request as it was shown, even if polling has refreshed the page.
@@ -277,7 +290,10 @@ async function act(action,id) {
       }
       return;
     }
-    case 'source': return show(forms.sourceForm(world,find('sources',id)));
+    case 'source': {
+      const task=modal.open&&modal.querySelector('form[data-form="task_status"]')?.dataset.id;
+      return show(forms.sourceForm(world,find('sources',id),task));
+    }
     case 'claim': return show(forms.claimForm(world,find('claims',id)));
     case 'new-claim': return show(forms.claimForm(world,null,id));
     case 'coverage': return show(forms.coverageForm(world,id));
