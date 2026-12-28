@@ -17,6 +17,8 @@ WorldCompiler should gain from a more capable assistant without needing a new im
 
 A method can be useful in a second world even when none of the first world's assets can travel. Follow the [reuse guide](reuse.md) to separate transferable instructions and tests from project-specific inputs, outputs and permissions.
 
+Tools can travel independently of the worlds that prompted them. Use [GitHub tool discovery](tool-sharing.md) to find peers, compare implementations and contribute improvements upstream where they fit. A reusable tool can live in its own author's repository. The owner controls what is shared. This path does not require publishing a world or adding a dependency to the workbench.
+
 ## One project, two readers
 
 Start from a name or a brief. Make a local working project available immediately. The owner and their AI should see the same inventory, open questions, evidence, activity and decisions. Give an incoming AI a stable world identifier and a readable manifest to find the relevant records without opening large assets. A project name alone does not establish identity, continuity or community recognition.

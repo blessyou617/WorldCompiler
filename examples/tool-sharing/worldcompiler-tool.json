@@ -1,0 +1,20 @@
+{
+  "marker": "github.com/blessyou617/WorldCompiler/tool/v1",
+  "name": "Planar route check (fictional example)",
+  "version": "0.1.0-example",
+  "operations": ["route-length", "endpoint-distance"],
+  "inputs": "Ordered 2D points on a local plane. Accept in-world metres or centimetres. Pixel coordinates have no scale.",
+  "outputs": "Route length along all segments and straight-line endpoint distance in metres. Null means unknown.",
+  "limits": "No slopes, travel time, geographic coordinates or image calibration.",
+  "license": null,
+  "cases": [
+    {
+      "input": {"unit": "cm", "points": [[0, 0], [300, 400], [600, 0]]},
+      "expected": {"route_m": 10, "endpoint_m": 6}
+    },
+    {
+      "input": {"unit": "px", "points": [[0, 0], [300, 400], [600, 0]]},
+      "expected": {"route_m": null, "endpoint_m": null}
+    }
+  ]
+}

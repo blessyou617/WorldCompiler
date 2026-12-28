@@ -48,7 +48,7 @@ WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字�
 <details>
 <summary><strong>给接手项目的 AI 和贡献者</strong></summary>
 
-[工作台指南](workbench.md) · [制图方法](mapping-guide.md) · [复用地图、数据与工具](reuse.md) · [AI 接口](agent-api.md) · [底图约定](base-map.md)
+[工作台指南](workbench.md) · [制图方法](mapping-guide.md) · [复用地图、数据与工具](reuse.md) · [在 GitHub 分享工具](tool-sharing.md) · [AI 接口](agent-api.md) · [底图约定](base-map.md)
 
 [岚湾交接演练](../examples/lanwan/README.md) 展示如何恢复旧版地图、在独立记录中提出修订。岚湾与雾潮群岛都是虚构示例。
 

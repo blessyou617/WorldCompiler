@@ -45,7 +45,7 @@ Stop the server with Ctrl+C. Back up the entire `worlds/` folder before changing
 <details>
 <summary><strong>How the project works</strong></summary>
 
-[Local workbench](docs/workbench.md) · [Mapping guide](docs/mapping-guide.md) · [Reuse maps, data and tools](docs/reuse.md) · [AI interface](docs/agent-api.md) · [Base map agreement](docs/base-map.md)
+[Local workbench](docs/workbench.md) · [Mapping guide](docs/mapping-guide.md) · [Reuse maps, data and tools](docs/reuse.md) · [Share a tool on GitHub](docs/tool-sharing.md) · [AI interface](docs/agent-api.md) · [Base map agreement](docs/base-map.md)
 
 Follow the [Lanwan handoff](examples/lanwan/README.md) to recover a frozen map and propose a correction without overwriting earlier work. Both Lanwan and Mist Isles are fictional exercises. The packets contain descriptions supplied for the exercise, with no underlying books or scans.
 

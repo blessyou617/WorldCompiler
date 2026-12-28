@@ -8,6 +8,14 @@ The current work covers nine README languages, AI setup and comparison requests,
 
 **Next browser check.** Run `python workbench.py --port 8770 --data-dir <fresh-test-directory>` with an empty directory outside the checkout. In a fictional world, add and analyze a note describing a two-hour route. Record a claim, add two places that cite it, enter the travel time, reload and check the result. Use **AI 接入** to verify the copied handoff targets that world and port. Also check that a reused attachment stays visible beside a later reply. These final interactions and the GitHub rendering of the localized pages remain unverified.
 
+## GitHub tool discovery trial
+
+[Tool sharing](tool-sharing.md) is an opt-in procedure for the owner's AI. A synthetic [example file](../examples/tool-sharing/worldcompiler-tool.json) lives under `examples/` so this checkout does not declare itself a specialist tool. The license field is deliberately unresolved. No workbench integration, background search or central registry was added.
+
+- On 2026-12-28 UTC, read-only GitHub repository searches for the proposed topic and the README filename returned zero public results including forks. These were the two queries in the guide. Empty results cannot establish uniqueness or reserve a label.
+- A fresh same-model assistant followed the guide with hypothetical results. It recognized that an endpoint-only tool met a different need, proposed checking an existing PR before another patch and respected a local-only request. The [offline checks](../tests/test_tool_sharing.py) cover search links, the example marker and the difference between in-world centimetres and uncalibrated pixels.
+- No repository, topic, fork, release or PR was published. The next useful trial requires an independently hosted, authorized example. Give another assistant the operation alone, check which repository and commit it discovers, and compare its result with the synthetic cases. Verify the scope of any permission before an external contribution.
+
 ## Method and reuse review
 
 All nine README prompts lead to [AGENTS.md](../AGENTS.md). Follow the [mapping guide](mapping-guide.md) for field work and the [reuse guide](reuse.md) before producing a layer or choosing a new tool. The [product review criteria](product.md) apply to future development.
@@ -44,7 +52,7 @@ The second original case, [Mist Isles](../samples/mist.json), exercises a disput
 | Transfer between processes | Two independent clients used a local backup with a different data root and port. IDs, three attachments, six claims, two places, six relationships and two review groups survived. The second client reviewed a reply and updated the setting. This exercise did not test separate remote accounts, devices or different models. |
 | Boundaries | No embedded model, unattended search, remote sharing, public registry, approval authority or terrain generator. A local AI needs access to the same computer and must explicitly report its work. The local server assumes a trusted machine and a single process per data directory. |
 
-Run `python -m unittest discover -s tests -v` at the repository root. All 69 tests passed on Python 3.13.5, including [agent handoff](../tests/test_agent.py), [geography](../tests/test_geography.py), [consistency checks](../tests/test_geo_checks.py) and [localized entry points](../tests/test_readmes.py). On Node 22.17.0, `node --test tests/test_views.mjs` passed nine checks. The full `node --test tests/*.mjs` run passed 48 checks including those nine, [comparisons](../tests/test_choices.mjs) and [place and relationship forms](../tests/test_geography.mjs). Running the workbench needs only Python and a browser.
+Run `python -m unittest discover -s tests -v` at the repository root. All 72 tests passed on Python 3.13.5, including [agent handoff](../tests/test_agent.py), [geography](../tests/test_geography.py), [consistency checks](../tests/test_geo_checks.py) and [localized entry points](../tests/test_readmes.py). On Node 22.17.0, `node --test tests/test_views.mjs` passed nine checks. The full `node --test tests/*.mjs` run passed 48 checks including those nine, [comparisons](../tests/test_choices.mjs) and [place and relationship forms](../tests/test_geography.mjs). Running the workbench needs only Python and a browser.
 
 The local fallback recognizes a small set of landscape terms and has two illustrations. Project-specific selection depends on a separate AI following the [mapping guide](mapping-guide.md). The service checks file headers, dimensions and revisions. Human review is still needed for the visual match, origin and permitted use.
 
