@@ -72,15 +72,16 @@ Every POST needs `X-WorldCompiler: 1` and a fixed `Content-Length`. The example 
 | Request | Result |
 | --- | --- |
 | `POST /api/worlds` with `name` and optional `description` | New world (201). Use `{"sample":true}` for a separate fictional project. |
-| `GET /api/worlds/<id>` | Current world, including `revision`, `cover`, `cover_version`, `cover_suggestion`, `sources`, `claims`, `tasks`, `coverage`, `events` and `agent`. Adding `?since=<revision>` returns only `{"unchanged":true}` if the revision matches. |
+| `GET /api/worlds/<id>` | Current world, including `revision`, `cover`, `cover_version`, `cover_suggestion`, `sources`, `claims`, `tasks`, `coverage`, `setting`, `map_overview`, `ideas`, `events` and `agent`. Adding `?since=<revision>` returns only `{"unchanged":true}` if the revision matches. |
 | `POST /api/worlds/<id>` | One `action` per request. Returns the updated world. |
 | `POST /api/worlds/<id>/files?...` | Raw file bytes. Returns the updated world plus a temporary `_duplicate` flag. |
 | `GET /api/worlds/<id>/files/<source_id>` | Original attachment bytes. |
+| `GET /api/worlds/<id>/map` | Inline image of the selected working map. Returns HTTP 404 if no map is selected. Append `?v=<source_id>` to reject a changed selection with HTTP 409. |
 | `POST /api/worlds/<id>/cover?...` | Raw image bytes. An AI uploads a recommendation. An owner uploads a manual cover. Returns the updated world. |
 | `GET /api/worlds/<id>/cover?suggestion=1` | Current recommendation image. |
 | `GET /api/worlds/<id>/cover` | Active custom image selected by the owner. |
 
-Pass the latest integer `revision` as `expected_revision` on updates and uploads. Each action appends a UTC event and advances the revision. Read the returned `events[-1]` for the actor, time, text and relevant IDs. On HTTP 409, reread the world and reconcile changes or an existing request title. Check the JSON `error` message. After a timeout, check what was saved before retrying.
+Pass the latest integer `revision` as `expected_revision` on updates and uploads. Each change appends a UTC event and advances the revision. Read the returned `events[-1]` for the actor, time, text and relevant IDs. On HTTP 409, reread the world and reconcile changes or an existing request title. Check the JSON `error` message. After a timeout, check what was saved before retrying.
 
 ## Record work
 
@@ -88,7 +89,7 @@ Use `w = act(w, "task_status", task_id=task_id, status="doing")` with an actual 
 
 | Action | Fields and meaning |
 | --- | --- |
-| `task` | `title`, `detail`, `kind` (`task` or `request`), `priority` (`normal` or `high`). For requests, describe the missing item, attempts, impact and work that can continue. |
+| `task` | `title`, `detail`, `kind` (`task` or `request`), `priority` (`normal` or `high`). Reserve requests for essential material or consequential scope clarifications. Describe the missing item, attempts, impact and work that can continue. |
 | `task_status` | `task_id` and `status` of `open`, `doing`, `done`, `deferred` or `unavailable`. Respect saved responses. Request titles must be unique regardless of case or status. |
 | `source` | `title`, `family`, optional `edition` and `task_id`. Use `kind="note"` with `text` or `kind="link"` with an HTTP(S) `url`. Links are stored without fetching. |
 | `analyze` | `source_id` and `summary`. Describe the portion inspected, provenance, upstream sources and limits. Changes `pending` to `analyzed`. |
@@ -103,11 +104,56 @@ Only `activity` refreshes the latest `agent` report. After 120 seconds without a
 
 ## Sources and replies
 
-For a source file, upload a nonempty body up to 64 MiB to the `files` endpoint. Use `urllib.parse.urlencode` on query fields `name` (filename only), `actor`, `expected_revision`, `family` and optional `title`, `edition`, `task_id`. Byte duplicates within a world reuse the existing source. Follow `events[-1]["source_id"]` even on duplicates. Check retellings separately.
+For a source file, upload a nonempty body up to 64 MiB to the `files` endpoint. Use `urllib.parse.urlencode` on query fields `name` (filename only), `actor`, `expected_revision`, `family` and optional `title`, `edition`, `task_id`. Byte duplicates within a world reuse the existing source. Re-uploading identical bytes restores a missing original under the same ID and records `restored: true` on the event. If the stored file conflicts with its fingerprint, the service preserves it and returns HTTP 409. Follow `events[-1]["source_id"]` even on duplicates. Check retellings separately.
 
 For a file, link or note that answers a request, pass the task ID and its `expected_task_status` from the same snapshot. Receipt changes the task to `doing`. The server rejects completed tasks and stale status checks with HTTP 409. Mark a task `done` only after checking that the material resolves the question.
 
 The owner's **直接回答** creates a `note` source with a `task_id` and `pending` status. Check the note's `text` and the linked request when resuming. A request marked `deferred` or `unavailable` stays in the task list. Respect that response when deciding what to ask next.
+
+## World setting and working map
+
+The overview reads `setting` and `map_overview`. Both default to `null`. Each action requires `expected_revision` and replaces its entire record. Read the current version first and preserve relevant facts and points, including changes by the owner. Use titles up to 200 characters and text or detail up to 65,536. Both records include `actor`, `updated_at` and `based_on_revision`. The corresponding event keeps a snapshot.
+
+- `setting` requires `text` and a nonempty list of distinct `source_ids` for analyzed research material in this world. A `title` and a `facts` array are optional. Each fact requires its own `title`, `text` and `source_ids`. Follow the [mapping guide](mapping-guide.md) to review the full library. The API computes `setting.stale` by comparing the current brief, sources and claims with the saved `library_sha256`. If true, check the changes before updating the synthesis. Adding personal ideas or changing task status leaves that flag alone.
+- `map_overview` requires an uploaded image's `source_id` and a `points` array, initially `[]` if needed. The optional `title` defaults to the first 200 characters of the source title. Use a JPEG, PNG or WebP image up to 10 MiB, 16,384 pixels per side and 64 million pixels in total. Each point requires a `title`, `x` and `y`. Both numbers are image fractions in the inclusive range 0 to 1. Measure right and down from the top left. A point carries no latitude, longitude or survey precision. Optional fields are `detail` and an existing `task_id` in this world. Selecting a map leaves source analysis, evidence review and adoption unchanged.
+
+To try a synthesis in isolation, start a test server with `python workbench.py --port 8770 --data-dir <empty-test-directory>`, replacing the placeholder with a fresh directory outside the checkout. Copy the Python example above up to, but excluding, `args = sys.argv[1:]`. Set the port in `base` to `8770` and append this code. It creates a separate [Mist Isles](../samples/mist.json) project, cites the causeway record and keeps both disputed accounts of the reef.
+
+```python
+w = call(api, dict(sample=True, actor="ai"))
+print(base + "/?world=" + w["id"])
+ids = {s["title"]: s["id"] for s in w["sources"] if s["status"] == "analyzed"}
+w = act(w, "setting", title="雾潮群岛", text="梨岛和青麦岛之间有一条受潮汐影响的石路。",
+        source_ids=[ids["盐渡看渡手记"]],
+        facts=[dict(title="钟礁方位有争议", text="两份图抄记分别把钟礁放在灰岬灯塔的正西和西北。",
+                    source_ids=[ids["归帆号进港图抄记"], ids["灰岬巡检图抄记"]])])
+```
+
+The sample contains written chart notes. To try the first map selection, upload a working map showing 灰岬灯塔 following **Sources and replies** above. Set `map_image_id` to its source ID and `x`, `y` to the lighthouse position on that image. The point marks the common reference for checking both accounts.
+
+```python
+w = call(api + "/" + w["id"])
+task = next(t for t in w["tasks"] if t["title"] == "比对两张旧图上的钟礁")
+if w["map_overview"] is None:
+    w = act(w, "map_overview", source_id=map_image_id,
+            points=[dict(title="灰岬灯塔", x=x, y=y, task_id=task["id"],
+                         detail="以灯塔为参照，核对两份图抄记中的钟礁方位。")])
+```
+
+## Personal ideas
+
+The **个人创想** tab reads the world's `ideas` array. Older projects default to an empty array. Follow the [mapping guide](mapping-guide.md) to distinguish creative prompts from requests for evidence. An idea ID cannot serve as a source or task ID. Never set `waiting` for an optional prompt.
+
+| Action | Fields and meaning |
+| --- | --- |
+| `idea` | A `note` (default `kind`) requires `text`. A blank or omitted `title` uses up to 40 characters of the first line. Set `prompt_id` to reply to a prompt in this world. Omit it for a standalone note. For `kind="prompt"`, supply a `title` and optional `text`. |
+| `edit_idea` | `idea_id`, `title`, `text` and `expected_revision`. An unchanged title and text leave the revision and restoration option intact. An edit preserves the original author, kind and prompt link. It records the previous version in `history` and sets `updated_by` and `updated_at`. |
+| `move_request_to_ideas` | `task_id` and `expected_revision`. Moves an `open` request with no linked material or map point out of `tasks` into a new prompt. The prompt keeps the question as its title and the entire request in `original_request`. |
+| `restore_request` | `idea_id` and `expected_revision`. Restores the original request only if the moved prompt has no edits or replies. |
+
+Idea titles allow up to 500 characters and text up to 65,536. Prompts and requests cannot share a title, including the original title of a moved request. Move and restore events carry both `task_id` and `idea_id`.
+
+For example, `w = act(w, "idea", kind="prompt", title="What would you like to experience along the coast?")` saves an optional prompt. Read `w["events"][-1]["idea_id"]` to find its ID. Continue the investigation independently.
 
 ## Cover recommendations
 

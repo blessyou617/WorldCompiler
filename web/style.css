@@ -24,7 +24,7 @@ small,.tip{color:var(--muted);font-size:12.5px}
 .empty svg{color:#8f9fbc;margin-bottom:3px}
 .spacer{flex:1}
 .actions,.meta,.title,.heading,.panel-heading,.pair,.dialog-top,.jump,.bar-inner,.brand,.switcher,
-.btn,.more,.icon-btn,.connection,.hero-tag,.change-cover,.focus-label,.status,.tabs,.tabs button,.subtabs,
+.btn,.more,.icon-btn,.connection,.hero-tag,.change-cover,.status,.tabs,.tabs button,.subtabs,
 .tile,.receipt,.log-info,.live,.warning,.row{display:flex;align-items:center;gap:8px}
 .panel-heading,.heading,.pair,.dialog-top{justify-content:space-between}
 .btn,.icon-btn,.tile,.change-cover,.more{justify-content:center}
@@ -99,18 +99,15 @@ main :focus-visible{scroll-margin-top:70px}
 .subtabs button[aria-current]{background:white;color:var(--deep);box-shadow:0 2px 5px #1f365b10}
 .subtabs button:hover{color:var(--deep)}
 
-/* The first row answers two questions: what needs me and how far have we got? */
+/* Shared layout for the setting, research progress and source coverage. */
 .columns,.cover-list{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(292px,1fr);gap:var(--gap)}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 4px #172e5904;padding:21px var(--pad);min-width:0}
 .panel-heading h2{display:flex;align-items:center;gap:14px}
-.focus{position:relative;display:flex;flex-direction:column;isolation:isolate;align-items:flex-start;justify-content:center;
-  background:linear-gradient(116deg,#fff 32%,#edf3ff 120%);border-color:#d7e2fc;padding:23px calc(var(--pad) + 3px);overflow:hidden}
-.focus-label{font-weight:650;color:var(--accent);font-size:14px;width:100%}
-.focus-label .more{margin-left:auto;min-height:0;color:var(--accent)}
-.focus h2{font-size:clamp(19px,1.9vw,23px);margin:16px 0 7px;letter-spacing:.05px;text-wrap:balance}
-.focus p,.coverage-body p{color:var(--muted);line-height:1.7}
-.focus p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.focus .actions{margin-top:auto;padding-top:22px}
+.coverage-body p{color:var(--muted);line-height:1.7}
+.request-link{display:flex;gap:8px;align-items:center;font-size:13px;border-top:1px solid var(--line);
+  padding-top:12px;color:var(--deep)}
+.request-link span{flex:1}
+.request-link:hover span{text-decoration:underline;text-underline-offset:3px}
 .progress{display:grid;gap:15px;align-content:space-between}
 .meters{display:grid;gap:14px}
 .meters button{display:grid;gap:6px;color:#4b5a72;font-size:13px}
@@ -183,7 +180,6 @@ progress::-moz-progress-bar{background:var(--fill);border-radius:6px}
   .hero .title{margin-bottom:25px}
   .hero-copy{max-width:63%}
   .panel{padding-block:19px}
-  .focus{padding-block:23px}
 }
 @media(max-width:720px){
   :root{--space:16px;--gap:14px;--pad:17px}
@@ -208,9 +204,6 @@ progress::-moz-progress-bar{background:var(--fill);border-radius:6px}
   .tabs button{font-size:14px;gap:6px;height:50px}
   .columns,.cover-list{grid-template-columns:minmax(0,1fr)}
   .panel{border-radius:14px}
-  .focus{padding:20px}
-  .focus h2{margin-top:12px}
-  .focus .actions{padding-top:17px}
   .progress,.meters{gap:12px}
   .meters button{gap:5px}
   .tools{gap:9px}
@@ -240,7 +233,7 @@ progress::-moz-progress-bar{background:var(--fill);border-radius:6px}
   .tabs svg{width:16px}
   .subtabs{width:100%;justify-content:space-evenly}
   .subtabs button{flex:1;text-align:center;padding:7px 2px}
-  .focus p,.timeline li{font-size:13px}
+  .timeline li{font-size:13px}
   .timeline li{gap:10px}
   .panel-heading h2{gap:10px}
   .row .tag{padding:0 6px}

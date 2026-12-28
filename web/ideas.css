@@ -1,0 +1,18 @@
+.ideas>.tip{margin-top:8px}
+.idea-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(285px,100%),1fr));margin-top:20px}
+.idea-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(130deg,#fbf9ff,#fff);overflow-wrap:anywhere}
+.idea-card:hover{border-color:#c6bbef;box-shadow:0 3px 10px #4234790c}
+.idea-card .pair{align-items:flex-start;font-size:15px}
+.idea-card .pair svg{color:#8062ba;margin-top:3px}
+.idea-card small:last-child{margin-top:auto}
+.idea-preview,.idea-link span,.idea-card strong{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.idea-card .idea-preview{color:#415370;line-height:1.75;white-space:pre-line;-webkit-line-clamp:4}
+.idea-link{display:flex;align-items:baseline;gap:6px;color:#7256a9}
+.idea-link svg{align-self:flex-start;margin-top:2px}
+.idea-prompt .actions{gap:14px}
+@media(max-width:600px){
+  .idea-prompt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+  .idea-prompt .grow,.idea-prompt .actions{grid-column:2}
+  .idea-prompt .actions{justify-content:space-between}
+  .ideas .btn.primary{padding-inline:12px;font-size:13px}
+}

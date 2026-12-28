@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { agentInfo, pages, results, view } from '../web/views.js';
-import { coverForm, addForm, claimForm, sourceForm, worldForm } from '../web/dialogs.js';
+import { coverForm, addForm, claimForm, sourceForm, taskForm, worldForm } from '../web/dialogs.js';
 import { covers } from '../web/covers.js';
 
 const sample = {
@@ -36,10 +36,11 @@ test('every view and all three source forms render without a running agent', () 
   for (const [kind, field] of [['file','file'], ['note','text'], ['link','url']]) {
     assert.ok(addForm(sample.tasks[0], kind).includes('name="' + field + '"'));
   }
-  assert.match(view(sample, 'overview'), /Missing legend/);
+  assert.match(view(sample, 'overview'), /查看资料请求/);
+  assert.match(results(sample, 'tasks', {search:'',kind:'request',status:'open'}), /Missing legend/);
   for (const status of ['deferred', 'unavailable', 'done']) {
     const world = {...sample, tasks: [{...sample.tasks[0], status}]};
-    assert.doesNotMatch(view(world, 'overview'), /Missing legend/);
+    assert.doesNotMatch(view(world, 'overview'), /查看资料请求|Missing legend/);
     assert.match(results(world, 'tasks', {search: ''}), /Missing legend/);
   }
 });
@@ -64,23 +65,38 @@ test('working reports expire and waiting stays distinct from idle', () => {
   assert.equal(agentInfo({agent: {...old, state:'waiting'}}).state, 'waiting');
 });
 
-test('the overview shows one full request, shortcuts and the selected artwork', () => {
+test('the overview counts requests without promoting their wording, even in older worlds', () => {
   const question = {...sample.tasks[0], title:'从哪里出发？', priority:'high', id:'q'};
-  const w = {...sample, name:'星河高原', tasks:[...sample.tasks,question]};
+  const event = {type:'task',task_id:question.id,text:question.title,created_at:'2026-02-01T10:00:00Z'};
+  const w = {...sample, name:'星河高原', tasks:[...sample.tasks,question], events:[event]};
+  const before=structuredClone(w);
   const html = view(w, 'overview');
   assert.match(html, /src="\/highlands.png"/);
-  assert.match(html, /从哪里出发？/);
-  assert.match(html, /data-action="supply" data-id="q"/);
-  assert.match(html, /直接回答/);
-  assert.doesNotMatch(html, /Missing legend/);
-  assert.match(html, /data-action="requests"/);
+  assert.doesNotMatch(html, /Missing legend|从哪里出发|直接回答|data-action="supply"/);
+  assert.match(html, /data-action="requests"[^]*查看资料请求<\/span><b>2<\/b>/);
+  assert.match(view(w,'history'), /从哪里出发？/);
+  assert.match(results(w,'tasks',{search:'',kind:'request',status:'open'}), /从哪里出发？/);
+  assert.match(taskForm(w,question), /data-action="supply" data-id="q"[^]*直接回答/);
+  assert.match(taskForm(w,question), /data-action="move-idea" data-id="q"/);
   assert.match(html, /data-id="disputes"/);
   assert.match(view({...w,cover:'mist'},'tasks'), /src="\/mist.png"/);
   assert.match(coverForm(w), /value="auto" checked/);
   assert.match(coverForm({...w,cover:'custom'}), /value="custom" checked/);
   const afterReply = view({...w,tasks:[{...question,status:'doing',source_id:'s'}]},'overview');
-  assert.match(afterReply, /已收到资料/);
-  assert.doesNotMatch(afterReply, /data-action="supply"/);
+  assert.doesNotMatch(afterReply, /data-action="supply"|查看资料请求/);
+  assert.deepEqual(w,before);
+});
+
+test('optional prompts and responses stay in the library regardless of world name',()=>{
+  const prompt={id:'p',kind:'prompt',title:'What would you enjoy?',text:'',created_at:'2026-02-01T10:00:00Z'};
+  const note={...prompt,id:'n',kind:'note',prompt_id:prompt.id,title:'Riding a ferry',text:'At dusk.'};
+  const w={...sample,tasks:[],ideas:[prompt,note],events:[{type:'idea',text:prompt.title,idea_id:prompt.id}]};
+  for (const name of ['Peaktown','木风城','']) {
+    const testWorld={...w,name};
+    assert.equal(view(testWorld,'overview'),view({...testWorld,ideas:[],events:[]},'overview'));
+    assert.match(view(testWorld,'ideas'),/Riding a ferry[^]*What would you enjoy/);
+    assert.doesNotMatch(results(testWorld,'tasks',{search:''}), /ferry|enjoy/);
+  }
 });
 
 test('a project-specific recommendation displays local artwork with an escaped explanation', () => {
@@ -104,6 +120,8 @@ test('navigation keeps the research tools discoverable across subpages', () => {
     assert.match(html, /调查覆盖/);
   }
   const idle = view({...sample,tasks:[],sources:[],claims:[]},'overview');
-  assert.match(idle, /任务已清空/);
-  assert.doesNotMatch(idle, /data-action="supply"|NaN|undefined/);
+  assert.match(idle, /世界设定[^]*从第一份资料开始/);
+  assert.doesNotMatch(idle, /任务已清空|data-action="supply"|查看资料请求|NaN|undefined/);
+  const routine = {...sample.tasks[0],kind:'task',title:'Review scale'};
+  assert.doesNotMatch(view({...sample,tasks:[routine]},'overview'), /Review scale|查看资料请求/);
 });

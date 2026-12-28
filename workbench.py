@@ -64,6 +64,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def json_response(self, data, status=200):
+        if data.get("setting"):
+            from wc_atlas import mark_stale
+            mark_stale(data)
         payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.headers_for(status, "application/json; charset=utf-8", len(payload))
         if self.command != "HEAD":
@@ -72,8 +75,8 @@ class Handler(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         self.json_response({"error": "请求无效或不支持此方法。"}, code)
 
-    def send_file(self, path, filename=None):
-        mime = ASSETS[path.suffix] if filename is None else "application/octet-stream"
+    def send_file(self, path, filename=None, *, image_extension=None):
+        mime = ASSETS[image_extension or path.suffix] if filename is None else "application/octet-stream"
         with path.open("rb") as stream:
             self.headers_for(200, mime, os.fstat(stream.fileno()).st_size, filename)
             if self.command != "HEAD":
@@ -129,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response(store.create(self.read_json()), 201)
             return self.json_response(store.list_worlds())
 
-        match = re.fullmatch(WORLDS + r"/([^/]+)(/cover|/files(?:/([^/]+))?)?", path)
+        match = re.fullmatch(WORLDS + r"/([^/]+)(/map|/cover|/files(?:/([^/]+))?)?", path)
         if match:
             world_id, resource, source_id = match.groups()
             if not resource:
@@ -139,6 +142,14 @@ class Handler(BaseHTTPRequestHandler):
                 if query_fields(query).get("since") == world["revision"]:
                     return self.json_response({"unchanged": True})
                 return self.json_response(world)
+            if resource == "/map" and not post:
+                from wc_atlas import map_path
+                world = store.read(world_id)
+                version = query_fields(query).get("v")
+                if version and version != (world["map_overview"] or {}).get("source_id"):
+                    raise Problem(409, "地图已更换，请重新打开。")
+                image, extension = map_path(world, store.root / world_id)
+                return self.send_file(image, image_extension=extension)
             if resource == "/cover":
                 if post:
                     size = self.body_size(MAX_COVER)
@@ -147,7 +158,7 @@ class Handler(BaseHTTPRequestHandler):
                 if suggestion not in ("0", "1"):
                     raise Problem(400, "封面请求参数无效。")
                 return self.send_file(store.cover(world_id, suggestion=suggestion == "1"))
-            if post and not source_id:
+            if post and resource == "/files":
                 size = self.body_size(MAX_FILE)
                 return self.json_response(store.upload(world_id, query_fields(query), self.rfile, size))
             if not post and source_id:

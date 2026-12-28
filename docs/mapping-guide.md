@@ -45,7 +45,11 @@ Search broadly in the original language and common translations, including histo
 | Images and video | Viewpoint, direction, relative size, visibility, cuts and distortions |
 | Real-world references | Geography, architecture and cultural practices, with reasons the analogy applies |
 
-Index user contributions through this same process whenever they arrive. Keep private material local unless sharing is authorized. Mark inaccessible or unverified items explicitly. Use model recollections as search leads only.
+Index research material from the owner through this same process whenever it arrives. Keep private material local unless sharing is authorized. Mark inaccessible or unverified items explicitly. Use model recollections as search leads only.
+
+The owner's original brief establishes intent and scope. Keep creative preferences and optional questions about the desired experience in **资料库 → 个人创想** using the [agent API](agent-api.md). Continue research without prompting for a reply or marking the project as waiting. Never cite an idea as geographic evidence.
+
+For example, “I want to walk along the shore” is a personal idea. A coastal path shown on a first-edition map warrants a separate source record and an observation with a precise locator. If two editions disagree and the intended edition cannot be determined independently, ask for clarification only when the choice would materially affect the work.
 
 **Evidence template** — keep sources and individual claims separate. Link each retelling back through its citation chain. Count independent origins for each claim, even when many links repeat it.
 
@@ -62,6 +66,12 @@ If you cannot obtain essential material, combine related gaps into one short req
 
 **Before design**, write a coverage report with one row per family. Include actual scope checked, gaps, major contradictions, unresolved claims and the impact on the map. State which regions or decisions can proceed and which must wait. Base that judgment on the consequences of missing evidence. Avoid fixed source counts and claims of exhaustive coverage.
 
+### Summarize the world for the owner
+
+Review the entire research inventory, including conflicting claims, pending material and access limits. Read the underlying sources you can inspect and record your analyses. A brief or a preference alone cannot establish geography. If nothing supports a summary yet, leave the overview to show available excerpts or instructions for getting started.
+
+Use the [agent API](agent-api.md) to write **世界设定**. Explain the period, important places and relationships in plain language. Cite the analyzed sources supporting the summary and each specific observation. Identify inferences, disagreements and unknowns. When the summary needs review, inspect changes across the library and revise the text and citations together.
+
 ## C. Turn claims into spatial constraints
 
 1. Match entities across names, periods and media. Preserve each original observation, including the observer's position and any schematic distortion. Merge compatible details. Keep mutually exclusive locations as alternatives and explain any preference. Never average them together.
@@ -69,6 +79,8 @@ If you cannot obtain essential material, combine related gaps into one short req
 3. Estimate in-world distances, elevations, slopes and areas. Keep the original medium's scale and limits. Never convert minutes of gameplay directly into geographic distance. For journeys, record the path, travel mode, terrain, speed assumptions, moving time and elapsed time with stops. Sum route segments separately from endpoint separation. Check scale against independent building dimensions, population density, visibility or terrain where available.
 4. Satisfy established relationships and infer from evidence first. Fill remaining gaps using local natural processes, respecting explicit departures from real-world physics. Use original design only where the setting and constraints still leave room.
 5. For every important choice, link claim IDs, assumptions, units, calculation, uncertainty or range, alternatives and the reason for the selected value. Record its basis as **direct statement**, **observation**, **inference**, **simulation**, **original design** or **unknown**. Track adoption separately. Approval never changes the basis.
+
+When a working map exists, reuse its uploaded source or add it with its edition, creator and limitations. Select it for **地图概览** and mark key locations such as a disputed crossing or a missing survey. Explain what needs checking at each point and link the relevant task. Recheck positions whenever the image changes. These marks locate work on a particular image. Record any resulting geographic constraints separately with their evidence and units.
 
 ## D. Deliver readable geography
 

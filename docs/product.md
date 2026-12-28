@@ -13,6 +13,14 @@ The browser should let someone answer four questions quickly.
 3. **What is happening?** Record actual actions and outcomes with times. Report completed tasks out of known tasks and reviewed records out of available records. Never extrapolate a percentage of an undiscovered world. Distinguish activity, waiting, errors and idle time. An interrupted AI must not look permanently active.
 4. **Where can I help?** Keep a coverage report alongside a task list. A missing source, a source awaiting analysis, an unresolved geographic conflict and an independent check call for different work. Record dependencies, useful evidence and completion criteria. Preserve the parent and separate additions from proposed revisions.
 
+The overview should introduce the world through its sources. During research, lead with **世界设定**, a synthesis of analyzed material with links back to the records. Until the owner's AI supplies it, show clearly labeled **资料摘录** when available or explain how to start. Make uncertainty visible and flag the synthesis for review when its basis changes.
+
+Once someone selects an uploaded working map, lead with **地图概览**. Mark locations where work matters, link them to the relevant tasks and keep the setting accessible. The saved records determine this transition across all worlds. A name, a cover recommendation or an image arriving in the library cannot start map design by itself.
+
+Keep the overview focused on the work produced. Show a count and a link to open requests alongside progress. Keep the wording, priorities and replies in **任务**. Preserve the original records and full history when displaying older projects. Classify new contributions by their purpose. Avoid guessing from wording or automatically moving existing records.
+
+The library has a separate **个人创想** space for experiences people would enjoy, design ideas and optional prompts. People can contribute whenever they like. Leave these entries out of the four source families, geographic claims, requests and progress counts. Research continues without a reply.
+
 Give each project a recognizable cover. Let the owner's AI select an image appropriate to the region, edition and creative brief, and make the origin and reason inspectable. Preserve a manual choice and provide local scenery while the setting remains uncertain. A cover and a map source serve different purposes. Keep decoration outside the evidence counts.
 
 As geography becomes available, provide regional views of evidence, inference, simulation, original design, unknowns and disputes. Show adoption independently. For layered settings keep uncertain alignments open and represent conditional access separately from physical distance. Never invent a map to populate an empty screen.

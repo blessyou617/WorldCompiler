@@ -23,6 +23,7 @@ TASK_STATES = {"open": "待处理", "doing": "进行中", "done": "已完成", "
 LABELS = {"name": "名称", "description": "说明", "title": "标题", "text": "正文", "url": "链接", "edition": "版本",
           "summary": "分析摘要", "locator": "出处位置", "basis": "依据", "detail": "详情", "family": "来源类别",
           "source_id": "来源编号", "claim_id": "证据编号", "task_id": "任务编号", "cover": "世界封面",
+          "idea_id": "创想编号", "prompt_id": "创想问题编号",
           "origin": "图片出处", "reason": "推荐理由",
           "priority": "优先级", "action": "操作", "status": "状态", "state": "活动状态", "kind": "类型", "actor": "操作者"}
 STARTERS = (
@@ -96,7 +97,7 @@ def new_world(data):
     world = record(schema_version=1, visibility="local",
                    name=field(brief, "name", limit=200), description=field(brief, "description", ""),
                    revision=0, sample=sample, cover="auto", cover_version="", cover_suggestion=None,
-                   sources=[], claims=[], tasks=[], events=[], agent=None,
+                   sources=[], claims=[], tasks=[], ideas=[], events=[], agent=None, setting=None, map_overview=None,
                    coverage={key: {"status": "unchecked", "detail": ""} for key in FAMILIES})
     if not sample and not data.get("empty_tasks"):
         world["tasks"] = [record(title=title, detail=detail, kind="task", status="open", priority=priority)
@@ -117,6 +118,8 @@ def new_world(data):
 
 
 def received(world, data, source, *, duplicate=False):
+    if "idea_id" in data or "prompt_id" in data:
+        raise Problem(400, "请在个人创想中记录想法和回应。")
     refs = {"source_id": source["id"]}
     task_id = field(data, "task_id", "")
     if task_id:
@@ -143,11 +146,99 @@ def new_source(data, kind, **content):
                   edition=field(data, "edition", "", limit=500), **content)
 
 
+def check_question(world, title, exclude=None):
+    """Keep an optional prompt from resurfacing as a duplicate request."""
+    key = title.casefold()
+    for task in world["tasks"]:
+        if task is not exclude and task["kind"] == "request" and task["title"].casefold() == key:
+            raise Problem(409, "已有同名资料请求，请查看或更新原请求。")
+    for idea in world["ideas"]:
+        if idea is exclude or idea["kind"] != "prompt":
+            continue
+        original = idea.get("original_request", {})
+        if key in (idea["title"].casefold(), original.get("title", "").casefold()):
+            raise Problem(409, "这个问题已在个人创想中。")
+
+
+def apply_idea(world, data, action, actor):
+    if action != "idea" and "expected_revision" not in data:
+        raise Problem(400, "请提供当前世界版本号。")
+    ideas, tasks = world["ideas"], world["tasks"]
+    if action == "move_request_to_ideas":
+        task = lookup(tasks, field(data, "task_id"))
+        if (task["kind"] != "request" or task["status"] != "open" or task.get("source_id")
+                or any(s.get("task_id") == task["id"] for s in world["sources"])):
+            raise Problem(409, "只能转入尚未收到资料的待处理请求。")
+        points = (world.get("map_overview") or {}).get("points", [])
+        if any(point.get("task_id") == task["id"] for point in points):
+            raise Problem(409, "请先解除原请求与地图标记的关联。")
+        check_question(world, task["title"], exclude=task)
+        author = next((e["actor"] for e in world["events"]
+                       if e["type"] == "task" and e.get("task_id") == task["id"]), actor)
+        idea = record(kind="prompt", title=task["title"], text="", actor=author, original_request=task)
+        ideas.append(idea)
+        tasks.remove(task)
+        log(world, action, actor, "资料请求已转入个人创想", task_id=task["id"], idea_id=idea["id"])
+        return
+    if action == "restore_request":
+        idea = lookup(ideas, field(data, "idea_id"))
+        task = idea.get("original_request")
+        if not task or idea.get("history") or any(i.get("prompt_id") == idea["id"] for i in ideas):
+            raise Problem(409, "只能恢复转入后未编辑、没有回应的原请求。")
+        check_question(world, task["title"], exclude=idea)
+        if any(t["id"] == task["id"] for t in tasks):
+            raise Problem(409, "原请求已存在。")
+        # Tasks are appended in creation order. Other requests may still be in the library.
+        index = next((i for i, t in enumerate(tasks) if t["created_at"] > task["created_at"]), len(tasks))
+        tasks.insert(index, task)
+        ideas.remove(idea)
+        log(world, action, actor, "已恢复资料请求", task_id=task["id"], idea_id=idea["id"])
+        return
+
+    if "task_id" in data or "source_id" in data:
+        raise Problem(400, "回应个人创想请使用创想问题编号。")
+    editing = action == "edit_idea"
+    if editing:
+        idea = lookup(ideas, field(data, "idea_id"))
+        if "title" not in data or "text" not in data:
+            raise Problem(400, "请同时提交标题和正文。")
+        if any(key in data and data[key] != idea.get(key) for key in ("kind", "prompt_id")):
+            raise Problem(400, "不能更改创想类型或关联的问题。")
+    else:
+        idea = record(actor=actor, kind=field(data, "kind", "note", choices=("prompt", "note")))
+        if "prompt_id" in data:
+            prompt = lookup(ideas, field(data, "prompt_id"))
+            if idea["kind"] != "note" or prompt["kind"] != "prompt":
+                raise Problem(400, "只有创想笔记可以回应创想问题。")
+            idea["prompt_id"] = prompt["id"]
+    if idea["kind"] == "prompt":
+        title = field(data, "title", limit=500)
+        check_question(world, title, exclude=idea)
+        text = field(data, "text", "", strip=False)
+    else:
+        text = field(data, "text", strip=False)
+        title = field(data, "title", "", limit=500) or text.strip().splitlines()[0][:40]
+    if editing:
+        if (title, text) == (idea["title"], idea["text"]):
+            # Saving an unchanged prompt must preserve the option to restore the request.
+            return
+        previous = dict(title=idea["title"], text=idea["text"], actor=idea.get("updated_by", idea["actor"]),
+                        created_at=idea.get("updated_at", idea["created_at"]))
+        idea.setdefault("history", []).append(previous)
+        idea.update(updated_at=now(), updated_by=actor)
+    else:
+        ideas.append(idea)
+    idea.update(title=title, text=text)
+    log(world, action, actor, "已更新个人创想" if editing else "已添加个人创想", idea_id=idea["id"])
+
+
 def apply_action(world, data):
     check_revision(world, data)
     action = field(data, "action")
     actor = actor_of(data)
-    if action == "source":
+    if action in ("idea", "edit_idea", "move_request_to_ideas", "restore_request"):
+        apply_idea(world, data, action, actor)
+    elif action == "source":
         kind = field(data, "kind", choices=("link", "note"))
         if kind == "link":
             url = field(data, "url", limit=8192)
@@ -182,9 +273,10 @@ def apply_action(world, data):
     elif action == "task":
         title = field(data, "title", limit=500)
         kind = field(data, "kind", "task", choices=("request", "task"))
-        if kind == "request" and any(t["kind"] == kind and t["title"].casefold() == title.casefold()
-                                     for t in world["tasks"]):
-            raise Problem(409, "已有同名资料请求，请查看或更新原请求。")
+        if "idea_id" in data or "prompt_id" in data:
+            raise Problem(400, "个人创想不能作为待办任务。")
+        if kind == "request":
+            check_question(world, title)
         task = record(title=title, detail=field(data, "detail", ""), kind=kind, status="open",
                       priority=field(data, "priority", "normal", choices=("high", "normal")))
         world["tasks"].append(task)
@@ -362,6 +454,9 @@ class Store:
             world.setdefault("cover", "auto")
             world.setdefault("cover_version", "")
             world.setdefault("cover_suggestion", None)
+            world.setdefault("ideas", [])
+            world.setdefault("setting", None)
+            world.setdefault("map_overview", None)
         except (ValueError, RecursionError):
             raise Problem(500, "世界记录损坏，请检查 world.json。") from None
         return world
@@ -410,7 +505,11 @@ class Store:
                 if hashlib.sha256(content).hexdigest() != source["sha256"]:
                     raise Problem(409, "原文件与已保存的指纹不符，请先核对资料。")
                 return save_cover(self.root / world_id, world, data, content, source)
-            apply_action(world, data)
+            if data.get("action") in ("setting", "map_overview"):
+                from wc_atlas import apply_atlas
+                apply_atlas(world, data, self.root / world_id)
+            else:
+                apply_action(world, data)
             save(self.root / world_id, world)
         return world
 
@@ -464,16 +563,43 @@ class Store:
                 world = self.read(world_id)
                 check_revision(world, data)
                 existing = next((s for s in world["sources"] if s.get("sha256") == source["sha256"]), None)
-                received(world, data, existing or source, duplicate=existing is not None)
                 folder = self.root / world_id
-                dest = safe_path(folder / "files", source["id"])
-                if not existing:
-                    staged.replace(dest)
+                dest = safe_path(folder / "files", (existing or source)["id"])
+                restore = existing is not None and not dest.exists()
+                if existing and not restore:
+                    # A matching manifest entry alone does not establish that the bytes survived.
+                    conflict = Problem(409, "已有原件与资料指纹不符，已保留原文件。请先核对并备份。")
+                    if not dest.is_file() or dest.stat().st_size != size:
+                        raise conflict
+                    current = hashlib.sha256()
+                    with dest.open("rb") as original:
+                        for chunk in iter(lambda: original.read(256 * 1024), b""):
+                            current.update(chunk)
+                    if current.digest() != digest.digest():
+                        raise conflict
+                received(world, data, existing or source, duplicate=existing is not None)
+                created = False
                 try:
+                    if restore:
+                        # A backup may lack the entire files directory. Never replace a returning file.
+                        dest.parent.mkdir(exist_ok=True)
+                        with dest.open("xb") as restored:
+                            created = True
+                            with staged.open("rb") as incoming:
+                                for chunk in iter(lambda: incoming.read(256 * 1024), b""):
+                                    restored.write(chunk)
+                            restored.flush()
+                            os.fsync(restored.fileno())
+                        world["events"][-1].update(restored=True, text=f"已恢复缺失的原件「{existing['title']}」")
+                    elif not existing:
+                        staged.replace(dest)
+                        created = True
                     save(folder, world)
-                except Exception:
-                    if not existing:
+                except Exception as exc:
+                    if created:
                         dest.unlink(missing_ok=True)
+                    elif restore and isinstance(exc, FileExistsError):
+                        raise Problem(409, "原件位置已被占用，请重新核对资料。") from exc
                     raise
             world["_duplicate"] = existing is not None
             return world

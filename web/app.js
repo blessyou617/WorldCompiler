@@ -1,6 +1,8 @@
 import { $, icon, esc, button, taskStates } from './ui.js';
 import { pages, bar, view, results, agentInfo } from './views.js';
 import { coverUrl } from './covers.js';
+import * as atlas from './atlas.js';
+import {ideaForm} from './ideas.js';
 import * as forms from './dialogs.js';
 
 let world=null, page='overview', filters={}, online=true, busy=false, polling=false;
@@ -15,6 +17,11 @@ const worldPath=()=>url(world.id);
 // Wide artwork fills the banner. Maps and portraits share the space with the title.
 document.addEventListener('load',e=>{
   const img=e.target;
+  if(img.matches?.('.map-sheet img')) {
+    const size=img.closest('dialog')?62:55;
+    img.parentElement.style.setProperty('--map-width',(size*img.naturalWidth/img.naturalHeight)+'vh');
+    img.parentElement.classList.add('ready');
+  }
   if(img.matches?.('.landscape img + img') && img.naturalWidth<2.2*img.naturalHeight) {
     img.parentElement.classList.add('fit');
   }
@@ -22,6 +29,11 @@ document.addEventListener('load',e=>{
 document.addEventListener('error',e=>{
   // An incomplete backup may have kept the manifest but lost its image.
   const img=e.target;
+  if(img.matches?.('.map-sheet img')) {
+    img.parentElement.hidden=true;
+    img.parentElement.nextElementSibling.hidden=false;
+    return;
+  }
   if(!img.matches?.('.landscape img + img')||!img.isConnected||!world) return;
   img.previousElementSibling.remove();
   img.src=coverUrl({...world,cover:'auto',cover_suggestion:null});
@@ -58,10 +70,11 @@ function show(markup,base=world) {
   modalWorld=base;
   if(!modal.open) draftChanged=false;
   modal.innerHTML=markup;
+  modal.classList.toggle('map-dialog',!!modal.querySelector('.map-surface'));
   if(!modal.open) modal.showModal();
   modal.scrollTop=0;
   const input=modal.querySelector('input[type=text],input:not([type]),textarea:not([readonly])');
-  if(input && !modal.querySelector('#drop')) input.focus({preventScroll:true});
+  if(input && !modal.querySelector('#drop,.position-picker')) input.focus({preventScroll:true});
 }
 function applyFilters() {
   if(!$('#results')) return;
@@ -164,6 +177,17 @@ function editTarget(w,data) {
     case 'review': return w.claims.find(c=>c.id===data.claim_id)?.status;
     case 'coverage': return w.coverage[data.family];
     case 'task_status': return w.tasks.find(t=>t.id===data.task_id);
+    case 'move_request_to_ideas': return w.tasks.find(t=>t.id===data.task_id);
+    case 'idea':
+    case 'edit_idea':
+    case 'restore_request': {
+      const idea=w.ideas.find(i=>i.id===data.idea_id);
+      const promptId=data.prompt_id||idea?.prompt_id;
+      const prompt=promptId&&w.ideas.find(i=>i.id===promptId);
+      if((data.idea_id&&!idea)||(promptId&&!prompt)) return;
+      return [idea,prompt].filter(Boolean).map(({title,text})=>({title,text}));
+    }
+    case 'map_overview': return w.map_overview;
     case 'rename': return [w.name,w.description];
     case 'cover': return [w.cover||'auto',w.cover_version];
   }
@@ -180,7 +204,10 @@ async function mutate(data,message,image) {
       const value=JSON.stringify(editTarget(latest,data));
       world=latest;
       render();
+      if(latest.revision===data.expected_revision) throw e;
       if(value!==JSON.stringify(editTarget(modalWorld,data))) {
+        if(data.action==='map_overview') throw new Error('地图已更新。为保留其他人的标注，请关闭后按最新位置重新编辑。');
+        if(value===undefined) throw new Error('这条记录已经移走。请复制保留草稿，再关闭查看最新内容。');
         const warning=document.createElement('div');
         warning.className='callout';
         warning.innerHTML=`<strong>此记录已更改，请先核对最新内容</strong><p class="detail">${esc(value)}</p>`;
@@ -255,10 +282,31 @@ async function act(action,id) {
     case 'coverage': return show(forms.coverageForm(world,id));
     case 'task': return show(forms.taskForm(world,find('tasks',id)));
     case 'new-task': return show(forms.taskForm(world));
+    case 'write-idea': return show(ideaForm(world,null,id?find('ideas',id):null));
+    case 'idea': return show(ideaForm(world,find('ideas',id)));
+    case 'move-idea':
+      await mutate({action:'move_request_to_ideas',task_id:id,expected_revision:modalWorld.revision},'已移到资料库 · 个人创想');
+      return navigate('ideas');
+    case 'restore-request':
+      if(draftChanged&&!window.confirm('恢复原请求将舍弃未保存的修改，确认恢复？')) return;
+      await mutate({action:'restore_request',idea_id:id,expected_revision:modalWorld.revision},'已恢复资料请求');
+      return navigate('tasks');
+    case 'map-setup': return show(atlas.mapSetup(world));
+    case 'map-upload': return show(atlas.mapUpload());
+    case 'expand-map': return show(atlas.fullMap(world));
+    case 'point': {
+      const base=modal.open?modalWorld:world;
+      return show(atlas.pointInfo(base,id),base);
+    }
+    case 'new-point': return show(atlas.pointForm(world));
+    case 'edit-point': return show(atlas.pointForm(modalWorld,id),modalWorld);
+    case 'remove-point':
+      if(!window.confirm('移除这个工作点？关联任务和原图都会保留。')) return;
+      return mutate(atlas.pointChange(modalWorld,id,null),'已移除标注');
     case 'defer':
     case 'decline':
       return mutate({action:'task_status',task_id:id,status:action==='defer'?'deferred':'unavailable',expected_revision:modalWorld.revision},
-        '已记录回应，请求已从总览收起');
+        '已记录回应，仍可在任务中查看');
   }
 }
 
@@ -276,7 +324,7 @@ async function saveSource(form,data,task) {
   modal.close();
   online=true;
   render();
-  toast(world._duplicate?'文件已存在，已沿用原资料':file.name+' 已接收 · 已记录文件指纹 · 待分析');
+  toast(world.events.at(-1)?.restored?'缺失的原件已恢复':world._duplicate?'文件已存在，已沿用原资料':file.name+' 已接收 · 已记录文件指纹 · 待分析');
 }
 
 async function submit(form) {
@@ -294,6 +342,34 @@ async function submit(form) {
     if(image) await previewImage(image);
     return mutate({action,cover:data.cover,expected_revision:modalWorld.revision},'已更新世界封面',image);
   }
+  if(action==='idea'||action==='edit_idea') {
+    if(action==='edit_idea') {
+      const original=find('ideas',id,modalWorld);
+      if(data.title.trim()===original.title&&data.text===original.text) return modal.close();
+      data.idea_id=id;
+    }
+    if(data.idea_id||data.prompt_id) data.expected_revision=modalWorld.revision;
+    await mutate({action,...data},'已保存到个人创想');
+    if(page!=='ideas') navigate('ideas');
+    return;
+  }
+  if(action==='map-upload') {
+    const {file,edition}=data;
+    if(!/\.(?:jpe?g|png|webp)$/i.test(file.name)) throw new Error('请选择 JPG、PNG 或 WebP 图片。');
+    (await readImage(file)).close();
+    const params=new URLSearchParams({name:file.name,edition,family:'visual'});
+    world=await api(worldPath()+'/files?'+params,file);
+    render();
+    return show(atlas.mapSetup(world,world.events.at(-1).source_id));
+  }
+  if(action==='map-setup') {
+    const previous=modalWorld.map_overview;
+    const replace=previous && previous.source_id!==data.source_id;
+    if(replace&&previous.points.length&&!window.confirm('换图后原标注仅保存在历史中，确认换图？')) return;
+    const points=replace?[]:previous?.points||[];
+    return mutate(atlas.mapChange(modalWorld,{...data,points}),'已保存地图概览');
+  }
+  if(action==='map-point') return mutate(atlas.pointChange(modalWorld,id,data),'工作点已保存');
   if(action==='source') {
     try {
       return await saveSource(form,data,id?find('tasks',id,modalWorld):null);
@@ -302,6 +378,7 @@ async function submit(form) {
       world=await api(worldPath());
       render();
       const latest=find('tasks',id);
+      if(latest.status===find('tasks',id,modalWorld).status) throw e;
       const done=latest.status==='done';
       const message=done?'请求已完成。是否仅保存到资料库，保持请求已完成？':
         `请求状态已更新为「${taskStates[latest.status]}」。是否继续补充资料并将请求设为进行中？`;
@@ -320,7 +397,7 @@ async function run(fn) {
   busy=true;
   // Keep file selection fixed during decoding and upload. Inert controls
   // remain in FormData, unlike disabled controls.
-  const form=modal.querySelector('form[data-form="cover"],form[data-form="source"]');
+  const form=modal.querySelector('form');
   if(form) form.inert=true;
   const send=modal.querySelector('button[type=submit]');
   const label=send?.textContent;
@@ -337,6 +414,26 @@ async function run(fn) {
     if(historyPending) restoreHistory();
   }
 }
+function syncMarker(form) {
+  const pin=form.querySelector('.target');
+  const {x,y}=form.elements;
+  pin.hidden=!(x.validity.valid&&y.validity.valid);
+  if(!pin.hidden) {
+    pin.style.left=x.value+'%';
+    pin.style.top=y.value+'%';
+  }
+}
+modal.addEventListener('click',e=>{
+  const img=e.target.closest('.position-picker.ready img');
+  if(!img||busy) return;
+  const rect=img.getBoundingClientRect();
+  const form=img.closest('form');
+  const units=(distance,length)=>Math.min(100,Math.max(0,distance*100/length)).toFixed(3);
+  form.elements.x.value=units(e.clientX-rect.left,rect.width);
+  form.elements.y.value=units(e.clientY-rect.top,rect.height);
+  draftChanged=true;
+  syncMarker(form);
+});
 document.addEventListener('click',e=>{
   const target=e.target.closest('[data-action]');
   if(!target) return;
@@ -362,19 +459,27 @@ window.addEventListener('popstate',restoreHistory);
 document.addEventListener('submit',e=>{e.preventDefault();run(()=>submit(e.target));});
 document.addEventListener('input',e=>{
   if(modal.contains(e.target)) draftChanged=true;
+  if(e.target.matches('[name=x],[name=y]')&&e.target.form?.dataset.form==='map-point') syncMarker(e.target.form);
   if(e.target.closest('.tools')) applyFilters();
 });
-async function previewImage(file) {
-  const preview=modal.querySelector('canvas');
-  preview.hidden=true;
+async function readImage(file) {
   if(!file.size||file.size>10*1024*1024) throw new Error('请选择非空且不超过 10 MiB 的图片。');
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('请选择 JPG、PNG 或 WebP 图片。');
   let image;
   try {image=await createImageBitmap(file);}
   catch {throw new Error('无法读取图片，请换一张重试。');}
+  if(image.width>16384||image.height>16384||image.width*image.height>64000000)
+  {
+    image.close();
+    throw new Error('图片尺寸过大，请换一张较小的图片。');
+  }
+  return image;
+}
+async function previewImage(file) {
+  const preview=modal.querySelector('canvas');
+  preview.hidden=true;
+  const image=await readImage(file);
   try {
-    if(image.width>16384||image.height>16384||image.width*image.height>64000000)
-      throw new Error('图片尺寸过大，请换一张较小的图片。');
     preview.width=Math.min(image.width,960);
     preview.height=Math.min(image.height,480,Math.round(preview.width*image.height/image.width))||1;
     const scale=Math.min(preview.width/image.width,preview.height/image.height);
@@ -389,6 +494,10 @@ modal.addEventListener('close',()=>sourceDrafts.clear());
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 modal.addEventListener('change',e=>{
   draftChanged=true;
+  if(e.target.name==='source_id'&&e.target.form?.dataset.form==='map-setup') {
+    const current=modalWorld.map_overview;
+    e.target.form.elements.title.value=current&&current.source_id===e.target.value?current.title:'';
+  }
   if(e.target.name==='image'||e.target.name==='cover') {
     const {cover,image}=e.target.form.elements;
     const file=image.files[0];

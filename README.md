@@ -15,9 +15,9 @@ python workbench.py --open
 The [local workbench](http://127.0.0.1:8765/) uses the Python standard library and a modern browser. Keep the service running while you work. No build step, model account or API key is required. The interface is in Chinese.
 
 1. Choose **新建世界** to start from a name, or **打开示例世界** to explore the fictional Mist Isles. Click the world name at the top to switch projects.
-2. On **总览**, choose **添加资料** to add a file, link or note. To answer a specific request, use **直接回答** or **补充资料** on the request itself. Find all requests in **任务**.
-3. Open **资料库** to analyze sources, trace claims in **地理证据** and check remaining gaps in **调查覆盖**.
-4. Choose **AI 接入** on the cover to copy a project-specific instruction for your own AI. Follow reported work in **动态**. The workbench does not launch a model.
+2. Choose **添加资料** to add a file, link or note. In **资料库**, analyze **研究资料**, trace claims in **地理证据**, check gaps in **调查覆盖** and save optional ideas in **个人创想**.
+3. Choose **AI 接入** on the cover to copy a project-specific instruction for your own AI. Follow its work in **动态** and find requests in **任务**. The workbench does not launch a model.
+4. In **总览**, follow the citations in **世界设定** once your AI has summarized the research. When you have a working map, upload it as a source and choose **设置地图**. Use **标注工作点** to link locations to tasks in **地图概览**.
 
 Read the [owner guide](docs/workbench.md) to change the cover, try a sample investigation and back up private files. Give a local AI the [API guide](docs/agent-api.md). Public indexing is deferred.
 

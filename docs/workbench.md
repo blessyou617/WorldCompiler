@@ -18,14 +18,33 @@ Use the four tabs below the cover.
 
 | Tab | What you can do |
 | --- | --- |
-| 总览 | Respond to one highlighted request at a time. With no open requests, look here for the next task or a link to the coverage report. |
-| 资料库 | Inspect sources in **全部资料**, trace claims in **地理证据** and check gaps by source family in **调查覆盖**. |
+| 总览 | Read the sourced setting, inspect the working map when available and check research progress. |
+| 资料库 | Inspect sources in **研究资料**, trace claims in **地理证据**, check gaps in **调查覆盖** and keep creative notes in **个人创想**. |
 | 任务 | Find all requests and research tasks. The badge counts open and in-progress items. |
 | 动态 | Review the history of changes, including work reported by your AI. |
 
-Use **直接回答** to write a reply or **补充资料** to provide material. Either opens a form where you can choose a note, file or link. The workbench saves a direct reply as a note linked to the request. Receiving material moves the request to **进行中**. Check whether the material answers the question before marking the task complete.
+## Read the setting and map
 
-Choose **查看详情** on the highlighted request or open it in **任务**. Read the full request and check any related material. To respond later, choose **稍后处理**. If you cannot answer, choose **我不清楚** for a question or **我也没有** for missing material. These responses remove the request from the overview and preserve it in **任务**.
+Start with **添加资料** or use **AI 接入** to copy the handoff instruction. When an analysis is available, **资料摘录** shows a single source's summary until your AI supplies a synthesis. Once your AI writes **世界设定**, expand individual entries and open the cited sources. If you see **资料已更新，设定待复核**, ask your AI to check the changes to the brief or research. Unknowns can remain open.
+
+1. In **总览**, choose **设置地图**. Select a working map from the library or choose **上传地图资料** to add a JPEG, PNG or WebP file up to 10 MiB.
+2. Optionally enter a title and choose **保存地图**. **地图概览** becomes the main view and the setting stays available. Selecting a map leaves its review and adoption status unchanged.
+3. Choose **标注工作点**. Click a location on the map or enter percentages from the left and top edges. Enter a name, add an optional description or task link and choose **保存工作点**.
+4. Open a numbered point on the map or in **关键工作点** to inspect its details or linked task, edit the point or remove it. Use **放大查看** to inspect the map more closely.
+
+Work points keep their positions relative to the image as you resize the window. Selecting a different image in the browser clears the visible markers. Previous selections and point lists remain in the project history. Recheck locations on the new image before marking them again. Changing the cover leaves the map alone.
+
+## Respond to research requests
+
+When there are open requests, **查看资料请求** under **建设进度** opens a filtered task list. Open a request and use **直接回答** to write a reply or **补充资料** to provide material. Either opens a form where you can choose a note, file or link. The workbench saves a direct reply as a note linked to the request. Receiving material moves the request to **进行中**. Check whether the material answers the question before marking the task complete.
+
+Open a request in **任务** to read the details and check any related material. To respond later, choose **稍后处理**. If you cannot answer, choose **我不清楚** for a question or **我也没有** for missing material. These responses remove the request from the open count and preserve it in **任务**.
+
+## Personal ideas
+
+In **资料库 → 个人创想**, choose **写创想** to describe an experience you would like or a place you imagine. You can write freely or respond to a prompt. Every prompt is optional. Ideas stay out of the research task list, evidence and progress counts.
+
+If a **待处理** request asks for a personal preference and has no linked material or map point, open it in **任务** and choose **移到个人创想**. The original request is preserved. To undo the move before anyone edits or replies, choose **编辑问题** under **灵感问题**, then **恢复为资料请求**. For missing source material or a necessary clarification about an edition, use the regular request form.
 
 ## Change the cover
 
@@ -41,7 +60,7 @@ Choose **打开示例世界** on first use or in the project switcher. This impo
 
 1. In **资料库**, open **地理证据** and filter for **有争议**. One claim puts the reef west of the lighthouse, the other northwest. Open either claim and follow its source title to read the surviving chart notes.
 2. In **任务**, open the request for 灰岬灯塔旧测绘图. Read why the survey year and scale matter. Choose **稍后处理** and check that the request stays in the task list.
-3. Return to **总览**. On the remaining request for 盐渡石路春汛观测表, choose **补充资料**, then **直接回答**. Submit a clearly labeled test reply. Find the new note in **资料库** and check that the task is **进行中** while the note is **待分析**.
+3. Open the remaining request for 盐渡石路春汛观测表 in **任务**. Choose **补充资料**, then **直接回答**. Submit a clearly labeled test reply. Find the new note in **资料库** and check that the task is **进行中** while the note is **待分析**.
 4. In **资料库**, open **调查覆盖** to see which source families still have gaps. Open **动态** to trace your changes. Reload the browser and confirm the same records are present.
 
 ## Use your own sources
@@ -64,7 +83,7 @@ When an AI posts an unrelated update while you are editing, the workbench checks
 
 ## Private files and recovery
 
-The default path is `worlds/<id>/`. Its readable `world.json` contains the project identity, revision, cover selection, source inventory, claims, coverage, tasks and activity. Attachments are stored under `files/` by ID. Download a file from its source detail. Uploaded covers stay in `covers/`, including earlier versions after a change. **下载项目清单** in **AI 接入** exports the manifest, including notes and activity, without attachment or cover image bytes.
+The default path is `worlds/<id>/`. Its readable `world.json` contains the project records, including the setting, map selection, work points and personal ideas. Attachments, including the working map image, are stored under `files/` by ID. Download a file from its source detail. Uploaded covers stay in `covers/`, including earlier versions after a change. **下载项目清单** in **AI 接入** exports the manifest, including personal ideas, notes and activity, without attachment or cover image bytes.
 
 For a complete backup, stop the service and copy the entire project folder. To restore, put that copy under a clean data directory with its original ID and start the server against that directory. Never replace a newer copy without comparing revisions. A project revision tracks local writes. It does not imply approval of a shared base map.
 

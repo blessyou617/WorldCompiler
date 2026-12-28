@@ -121,6 +121,141 @@ class Workbench(unittest.TestCase):
             self.assertTrue(linked)
             self.assertTrue(set(linked) <= sources)
 
+    def test_ideas_survive_restart_without_changing_research_or_rewriting_old_records(self):
+        path, start = self.create()
+        self.assertEqual(start["ideas"], [])
+        manifest = self.root / start["id"] / "world.json"
+        legacy = json.dumps({k: v for k, v in start.items() if k != "ideas"}).encode("utf-8")
+        manifest.write_bytes(legacy)
+        self.assertEqual(self.request(path), start)
+        self.assertEqual(manifest.read_bytes(), legacy)
+        question = "What would a day on the island feel like?"
+        asked = self.request(path, dict(action="idea", kind="prompt", actor="ai", title=question))
+        prompt, = asked["ideas"]
+        self.assertEqual((prompt["kind"], prompt["text"], prompt["actor"]), ("prompt", "", "ai"))
+        answer = "我希望能和朋友在港口远眺。\n再一起看日落。"
+        saved = self.request(path, dict(action="idea", text=answer, prompt_id=prompt["id"]))
+        note = saved["ideas"][-1]
+        self.assertEqual(note["prompt_id"], prompt["id"])
+        self.assertEqual((note["kind"], note["title"], note["text"], note["actor"]),
+                         ("note", answer.splitlines()[0], answer, "owner"))
+        for key in ("sources", "claims", "tasks", "coverage", "agent"):
+            self.assertEqual(saved[key], start[key])
+        self.assertEqual(len(saved["coverage"]), 4)
+        for event, idea in zip(saved["events"][-2:], saved["ideas"]):
+            self.assertEqual(event["idea_id"], idea["id"])
+            self.assertNotIn(idea["title"], event["text"])
+        self.stop_server()
+        self.start_server()
+        self.assertEqual(self.request(path), saved)
+
+    def test_idea_edits_preserve_attribution_and_check_revision(self):
+        path, _ = self.create()
+        original = self.request(path, dict(action="idea", actor="ai", text="海" * 50, title=""))
+        note, = original["ideas"]
+        self.assertEqual(note["title"], "海" * 40)
+        data = dict(action="edit_idea", idea_id=note["id"], title="海岸", text="希望有灯塔")
+        self.request(path, data, expected=400)
+        data["expected_revision"] = original["revision"]
+        self.request(path, {**data, "kind": "prompt"}, expected=400)
+        self.request(path, {**data, "text": " "}, expected=400)
+        updated = self.request(path, data)
+        changed, = updated["ideas"]
+        self.assertEqual(changed["id"], note["id"])
+        self.assertEqual(changed["created_at"], note["created_at"])
+        self.assertEqual((changed["actor"], changed["updated_by"]), ("ai", "owner"))
+        self.assertEqual((changed["title"], changed["text"]), ("海岸", "希望有灯塔"))
+        self.assertEqual(changed["history"], [{k: note[k] for k in ("title", "text", "actor", "created_at")}])
+        self.request(path, data, expected=409)
+        self.assertEqual(self.request(path), updated)
+
+    def test_ideas_cannot_be_used_as_tasks_sources_or_cross_world_replies(self):
+        path, _ = self.create()
+        other, _ = self.create()
+        asked = self.request(path, dict(action="idea", kind="prompt", title="Personal wish?"))
+        prompt_id = asked["ideas"][0]["id"]
+        current = self.request(path, dict(action="idea", text="A quiet place"))
+        note_id = current["ideas"][-1]["id"]
+        self.request(other, dict(action="idea", text="Reply", prompt_id=prompt_id), expected=404)
+        for invalid, status in [
+            (dict(action="idea", text="  "), 400),
+            (dict(action="idea", kind="prompt", text="No title"), 400),
+            (dict(action="idea", kind="prompt", title="Another?", prompt_id=prompt_id), 400),
+            (dict(action="idea", text="Reply", prompt_id=note_id), 400),
+            (dict(action="idea", text="Reply", task_id=current["tasks"][0]["id"]), 400),
+            (dict(action="source", kind="note", title="A", text="B", prompt_id=prompt_id), 400),
+            (dict(action="source", kind="note", title="A", text="B", task_id=prompt_id), 404),
+            (dict(action="claim", source_id=note_id, text="A", locator="p1", basis="design"), 404),
+            (dict(action="analyze", source_id=note_id, summary="B"), 404),
+            (dict(action="task_status", task_id=note_id, status="done"), 404),
+            (dict(action="task", kind="request", title="PERSONAL WISH?"), 409),
+            (dict(action="restore_request", idea_id=prompt_id, expected_revision=current["revision"]), 409),
+        ]:
+            with self.subTest(invalid=invalid):
+                self.request(path, invalid, expected=status)
+        self.request(path + "/files?name=sample.txt&task_id=" + prompt_id, b"reply", expected=404)
+        self.assertEqual(self.request(path), current)
+
+    def test_optional_request_can_move_to_ideas_and_restore_in_place(self):
+        path, _ = self.create()
+        request = dict(action="task", kind="request", actor="ai", title="What would you like?",
+                       detail="Old workflow instructions.", priority="high")
+        asked = self.request(path, request)
+        task = asked["tasks"][-1]
+        before = self.request(path, dict(action="task", title="Review sources"))
+        move = dict(action="move_request_to_ideas", task_id=task["id"])
+        self.request(path, move, expected=400)
+        self.request(path, {**move, "expected_revision": asked["revision"]}, expected=409)
+        moved = self.request(path, {**move, "expected_revision": before["revision"]})
+        prompt, = moved["ideas"]
+        self.assertEqual(prompt["original_request"], task)
+        self.assertNotEqual(prompt["id"], task["id"])
+        self.assertEqual((prompt["kind"], prompt["title"], prompt["text"], prompt["actor"]),
+                         ("prompt", task["title"], "", "ai"))
+        self.assertNotIn(task, moved["tasks"])
+        self.assertEqual(moved["events"][:-1], before["events"])
+        unchanged = self.request(path, dict(action="edit_idea", idea_id=prompt["id"],
+                                            title=prompt["title"], text=prompt["text"],
+                                            expected_revision=moved["revision"]))
+        self.assertEqual(unchanged, moved)
+        self.request(path, request, expected=409)
+        self.request(path, dict(action="source", kind="note", title="Late", text="x", task_id=task["id"]),
+                     expected=404)
+        restore = dict(action="restore_request", idea_id=prompt["id"])
+        self.request(path, restore, expected=400)
+        self.request(path, {**restore, "expected_revision": before["revision"]}, expected=409)
+        restored = self.request(path, {**restore, "expected_revision": moved["revision"]})
+        self.assertEqual(restored["tasks"], before["tasks"])
+        self.assertEqual(restored["ideas"], [])
+        for event in restored["events"][-2:]:
+            self.assertEqual((event["task_id"], event["idea_id"]), (task["id"], prompt["id"]))
+            self.assertNotIn(task["title"], event["text"])
+
+    def test_reclassification_protects_linked_records_replies_and_edits(self):
+        path, start = self.create()
+        move = dict(action="move_request_to_ideas", task_id=start["tasks"][0]["id"])
+        self.request(path, {**move, "expected_revision": start["revision"]}, expected=409)
+        for title in ("Linked", "Edited", "Answered"):
+            w = self.request(path, dict(action="task", kind="request", title=title))
+            task_id = w["tasks"][-1]["id"]
+            move["task_id"] = task_id
+            if title == "Linked":
+                self.request(path, dict(action="source", kind="note", title="A", text="B", task_id=task_id))
+                w = self.request(path, dict(action="task_status", task_id=task_id, status="open"))
+                self.request(path, {**move, "expected_revision": w["revision"]}, expected=409)
+            else:
+                w = self.request(path, {**move, "expected_revision": w["revision"]})
+                prompt_id = w["ideas"][-1]["id"]
+                if title == "Edited":
+                    w = self.request(path, dict(action="edit_idea", idea_id=prompt_id, title="New title", text="",
+                                                expected_revision=w["revision"]))
+                    self.request(path, dict(action="task", kind="request", title=title), expected=409)
+                else:
+                    w = self.request(path, dict(action="idea", prompt_id=prompt_id, text="Reply"))
+                self.request(path, dict(action="restore_request", idea_id=prompt_id,
+                                        expected_revision=w["revision"]), expected=409)
+            self.assertEqual(self.request(path), w)
+
     def test_legacy_manifest_and_preset_covers(self):
         path, original = self.create()
         self.assertEqual((original["cover"], original["cover_version"]), ("auto", ""))
@@ -330,6 +465,52 @@ class Workbench(unittest.TestCase):
         self.assertEqual(self.request(path + download, download=True), content)
         other, _ = self.create()
         self.request(other + download, expected=404)
+
+    def test_duplicate_restores_a_missing_original_under_the_same_id(self):
+        path, world = self.create()
+        receipt = self.request(path + "/files?name=chart.png&family=visual&edition=first", PNG)
+        source, = receipt["sources"]
+        original = self.root / world["id"] / source["path"]
+        current = self.request(path, dict(action="map_overview", expected_revision=receipt["revision"],
+                                          source_id=source["id"], points=[dict(title="Pier", x=0, y=1)]))
+        url = path + "/files?name=copy.png&edition=second"
+        original.unlink()
+        original.parent.rmdir()
+        self.request(path + "/map", expected=404)
+        self.request(url + "&expected_revision=" + str(receipt["revision"]), PNG, expected=409)
+        self.assertFalse(original.exists())
+        with patch("wc_store.save", side_effect=OSError):
+            self.request(url, PNG, expected=500)
+        self.assertFalse(original.exists())
+        self.assertEqual(self.request(path), current)
+
+        restored = self.request(url, PNG)
+        self.assertTrue(restored["_duplicate"])
+        self.assertTrue(restored["events"][-1]["restored"])
+        self.assertEqual(restored["events"][-1]["source_id"], source["id"])
+        self.assertEqual(restored["sources"], [source])
+        self.assertEqual(restored["map_overview"], current["map_overview"])
+        self.assertEqual(self.request(path + "/map?v=" + source["id"], image="image/png"), PNG)
+        self.assertEqual(self.request(path + "/files/" + source["id"], download=True), PNG)
+        before = original.stat()
+        again = self.request(url, PNG)
+        self.assertNotIn("restored", again["events"][-1])
+        self.assertEqual(original.stat().st_ino, before.st_ino)
+        self.assertEqual(original.stat().st_mtime_ns, before.st_mtime_ns)
+
+    def test_duplicate_cannot_overwrite_corrupt_bytes_or_advance_a_task(self):
+        path, world = self.create()
+        receipt = self.request(path + "/files?name=chart.png", PNG)
+        original = self.root / world["id"] / receipt["sources"][0]["path"]
+        current = self.request(path, dict(action="task", kind="request", title="Supply a chart"))
+        url = path + "/files?name=chart.png&task_id=" + current["tasks"][-1]["id"]
+        for damaged in (PNG[:8], PNG[:-1] + b"!"):
+            with self.subTest(size=len(damaged)):
+                original.write_bytes(damaged)
+                self.request(url, PNG, expected=409)
+                self.assertEqual(original.read_bytes(), damaged)
+                self.assertEqual(self.request(path), current)
+                self.assertEqual(list(original.parent.iterdir()), [original])
 
     def test_evidence_origin_analysis_review_and_adoption_are_separate(self):
         path, _ = self.create()
