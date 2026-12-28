@@ -2,7 +2,7 @@
 
 ## Maintainer handoff
 
-Continue from the existing checkout. At this checkpoint the owner deferred the GitHub push until the next batch of work. Check `git status -sb` and `git log --oneline origin/main..HEAD` for unpublished commits. Follow [AGENTS.md](../AGENTS.md) before editing. A fresh clone only contains changes already pushed. The private world directories remain separate from the code.
+Continue from the existing checkout. See the [update notes](../CHANGELOG.md) for the changes since `16f1877`. Check `git status -sb` and `git log --oneline origin/main..HEAD` for unpublished commits. Follow [AGENTS.md](../AGENTS.md) before editing. A fresh clone only contains changes already pushed. The private world directories remain separate from the code.
 
 All nine README prompts now work as text without a name substitution. The [AI setup guide](agent-api.md) assigns local preparation to the assistant. The [mapping guide](mapping-guide.md) distinguishes a local workspace from the shared map it builds on and preserves a choice to work independently. These are instructions for the owner's AI. The workbench remains in Simplified Chinese and has no automatic remote matching or synchronization. The [roadmap](roadmap.md) leaves a website and public index undecided.
 
@@ -30,7 +30,7 @@ A second independent assistant used the guide, the packet and a hypothetical wal
 
 The [recovery guide](workbench.md) now includes an offline attachment check. Temporary projects exercised missing and changed originals, missing historical covers, malformed records and recovery after an empty files directory was omitted. The read-only [handoff](agent-api.md) distinguishes a repeat receipt after the last report from a new pending source. The browser now offers a choice if a requested project is missing. Node tests cover remembered IDs, retry, explicit selection and the port used in the assistant prompt.
 
-In temporary browser projects, a missing bookmark stayed recoverable through retry or explicit selection. The AI handoff text contained the active port and project ID. A reused attachment remained visible beside a later reply. Starting from an empty world, the browser saved and analyzed a note, cited it for two places and linked them with a two-hour journey. After reload the journey still linked to the original locator. Rendering of the unpublished localized pages on GitHub remains unchecked.
+In temporary browser projects, a missing bookmark stayed recoverable through retry or explicit selection. The AI handoff text contained the active port and project ID. A reused attachment remained visible beside a later reply. Starting from an empty world, the browser saved and analyzed a note, cited it for two places and linked them with a two-hour journey. After reload the journey still linked to the original locator. Rendering of the localized pages on GitHub remains unchecked.
 
 The [Inkroof packet](../examples/transfer/packet.md) and separate [review](../examples/transfer/check.md) exercise a disputed height. A fresh instance of the same model used the packet and general guides without the answer key. It recovered the adopted version, located the dependent bulletin, reproduced the switch between adjacent ramps, left the unscaled run unknown and respected the closed request. Offline relation checks now trim outer whitespace as the writer does. Python callers can no longer mutate previous setting or map snapshots by changing a returned entry.
 

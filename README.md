@@ -11,6 +11,8 @@
 
 Walk the rim of Aincrad’s first floor. Chart a sea route through Hoenn. Or start with the village you sketched in a notebook. WorldCompiler gives you and your AI a place to collect clues, trace each detail to its source and plan a map together.
 
+[What's new in WorldCompiler](CHANGELOG.md)
+
 ## Start with one prompt
 
 Send this as written to an AI that can edit files and run commands on your computer. You can add a world name, an edition or a favorite place now, or tell your AI when it asks.
