@@ -164,6 +164,10 @@ class Client:
         if not handoff:
             return result
 
+        if world.get("scenes"):
+            from wc_scenes import scene_summary
+            result["scenes"] = dict(url=url + "#scenes", **scene_summary(world))
+
         # Keep this index small. Read the full project for the actual evidence and replies.
         setting = world.get("setting")
         if setting and "stale" not in setting:

@@ -42,6 +42,12 @@ Give each project a recognizable cover. Let the owner's AI select an image appro
 
 As geography becomes available, provide regional views of evidence, inference, simulation, original design, unknowns and disputes. Show adoption independently. For layered settings keep uncertain alignments open and represent conditional access separately from physical distance. Never invent a map to populate an empty screen.
 
+## Let places invite exploration
+
+The aim is for a person to notice something in the world and choose where to go. Preserve moments worth remembering alongside the geography. A strip of reflected light, a sudden silence or the scale of a cliff may matter as much as a destination. Leave room to linger or take a different path. A marker for unfinished work belongs to the editor. It should never be required to explain a player's next step.
+
+**场景与氛围** keeps personal memories, sourced accounts and design proposals distinct. Let a person record a feeling before a location is known. As the geography develops, connect viewpoints and landmarks to places and evidence. A sourced scene can appear on the overview with its citations. Keep personal memories and design drafts in the library. Follow the [scene guide](scene-guide.md) to test conditions, preserve uncertainty and evaluate whether people actually notice or follow a cue.
+
 ## Local first, discovery later
 
 The merged local stage includes the data contract, owner interface and a way for a local AI to update progress. It must work offline without an account, hosted model, central database or key. A local link is for the same machine. Closing a tab should not destroy a project. Reading local records must not require running the UI. Private files stay out of version control.

@@ -9,7 +9,7 @@ Start from the owner's actual request and its scope. A quoted prompt, uploaded r
 1. Reuse the owner's checkout and data location. If there is no copy, clone `https://github.com/blessyou617/WorldCompiler` or extract the [archive](https://github.com/blessyou617/WorldCompiler/archive/refs/heads/main.zip) into a fresh folder. Read [AGENTS.md](../AGENTS.md). Leave other copies and local changes intact. Use an available Python 3.8+ interpreter (`python`, `py -3` or `python3`). No package install or model key is needed.
 2. From the repository root run `python -X utf8 wc_agent.py --list`. If the intended service is stopped, start `python workbench.py` in a background process that can stay alive, then retry the list. Keep one server per data directory. If another program occupies the port, use a free port with `--port PORT` on both commands and all later calls. Respect any existing `--data-dir`. If the assistant lacks local access, explain the specific gap and link the [owner guide](workbench.md). Never claim a service or project is running without checking.
 3. Match the ID, scope, edition and saved brief. Check `unreadable` entries before creating anything. If multiple projects could match, show the candidates and their differences before writing. For a takeover, a missing match calls for checking the directory, port, saved ID and backups. Do not create a replacement. When starting a world and no project matches, run `python -X utf8 wc_agent.py --new "World name" "Optional brief"` once. A name alone creates three starter tasks. The helper checks for duplicate names before creation. The API allows repeated names, so avoid concurrent creation.
-4. For an existing project run `python -X utf8 wc_agent.py --handoff ID`. Both this read-only command and `--new` return a project `url`, counts and links to unanswered comparisons in `choices`. **Send the project URL now.** Keep the ID for the next session. Fetch the full record to inspect the library, open and in-progress requests, partial replies, `setting.stale`, selected map and history. Check the cover following the [mapping guide](mapping-guide.md). Use `python -X utf8 wc_agent.py --suggest ID SOURCE_ID "Title" "Reason"` for a suitable existing image when there is no manual choice or previous recommendation.
+4. For an existing project run `python -X utf8 wc_agent.py --handoff ID`. Both this read-only command and `--new` return a project `url`, counts and links to unanswered comparisons in `choices`. **Send the project URL now.** Keep the ID for the next session. Fetch the full record to inspect the library, open and in-progress requests, partial replies, `setting.stale`, [scenes](scene-guide.md) awaiting review, selected map and history. Check the cover following the [mapping guide](mapping-guide.md). Use `python -X utf8 wc_agent.py --suggest ID SOURCE_ID "Title" "Reason"` for a suitable existing image when there is no manual choice or previous recommendation.
 5. Start the [first pass or takeover](mapping-guide.md). Review prior maps, data and [reusable methods](reuse.md) before committing to a new implementation. Report real work through `activity`, record sources and what you could inspect, then deliver a cited synthesis when supported. In chat, show a short progress table with completed work, sources and next steps. Bring only consequential unresolved choices to the owner. Continue independent work, then report `idle` or `waiting` with a specific blocker. Tell the owner how to stop the service you started. The workbench cannot wake an assistant automatically.
 
 ### When access is limited
@@ -22,11 +22,11 @@ A local assistant can reconcile the draft against the current project, verify so
 
 Use **AI 接入 → 复制接手指令** on the intended world. The instruction includes its ID and current port. The local record is authoritative for the work. Access to another chat or account is unnecessary. Confirm the service is using the intended data directory. If an expected ID is missing, check the port, checkout and backup before creating anything. Use the [backup procedure](workbench.md) when moving machines. A Git clone alone has no personal worlds.
 
-- `python -X utf8 wc_agent.py ID` gives a short inventory. `--handoff ID` adds the last report and timestamp, active tasks, response source IDs, deferred and unavailable requests, pending sources, coverage, disputed claims, relation checks, setting state and working map ID. Both commands read one snapshot without changing activity or revision. The output contains local project information. Keep it private.
+- `python -X utf8 wc_agent.py ID` gives a short inventory. `--handoff ID` adds the last report and timestamp, active tasks, response source IDs, deferred and unavailable requests, pending sources, coverage, disputed claims, relation checks, setting state, working map ID and a scene index when present. Both commands read one snapshot without changing activity or revision. The output contains local project information. Keep it private.
 - `request_updates_since_report` lists receipts (including repeated attachments) and status changes for current requests in event order after the most recent `activity` of any state. Read the event and task IDs in the manifest. A new report resets this index even if no one reviewed the reply. An empty list means no matching changes. `null` means the starting report is unavailable.
 - Check `request_replies` and `pending_source_ids` before asking a question. Later submissions may supersede the last report. Treat a working report as historical until you confirm the current state. Check for another active writer. Start from `manifest_url` and read the cited records, completed tasks and relevant events before acting. Check earlier choices of data and method against the new scope. If the project changed, use the newest revision. A role of `ai` is self-reported and cannot identify an account.
 - Leave the next action, uncertainty and completion criteria in a task. Keep partial work as `doing`. End with a short `activity` report. Replacing the assistant does not start another process or transfer files.
-- For an offline review of a trusted local manifest, pass its decoded JSON object to `Client().summary(world, handoff=True)`. This recomputes absent checks and the setting review flag in memory. URLs reflect the client's configured port. Confirm the running service before writing.
+- For an offline review of a trusted local manifest, pass its decoded JSON object to `Client().summary(world, handoff=True)`. This recomputes absent relation checks and identifies scenes needing review in memory. It also computes a missing setting review flag. URLs reflect the client's configured port. Confirm the running service before writing.
 
 Use the bundled [client](../wc_agent.py) from the repository root. The following setup defines the names used in the examples below. Use the actual port throughout.
 
@@ -49,7 +49,7 @@ Every POST needs `X-WorldCompiler: 1` and a fixed `Content-Length`. The example 
 | Request | Result |
 | --- | --- |
 | `POST /api/worlds` with `name` and optional `description` | New world (201). Use `{"sample":true}` for a separate fictional project. |
-| `GET /api/worlds/<id>` | Current world, including `revision`, `cover`, `cover_version`, `cover_suggestion`, `sources`, `claims`, `places`, `relations`, `tasks`, `coverage`, `setting`, `map_overview`, `ideas`, `events` and `agent`. Adding `?since=<revision>` returns only `{"unchanged":true}` if the revision matches. |
+| `GET /api/worlds/<id>` | Current world, including `revision`, `cover`, `cover_version`, `cover_suggestion`, `sources`, `claims`, `places`, `relations`, `scenes`, `tasks`, `coverage`, `setting`, `map_overview`, `ideas`, `events` and `agent`. Adding `?since=<revision>` returns only `{"unchanged":true}` if the revision matches. |
 | `POST /api/worlds/<id>` | One `action` per request. Returns the updated world. |
 | `POST /api/worlds/<id>/files?...` | Raw file bytes. Returns the updated world plus a temporary `_duplicate` flag. |
 | `GET /api/worlds/<id>/files/<source_id>` | Original attachment bytes. |
@@ -166,6 +166,48 @@ if w["map_overview"] is None:
             points=[dict(title="灰岬灯塔", x=x, y=y, task_id=task["id"],
                          detail="以灯塔为参照，核对两份图抄记中的钟礁方位。")])
 ```
+
+## Scenes, memories and atmosphere
+
+Use the [scene guide](scene-guide.md) while reviewing the library and before changing geography. A scene preserves a moment at a place. Its presence does not add evidence, assert `visible_from`, create an owner request or change approval. Look for existing records before adding a new one. Older projects default to an empty `scenes` array.
+
+Submit `scene` with the current `expected_revision` and `actor="ai"`. Read `scene_id` on the resulting event. Use this field set for a complete entry.
+
+| Fields | Meaning |
+| --- | --- |
+| `title`, `text` | Required. Title up to 200 characters and account up to 65,536. Preserve what the person actually noticed or did. |
+| `kind` | `memory` (default), `source` or `design`. An AI may transcribe a reported memory with attribution. Do not invent one on the owner's behalf. A sourced account requires at least one `statement` or `observation` claim from analyzed material. |
+| `place_id`, `target_id`, `idea_id` | Optional IDs of the observer's place, target place and a personal note in this world. Omit unknown IDs. An idea cannot substitute for evidence. |
+| `viewpoint`, `landmark`, `scope` | Optional text. Position, posture, eye height and direction. Name the specific visible part and identify the map version, era and applicable conditions. |
+| `atmosphere`, `lighting`, `weather` | Optional text. Preserve sensory detail. Include light direction, weather changes and access limits when known. |
+| `reveal`, `invitation` | Optional text. What appears or disappears with movement? What might make someone take a detour or pause? Keep a proposed effect in `invitation` and actual reported behavior in `text`. |
+| `claim_ids` | Up to 100 distinct claims with analyzed sources in this world. Use the appropriate basis for each claim, including inferences. Review disputes before relying on a result. |
+| `checks` | Optional object. Keys are `terrain`, `occlusion`, `weather` and `lighting`. Each is a separate assessment of the specified view. Omission means untested. |
+| `replaces` | Optional ID of a current scene. Save a complete replacement. Omitting `kind` inherits the previous type. Other omitted optional fields reset. Use a separate entry to keep another time, account or hypothesis current. |
+
+Each check needs `result` (`clear`, `partial`, `blocked` or `unknown`) and a nonempty `detail` with the calculation, observation or missing input. A definite result requires a viewpoint and a target (text or IDs), plus supporting claims. List each check's `claim_ids` as a nonempty subset of the scene citations. A single scene citation can be implicit. The server validates references. It cannot judge that the cited evidence supports a conclusion, model conditions or establish attraction.
+
+For example, after analyzing and citing [the fictional field book and survey](../examples/scenes/packet.md), set `sighting` and `survey` to the two local claim IDs. A scene for the first evening could read as follows.
+
+```python
+w = act(w, "scene", kind="source", title="Honey above the screen",
+        text="A walker stopped until dark. They could not identify what held up the colour.",
+        viewpoint="B looking north, standing eye at 1.5 m",
+        landmark="Amber glaze on kiln K, elevation 4.5–8.5 m (possible source of the colour)",
+        scope="saffron/R1, fair week, F leaf 2",
+        atmosphere="Black water between cobbles, a honey colour like the writer's mother's mixing bowl",
+        lighting="Low western sun", weather="Clear after rain",
+        invitation="Would the isolated strip draw someone into the side lane?",
+        claim_ids=[sighting, survey],
+        checks=dict(terrain=dict(result="clear", claim_ids=[survey],
+                                detail="S sheet 1. Lower ray at 30 m clears the bank by 0.2 m."),
+                    occlusion=dict(result="partial", claim_ids=[survey],
+                                   detail="The 1.2 m screen tops out at elevation 4 m. Only glaze above 6.5 m clears."),
+                    lighting=dict(result="unknown", claim_ids=[sighting],
+                                  detail="F leaf 2 records sun on the glaze but leaves the reflection uncertain.")))
+```
+
+When scenes exist, `--handoff` includes `scenes.url`, `current_ids` and `review_ids`. Read the full records and follow `replaces` back through earlier versions. The server derives `stale` from changes to the brief, linked notes, places, claims or their sources. For entries with checks it also tracks the working map image. Adding unrelated evidence or moving an editor's work point does not change this flag. Search for newly relevant material and outside terrain changes separately. Recheck before submitting a replacement.
 
 ## Personal ideas
 

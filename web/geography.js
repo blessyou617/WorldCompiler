@@ -14,7 +14,7 @@ const matches=(r,f)=>Object.keys(dimensions).every(k=>!f[k]||r[k]===f[k]);
 const cited=(w)=>new Map((w.sources||[]).filter(s=>s.status==='analyzed').map(s=>[s.id,s]));
 
 // Only disambiguate homonyms. Keep the original IDs for links and form values.
-function placeNames(places) {
+export function placeNames(places) {
   const seen=new Set(), repeated=new Set(), prefixes=new Set(), ambiguous=new Set();
   for(const p of places) {
     if(seen.has(p.name)) repeated.add(p.name);
@@ -109,7 +109,7 @@ export function geographyResults(w,f={}) {
   }).join('')}</div>`;
 }
 
-function evidence(w,item) {
+export function evidence(w,item) {
   const sources=new Map(w.sources.map(s=>[s.id,s])), claims=new Map(w.claims.map(c=>[c.id,c]));
   return `<div class="geo-evidence"><h3>引用证据 · ${item.claim_ids.length}</h3>
     ${item.claim_ids.map(id=>{
@@ -121,16 +121,20 @@ function evidence(w,item) {
     }).join('')}</div>`;
 }
 
-export function placeDetail(w,id,f={}) {
+export function placeDetail(w,id,f={},scenes=[]) {
   const p=w.places.find(item=>item.id===id);
   if(!p) throw new Error('找不到此地点，请刷新重试。');
   const names=placeNames(w.places);
+  const views=scenes.filter(s=>s.place_id===id||s.target_id===id);
   const relations=(w.relations||[]).filter(r=>(r.from_id===id||r.to_id===id)&&matches(r,f));
   const info=[p.kind,p.aliases?.length?'别名 · '+p.aliases.join('、'):''].filter(Boolean);
   return wrap(names.get(id),info.map(note).join('')+
     `<div><div class="pair"><h3>${scoped(f)?'筛选范围内的关系':'关联地点'} · ${relations.length}</h3>
       ${w.places.length>=2?button('new-relation','添加关系','link','btn compact',id):button('new-place','添加地点','plus','btn compact')}</div>
     ${relations.length?relations.map(r=>relationRow(r,names)).join(''):note('尚无相关记录。')}</div>`+
+    `<div><div class="pair"><h3>场景与氛围 · ${views.length}</h3>
+      ${button('scene-here','记录场景','plus','btn compact',id)}</div>
+    ${views.map(s=>button('scene',(s.place_id===id?'在这里 · ':'望向这里 · ')+s.title,'compass','jump',s.id)).join('')}</div>`+
     evidence(w,p)+note('地点编号 · '+id));
 }
 
@@ -145,12 +149,12 @@ export function relationDetail(w,id) {
     (r.detail?field(r.detail):'')+checks(groups,w.relations,names)+evidence(w,r)+note('关系编号 · '+id));
 }
 
-function claimPicker(w) {
+export function claimPicker(w,selected=[],legend='引用证据 · 至少选一条') {
   const sources=cited(w);
-  return `<fieldset class="geo-picker"><legend>引用证据 · 至少选一条</legend>
+  return `<fieldset class="geo-picker"><legend>${esc(legend)}</legend>
     ${w.claims.filter(c=>sources.has(c.source_id)).map(c=>{
       const s=sources.get(c.source_id);
-      return `<label><input type="checkbox" name="claim_ids" value="${esc(c.id)}">
+      return `<label><input type="checkbox" name="claim_ids" value="${esc(c.id)}"${selected.includes(c.id)?' checked':''}>
         <span>${esc(c.text)}<small>${esc([bases[c.basis],claimStates[c.status],s.title,s.edition,c.locator].filter(Boolean).join(' · '))}</small></span></label>`;
     }).join('')}</fieldset>`;
 }

@@ -78,6 +78,10 @@ If you cannot obtain essential material, combine related gaps into one short req
 
 **Before design**, write a coverage report with one row per family. Include actual scope checked, gaps, major contradictions, unresolved claims and the impact on the map. State which regions or decisions can proceed and which must wait. Base that judgment on the consequences of missing evidence. Avoid fixed source counts and claims of exhaustive coverage.
 
+### Preserve what people notice
+
+As you read, keep distinctive moments with their locators. Use the [scene guide](scene-guide.md) to distinguish a personal recollection, a sourced account and a proposed invitation to explore. Preserve moments that depend on sound, light or atmosphere even without a named landmark. Use [scene records](agent-api.md) to keep observations and sight-line checks together. A remembered scene may motivate a search. Only independently supported claims can constrain the geography.
+
 ### Summarize the world for the owner
 
 Review the entire research inventory, including conflicting claims, pending material and access limits. Read the underlying sources you can inspect and record your analyses. A brief or a preference alone cannot establish geography. If nothing supports a summary yet, leave the overview to show available excerpts or instructions for getting started.
@@ -99,6 +103,8 @@ When a number is derived, record a separate claim with the correct basis and cit
 The workbench only accepts supported claim types. For an unknown, leave the numeric relation absent and describe the gap in coverage or a task. Do not submit `unknown` as a claim basis. For a documented exception to natural laws, record the affected area, period and rule. Check at its boundary before extending an ordinary model to neighboring terrain.
 
 When more than one layout fits, preserve the shared constraints and list the assumptions that differ. Try the least speculative candidates first. Test what would distinguish them using a withheld observation, a bounded calculation or a precise request. Report an unresolved alternative if the evidence cannot decide. Never resolve a disagreement by selecting the most attractive rendering.
+
+For a change to terrain, a building, vegetation or a path, identify affected scenes on both sides of the change. Compare the same eye positions and conditions before and after, keeping the original map intact. Record which parts of the landmark appear and disappear, and which moments depend on other senses. Never move a reviewed feature solely to make a sight line work.
 
 When a working map exists, reuse its uploaded source or add it with its edition, creator and limitations. Select it for **地图概览** and mark key locations such as a disputed crossing or a missing survey. Explain what needs checking at each point and link the relevant task. Recheck positions whenever the image changes. These marks locate work on a particular image. Record any resulting geographic constraints separately with their evidence and units.
 

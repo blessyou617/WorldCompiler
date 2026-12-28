@@ -1,0 +1,24 @@
+.scenes .heading{flex-wrap:wrap}
+.scenes .idea-grid{margin-top:0}
+.scenes .empty{text-align:center}
+.scene-card{background:linear-gradient(150deg,#f5f9ff,white 65%)}
+.scene-card:hover{border-color:#9db6ed}
+.scene-card .pair svg,.scene-card .idea-link{color:var(--deep)}
+.scene-card small.idea-preview{font-size:12.5px;color:var(--muted);-webkit-line-clamp:2}
+.scene-details,.scene-checks{display:grid;gap:12px;margin:0;grid-template-columns:minmax(0,1fr)}
+.scene-details{grid-template-columns:auto minmax(0,1fr);border-radius:10px;background:#f5f8fd;padding:14px}
+.scene-details dt{color:var(--muted);font-size:13px;line-height:1.9}
+.scene-details dd{margin:0}
+.scene-details .jump+.detail,.scene-checks .detail{margin-top:5px}
+.scene-checks>div,.scene-options{padding-top:9px;border-top:1px solid var(--line)}
+.scene-checks .pair{font-size:13px}
+.scene-checks .jump{margin-top:6px;font-size:13px}
+.scene-options textarea{min-height:64px;height:64px}
+.scene-factor{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px}
+.scene-factor [data-factor]{grid-column:1/-1}
+.scene-factor [data-factor]:empty{display:none}
+.scene-factor .geo-picker{max-height:160px}
+@media(max-width:420px){
+  .scene-factor{grid-template-columns:minmax(0,1fr);gap:6px}
+  .scene-factor+.scene-factor{border-top:1px solid var(--line);padding-top:12px}
+}

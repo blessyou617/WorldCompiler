@@ -21,7 +21,7 @@ Use the four tabs below the cover.
 | Tab | What you can do |
 | --- | --- |
 | 总览 | Read the sourced setting, inspect the working map when available and check research progress. |
-| 资料库 | Inspect sources in **研究资料**, trace claims in **地理证据**, compare **地点与关系**, check gaps in **调查覆盖** and keep creative notes in **个人创想**. |
+| 资料库 | Inspect sources in **研究资料**, trace claims in **地理证据**, compare **地点与关系**, record experiences in **场景与氛围**, check gaps in **调查覆盖** and keep creative notes in **个人创想**. |
 | 任务 | Find all requests and research tasks. The badge counts open and in-progress items. |
 | 动态 | Review the history of changes, including work reported by your AI. |
 
@@ -35,6 +35,12 @@ Start with **添加资料** or use **AI 接入** to copy the handoff instruction
 4. Open a numbered point on the map or in **关键工作点** to inspect its details or linked task, edit the point or remove it. Use **放大查看** to inspect the map more closely.
 
 Work points keep their positions relative to the image as you resize the window. Selecting a different image in the browser clears the visible markers. Previous selections and point lists remain in the project history. Recheck locations on the new image before marking them again. Changing the cover leaves the map alone.
+
+## Capture a memorable scene
+
+Open **资料库 → 场景与氛围 → 记录场景**. A title and a few words are enough to save a memory. Later add the observer's position, the landmark or the sounds, the light and weather, how the view changes on approach and what makes someone want to stay or explore. A place can be linked as the viewpoint or the target. From a place, choose **记录场景**. From a saved personal note, choose **据此记录场景** to start a linked design.
+
+Search by place or detail and filter by type or **需复核**. Open a scene to inspect the sources and each reported check. **修订场景** keeps the earlier version. Record a different time or competing interpretation as a separate scene if both should remain current. The overview previews the latest current sourced account without a review flag or disputed citation. The checks are supplied by contributors. The workbench does not calculate visibility.
 
 ## Follow a place back to the evidence
 

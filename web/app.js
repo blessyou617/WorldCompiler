@@ -3,6 +3,7 @@ import { pages, bar, view, results, agentInfo } from './views.js';
 import { coverUrl } from './covers.js';
 import * as atlas from './atlas.js';
 import * as geo from './geography.js';
+import * as scenes from './scenes.js';
 import {ideaForm} from './ideas.js';
 import * as forms from './dialogs.js';
 
@@ -182,6 +183,15 @@ function find(key,id,base=world) {
 // advance the revision while the owner is typing a long summary.
 function editTarget(w,data) {
   switch (data.action) {
+    case 'scene': {
+      const places=w.places.filter(p=>p.id===data.place_id||p.id===data.target_id);
+      const ids=new Set([...data.claim_ids,...places.flatMap(p=>p.claim_ids)]);
+      const claims=w.claims.filter(c=>ids.has(c.id));
+      const sources=new Set(claims.map(c=>c.source_id));
+      return [w.name,w.description,places,claims,w.sources.filter(s=>sources.has(s.id)),
+        w.ideas.find(i=>i.id===data.idea_id),Object.keys(data.checks).length?w.map_overview?.source_id:null,
+        data.replaces&&w.scenes.find(s=>s.replaces===data.replaces)];
+    }
     case 'place':
     case 'relation': {
       // Activity reports and unrelated additions need not invalidate a research draft.
@@ -224,7 +234,7 @@ async function mutate(data,message,image) {
       render();
       if(latest.revision===data.expected_revision) throw e;
       if(value!==JSON.stringify(editTarget(modalWorld,data))) {
-        if(data.action==='place'||data.action==='relation') {
+        if(data.action==='place'||data.action==='relation'||data.action==='scene') {
           throw new Error('项目范围或引用资料已更新。请复制保留草稿，关闭后重新核对依据再添加。');
         }
         if(data.action==='map_overview') throw new Error('地图已更新。为保留其他人的标注，请关闭后按最新位置重新编辑。');
@@ -308,7 +318,19 @@ async function act(action,id) {
       const task=modal.open&&modal.querySelector('form[data-form="task_status"]')?.dataset.id;
       return show(forms.sourceForm(world,find('sources',id),task));
     }
-    case 'place': return show(geo.placeDetail(world,id,page==='geography'?filters:{}));
+    case 'place': return show(geo.placeDetail(world,id,page==='geography'?filters:{},scenes.currentScenes(world)));
+    case 'new-scene': return show(scenes.sceneForm(world));
+    case 'scene-here': return show(scenes.sceneForm(world,null,{place_id:id}));
+    case 'scene':
+    case 'scene-idea': {
+      if(modal.open&&draftChanged&&modal.querySelector('form[data-form="edit_idea"]')) {
+        throw new Error('请先保存创想，再打开场景。');
+      }
+      if(action==='scene') return show(scenes.sceneDetail(world,find('scenes',id)));
+      const idea=find('ideas',id);
+      return show(scenes.sceneForm(world,null,{idea_id:id,title:Array.from(idea.title).slice(0,200).join(''),text:idea.text}));
+    }
+    case 'revise-scene': return show(scenes.sceneForm(world,find('scenes',id)));
     case 'relation': return show(geo.relationDetail(world,id));
     case 'new-place': return show(geo.placeForm(world));
     case 'new-relation': return show(geo.relationForm(world,id));
@@ -318,7 +340,7 @@ async function act(action,id) {
     case 'task': return show(forms.taskForm(world,find('tasks',id)));
     case 'new-task': return show(forms.taskForm(world));
     case 'write-idea': return show(ideaForm(world,null,id?find('ideas',id):null));
-    case 'idea': return show(ideaForm(world,find('ideas',id)));
+    case 'idea': return show(ideaForm(world,find('ideas',id),null,scenes.currentScenes(world)));
     case 'move-idea':
       await mutate({action:'move_request_to_ideas',task_id:id,expected_revision:modalWorld.revision},'已移到资料库 · 个人创想');
       return navigate('ideas');
@@ -366,6 +388,12 @@ async function submit(form) {
   const {form:action,id}=form.dataset;
   if(!action) return;
   const fields=new FormData(form);
+  if(action==='scene') {
+    const change=scenes.sceneData(fields);
+    await mutate({...change,expected_revision:modalWorld.revision},'场景已保存到本机');
+    navigate('scenes');
+    return show(scenes.sceneDetail(world,find('scenes',world.events.at(-1).scene_id)));
+  }
   if(action==='place'||action==='relation') {
     await mutate(geo.geographyChange(modalWorld,action,fields),'已保存到本机');
     if(page!=='geography') navigate('geography');
@@ -535,6 +563,9 @@ modal.addEventListener('close',()=>sourceDrafts.clear());
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 modal.addEventListener('change',e=>{
   draftChanged=true;
+  if(e.target.form?.dataset.form==='scene'&&(e.target.name==='claim_ids'||e.target.name.endsWith('_result'))) {
+    scenes.updateSceneChecks(e.target.form,modalWorld);
+  }
   if(e.target.name==='predicate') geo.updateBounds(e.target.form);
   if(e.target.name==='source_id'&&e.target.form?.dataset.form==='map-setup') {
     const current=modalWorld.map_overview;

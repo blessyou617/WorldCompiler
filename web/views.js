@@ -3,10 +3,12 @@ import {covers,coverKey,coverUrl,displayTitle} from './covers.js';
 
 import {ideasPage} from './ideas.js';
 import {geographyPage,geographyResults} from './geography.js';
+import {currentScenes,scenePage,sceneResults} from './scenes.js';
 import {settingSection,mapSection} from './atlas.js';
 
 export const pages = {
   overview: ['dashboard','总览'], sources:['library','资料库'], claims:['layers','地理证据'],
+  scenes:['compass','场景与氛围'],
   geography:['globe','地点与关系'], coverage:['map','调查覆盖'], ideas:['spark','个人创想'], tasks:['task','任务'], history:['history','动态']
 };
 const active = t => ['open','doing'].includes(t.status);
@@ -53,7 +55,7 @@ function banner(w,page) {
 }
 
 function tabs(w,page) {
-  const library=['sources','claims','geography','coverage','ideas'];
+  const library=['sources','claims','geography','scenes','coverage','ideas'];
   const current=library.includes(page)?'sources':page;
   const count=w.tasks.filter(active).length;
   return `<nav class="tabs" aria-label="世界导航">${['overview','sources','tasks','history'].map(id=>
@@ -87,14 +89,14 @@ function eventList(w,limit) {
   const moved=new Map((w.ideas||[]).filter(i=>i.original_request).map(i=>[i.original_request.id,i.id]));
   // The overview summarizes research. Keep old request wording in tasks and the full log.
   const requests=new Set(w.tasks.filter(t=>t.kind==='request').map(t=>t.id));
-  const events=limit?w.events.filter(ev=>!ev.idea_id&&!moved.has(ev.task_id)&&!requests.has(ev.task_id)):w.events;
+  const events=limit?w.events.filter(ev=>!ev.idea_id&&!ev.scene_id&&!moved.has(ev.task_id)&&!requests.has(ev.task_id)):w.events;
   if(limit&&!events.length) return '';
   return `<ol class="timeline">${newest(events).slice(0,limit).map(ev => {
     const sym={provenance:'book',place:'globe',relation:'map',source:'upload',analyze:'file',review:'verified',claim:'layers',create:'globe',task:'task',task_status:'check',activity:'spark',coverage:'map',duplicate:'copy',rename:'edit',cover:'photo',suggest_cover:'photo',setting:'book',map_overview:'map',idea:'spark',edit_idea:'edit'}[ev.type];
     const ideaId=moved.get(ev.task_id)||(ev.idea_id&&w.ideas?.some(i=>i.id===ev.idea_id)?ev.idea_id:null);
-    const dest=ideaId?'idea':ev.place_id?'place':ev.relation_id?'relation':ev.claim_id?'claim':ev.task_id?'task':ev.source_id?'source':'';
+    const dest=ideaId?'idea':ev.scene_id?'scene':ev.place_id?'place':ev.relation_id?'relation':ev.claim_id?'claim':ev.task_id?'task':ev.source_id?'source':'';
     const content=`${esc(ev.text)}<small>${shortDate(ev.created_at)} · ${ev.actor==='ai'?'本地 AI':w.sample && ev.sample?'示例':'工作台'}</small>`;
-    return `<li><span>${icon(sym||'history',14)}</span>${dest ? `<button data-action="${dest}" data-id="${esc(ideaId||ev.place_id||ev.relation_id||ev.claim_id||ev.task_id||ev.source_id)}">${content}</button>`:`<div>${content}</div>`}</li>`;
+    return `<li><span>${icon(sym||'history',14)}</span>${dest ? `<button data-action="${dest}" data-id="${esc(ideaId||ev.scene_id||ev.place_id||ev.relation_id||ev.claim_id||ev.task_id||ev.source_id)}">${content}</button>`:`<div>${content}</div>`}</li>`;
   }).join('')}</ol>`;
 }
 
@@ -107,6 +109,19 @@ export function sourceRows(w,items) {
     ${s.status==='analyzed'?tag('已分析','green'):tag('待分析','gold')}${icon('right',15)}</button>`).join('')}</div>`;
 }
 
+function scenePreview(w) {
+  if(!w.scenes?.length) return '';
+  const claims=new Map(w.claims.map(c=>[c.id,c]));
+  const scene=currentScenes(w).reverse().find(s=>s.kind==='source'&&!s.stale&&s.claim_ids.length&&
+    s.claim_ids.every(id=>['pending','verified'].includes(claims.get(id)?.status)));
+  if(!scene) return '';
+  const preview=scene.text.length>180?scene.text.slice(0,180)+'…':scene.text;
+  const pending=scene.claim_ids.some(id=>claims.get(id).status==='pending');
+  return part('场景与氛围',more('scenes'),`<button class="row" data-action="scene" data-id="${esc(scene.id)}">
+    ${tile('compass','gold')}<span class="grow"><strong>${esc(scene.title)}</strong>
+    <span class="idea-preview">${esc(preview)}</span><small>资料记载 · ${pending?'证据待核实 · ':''}查看出处与核查记录</small></span>${icon('right',16)}</button>`);
+}
+
 function overview(w) {
   const a=agentInfo(w);
   const disputed=w.claims.filter(c=>c.status==='disputed').length;
@@ -116,6 +131,7 @@ function overview(w) {
     ${settingSection(w)}
     ${progress(w)}
   </div>
+  ${scenePreview(w)}
   ${disputed?`<button class="warning" data-action="page" data-id="disputes">${icon('alert',17)}有 ${disputed} 条地理证据存在争议，查看出处${icon('right',14)}</button>`:''}
   ${recent?part(`最近动态 <button class="status ${a.state}" data-action="ai" title="${esc(a.detail)}"><i></i>${a.status}</button>`,more('history'),recent,'events'):''}
   ${w.sources.length?part('最近资料',more('sources'),sourceRows(w,newest(w.sources).slice(0,3))):''}`;
@@ -129,6 +145,7 @@ const tools=(placeholder,filters) => `<div class="tools">
   ${filters.map(([key,dict,label])=>`<select id="${key}" aria-label="${label}"><option value="">${label}</option>${options(dict)}</select>`).join('')}</div><div id="results"></div>`;
 
 export function results(w,page,f) {
+  if(page==='scenes') return sceneResults(w,f);
   if(page==='geography') return geographyResults(w,f);
   const match=(...texts)=>texts.join(' ').toLowerCase().includes(f.search.trim().toLowerCase());
   if(page==='sources') return sourceRows(w,newest(w.sources).filter(s=>
@@ -166,6 +183,7 @@ export function view(w,page) {
 }
 
 function content(w,page) {
+  if(page==='scenes') return scenePage(w);
   if(page==='overview') return overview(w);
   if(page==='ideas') return ideasPage(w);
   if(page==='geography') return geographyPage(w);

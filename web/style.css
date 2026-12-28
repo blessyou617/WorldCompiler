@@ -246,3 +246,7 @@ progress::-moz-progress-bar{background:var(--fill);border-radius:6px}
   .hero .btn{padding:0 8px}
   .row .tile{display:none}
 }
+@media(max-width:520px){
+  .subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .subtabs button{padding:8px 1px;text-align:center;font-size:12px}
+}

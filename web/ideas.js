@@ -57,7 +57,7 @@ function canRestore(w,prompt) {
   return prompt?.original_request && !prompt.history?.length && !w.ideas.some(i=>i.prompt_id===prompt.id);
 }
 
-export function ideaForm(w,idea=null,prompt=null) {
+export function ideaForm(w,idea=null,prompt=null,scenes=[]) {
   if(idea?.kind==='prompt') {
     const restore=canRestore(w,idea)
       ?note('修改问题或写下回应后，将无法恢复原资料请求。')+
@@ -73,5 +73,8 @@ export function ideaForm(w,idea=null,prompt=null) {
     area('text','创想','写下一个画面、一段体验，或一条自己的设定…',idea?.text)+
     input('title','标题（选填）','留空时使用正文首行',idea?.title,false)+
     (canRestore(w,linked)?note('写下回应后，将无法恢复原资料请求。'):'')+
-    history(idea),idea?'edit_idea':'idea',idea?'保存修改':'保存创想',idea?.id);
+    history(idea)+(idea?`<div>${scenes.filter(s=>s.idea_id===idea.id).map(s=>
+      button('scene','关联场景 · '+s.title,'compass','jump',s.id)).join('')}
+      ${button('scene-idea','据此记录场景','compass','btn compact',idea.id)}</div>`:''),
+    idea?'edit_idea':'idea',idea?'保存修改':'保存创想',idea?.id);
 }

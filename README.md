@@ -29,6 +29,8 @@ Show progress and key choices visually in English, with sources. Keep my files l
 2. **A decision you can inspect.** One map shows a bridge. A later edition shows a ferry. If the period matters, your AI can show both accounts side by side in chat or send a link to a comparison in the workbench. Choose, add context or defer. Your AI can keep working elsewhere.
 3. **A map you can return to.** Once you or your AI select a working map, numbered points connect places to tasks. Save a personal idea separately, then let another AI pick up the same records.
 
+**What might make you take a detour?** Record a scene in **资料库 → 场景与氛围**. Open the [interactive sight lines](examples/scenes/profile.html) locally to compare two evenings at the same fork. A walker stays until dark watching a strip of gold. The following evening, mist swallows the far bank.
+
 The browser interface is in Chinese. Ask your AI to guide you in English. Research runs through your own assistant. The workbench stores local records and displays maps you supply. It does not generate playable terrain.
 
 <details>

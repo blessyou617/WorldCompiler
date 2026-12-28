@@ -27,6 +27,12 @@ The stages below describe intent. Each later stage needs evidence from the prece
 - **After independent reuse.** Consider an optional catalog of contributed methods, checks, adapters and separately authorized data if direct searches repeatedly miss useful work. Index by task, inputs, outputs, applicability, version, attribution, permissions, test case and known failure. Keep links to maintained upstream projects where possible. Record what was actually tested. A catalog entry carries no approval of a map or authority to publish its inputs.
 - **When models improve.** Repeat the same cases with the new assistant. Retain the original evidence and compare candidate outcomes before changing any reviewed baseline. Count avoided duplicate work and reproducible decisions alongside accuracy and remaining unknowns.
 
+## From places to an invitation to explore
+
+1. **Record the moment.** Preserve an observer's experience, a landmark or sound, atmosphere, changing light and what might prompt a detour. Use [scene records](agent-api.md) even before drawing the first map. Record competing accounts separately.
+2. **Test the place.** Repeat the [Saffron Yard exercise](../examples/scenes/packet.md) with another assistant. Vary one factor at a time. For real projects, test the relevant terrain version and intervening geometry, then evaluate conditions such as fog and backlighting separately. Revisit affected views before adopting terrain changes.
+3. **Walk the alternatives.** When an explorable prototype exists, compare voluntary route choices, pauses, recognition and later recall in viewpoints with and without the cue. Keep route access constant and withhold goal markers. Note which details drew people in, what they missed and how staying put felt. An unobstructed view alone cannot answer those questions.
+
 ## What to validate before scaling up
 
 The long-term collection is a library of fictional geography. Future tools should be able to regenerate views from preserved observations, relationships, constraints and derivations. The local project already keeps its records in a readable manifest. Keep raw material and permissions alongside the records where authorized. Preserve the original bytes. Use Markdown for guidance, decisions and handoff.

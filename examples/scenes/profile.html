@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>土堤那边的一抹金色 · Saffron Yard</title>
+<style>
+  * { box-sizing: border-box }
+  :root {
+    --ink: #183d3d; --muted: #526761; --rule: #bfcac1; --ochre: #995006;
+    --paper: #f8f7f0; --serif: Georgia, "Songti SC", SimSun, serif;
+  }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.7 "PingFang SC", "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums }
+  main { max-width: 1190px; margin: auto; padding: clamp(18px, 4vw, 52px) 4% 28px }
+  h1, h2, h3, p, figure, blockquote { margin: 0 }
+  h1 { font: bold clamp(28px, 4vw, 46px)/1.35 var(--serif); margin: 12px 0 4px }
+  h2 { font-size: 18px; line-height: 1.45 }
+  .line { display: flex; gap: 6px 16px; justify-content: space-between; align-items: center; flex-wrap: wrap }
+  .small, footer, figcaption { font-size: 14px; color: var(--muted) }
+  header .line { color: var(--ochre); font-size: 14px; letter-spacing: .07em }
+  header b { font: bold 17px Georgia, serif }
+  header p { color: var(--muted) }
+  .switch { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 24px 0 28px }
+  button, summary { cursor: pointer; color: inherit; font: inherit }
+  button { border: 1px solid var(--rule); background: transparent; padding: 8px 2px;
+    min-height: 44px; border-radius: 3px; font-size: 15px }
+  button:hover { border-color: currentColor }
+  button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #c27618; outline-offset: 2px }
+  button[aria-pressed="true"] { background: var(--ink); color: white; border-color: var(--ink) }
+  [value="P"] { border-style: dashed; color: var(--ochre) }
+  .spread { display: grid; grid-template-columns: 2fr 1fr; gap: clamp(22px, 3vw, 40px) }
+  .spread > * { min-width: 0 }
+  #profile { width: 100%; display: block; font-size: 14px; fill: var(--ink); margin-top: 8px }
+  #profile text { text-anchor: middle }
+  .ray { fill: none; stroke-width: 2.1 }
+  .open { stroke: #b45e04 }
+  .blocked { stroke: #485c61; stroke-dasharray: 8 5 }
+  .unknown { stroke: #605f73; stroke-dasharray: 2 5 }
+  figcaption { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px }
+  #key { display: flex; gap: 14px; flex-wrap: wrap }
+  #key span::before { content: ""; display: inline-block; width: 22px; margin-right: 5px;
+    border-top: 2px solid #b45e04; vertical-align: middle }
+  #key .blocked::before { border-top: 2px dashed #485c61 }
+  #key .unknown::before { border-top: 2px dotted #605f73 }
+  .result { margin: 15px 0 6px; padding: 12px 0 0; border-top: 1px solid var(--rule) }
+  .result strong { margin-right: 12px; color: var(--ochre) }
+  summary { width: fit-content; text-decoration: underline; text-underline-offset: 4px }
+  details p { margin-top: 8px }
+  aside { border-left: 1px solid var(--rule); padding-left: clamp(22px, 3vw, 40px) }
+  #evening:not([hidden]) { display: flex; gap: 4px; margin-top: 14px }
+  #evening button { flex: 1; font-size: 14px }
+  #evening button[aria-pressed="true"] { background: #784611; border-color: #784611 }
+  #source { margin: 17px 0 10px; color: var(--ochre) }
+  blockquote { font: bold 21px/1.75 var(--serif); text-wrap: pretty }
+  #note { margin: 16px 0 0; color: var(--muted) }
+  .trial { display: grid; grid-template-columns: 1fr 2fr; gap: 12px 28px;
+    margin-top: 28px; padding: 22px 0; border-block: 1px solid var(--rule) }
+  .trial h2 { font: bold 21px/1.6 var(--serif); margin-top: 4px }
+  footer { padding-top: 12px }
+  a { color: inherit; text-underline-offset: 3px }
+  @media (max-width: 860px) {
+    .spread, .trial { grid-template-columns: 1fr }
+    aside { border: none; border-top: 1px solid var(--rule); padding: 20px 0 0 }
+    #evening { max-width: 380px }
+    .switch { grid-template-columns: repeat(3, 1fr) }
+  }
+  @media (max-width: 540px) {
+    body { font-size: 15px }
+    .switch { margin: 18px 0 }
+    .switch button { font-size: 14px }
+    #profile { font-size: 21px }
+    blockquote { font-size: 19px }
+    .line { column-gap: 10px }
+  }
+</style>
+<main>
+  <header>
+    <div class="line"><b lang="en">Saffron Yard</b><span>秋季集市 · 视线剖面</span></div>
+    <h1>土堤那边的一抹金色</h1>
+    <p>从四处望向同一座窑。视线能到哪里？人又记住了什么？</p>
+  </header>
+  <noscript>需要启用 JavaScript 才能切换剖面。也可以直接阅读页末的核查记录。</noscript>
+  <div class="switch" id="views" role="group" aria-label="选择独立视点或提案">
+    <button value="A">A 站立</button><button value="low">A 坐下</button>
+    <button value="B" aria-pressed="true">B 岔口</button><button value="C">C 洗涤院</button>
+    <button value="D">D 搓绳道</button><button value="P">B 提案 P</button>
+  </div>
+  <div class="spread">
+    <section aria-labelledby="view">
+      <div class="line"><h2 id="view"></h2><span id="version" class="small"></span></div>
+      <figure>
+        <svg id="profile" viewBox="0 0 624 288" role="img" aria-labelledby="plot-title plot-desc">
+          <title id="plot-title"></title><desc id="plot-desc"></desc>
+          <defs>
+            <pattern id="hatch" patternUnits="userSpaceOnUse" width="8" height="8">
+              <path d="M0 8L8 0" stroke="#82a69b" opacity=".3"/>
+            </pattern>
+          </defs>
+          <g id="drawing"></g>
+        </svg>
+        <figcaption>
+          <span id="key"></span>
+          <span>院地标高为 0 m · 釉带标高 4.5 至 8.5 m · 纵向放大 3 倍</span>
+        </figcaption>
+      </figure>
+      <p class="result" id="result" aria-live="polite"></p>
+      <details class="small">
+        <summary>复算视线和釉带在视野中的大小</summary>
+        <p id="math"></p>
+        <p id="angle"></p>
+        <p>测图 S 第 1 张把釉带简化为一道竖线。地面分两段直坡，光线走直线，两端和中点就能判定遮挡。擦到边缘也算受阻。这里没有模拟天气或光照。</p>
+      </details>
+    </section>
+    <aside aria-labelledby="record">
+      <h2 id="record">现场手记</h2>
+      <div id="evening" role="group" aria-label="对照 B 点两晚的记录" hidden>
+        <button value="clear">雨后晴暮</button><button value="mist">次日暮雾</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="small" id="source"></p>
+        <blockquote id="words"></blockquote>
+        <p id="note"></p>
+      </div>
+    </aside>
+  </div>
+  <section class="trial">
+    <div><p class="small">B 岔口 · 设计假设，尚未实测</p><h2>一抹暖光会让人拐进小巷吗？</h2></div>
+    <p>沿河直行，或绕过土堤去窑院，两条路都留着。让初访者从同一点出发，随机让釉带有或没有暖色反光，其他条件保持相同。不给路标或目的地，记录谁停步、谁转弯、谁留在河边，事后再问他们记得什么。小巷本身也可能吸引人。</p>
+  </section>
+  <footer class="line">
+    <span>虚构案例 · A 至 D 是独立视点，字母不代表行走顺序。</span>
+    <span><a href="packet.md">原始材料</a>　<a href="review.md">核查记录</a></span>
+  </footer>
+</main>
+<script>
+  // Survey S, sheet 1. Distances and elevations in metres. null means unmeasured.
+  const views = {
+    A:   { name: 'A 药草台阶', bearing: '东', eye: 1.5, crest: 2.8, screen: 0 },
+    low: { name: 'A 药草台阶', bearing: '东', eye: 0.9, crest: 2.8, screen: 0 },
+    B:   { name: 'B 染坊岔口', bearing: '北', eye: 1.5, crest: 2.8, screen: 1.2 },
+    C:   { name: 'C 洗涤院',   bearing: '西', eye: 1.5, crest: 2.8, screen: 3.2 },
+    D:   { name: 'D 搓绳道',   bearing: '南', eye: 1.5, crest: 2.8, screen: null }
+  };
+  views.P = { ...views.B, crest: 1.6 };
+  const byId = id => document.getElementById(id);
+  const bottom = 4.5, topEdge = 8.5;
+  const metres = n => n.toFixed(1) + ' m';
+  function solve({eye, crest, screen}) {
+    const lo = (eye + bottom) / 2, hi = (eye + topEdge) / 2;
+    if (screen === null) return { lo, hi, state: 'unknown' };
+    const obstacle = crest + screen, cut = 2 * obstacle - eye;
+    const state = obstacle < lo ? 'open' : obstacle < hi ? 'partial' : 'blocked';
+    return { lo, hi, obstacle, cut, state };
+  }
+
+  // Horizontal 8 units/m, vertical 24 units/m. Line widths are symbolic.
+  function plot({eye, crest, screen}, {state, cut, obstacle, hi}) {
+    const y = z => 248 - 24 * z;
+    const origin = '68 ' + y(eye);
+    const ground = `M68 248 L308 ${y(crest)} L548 248 Z`;
+    const unknown = state === 'unknown';
+    const ray = z => `<path class="ray ${unknown ? 'unknown' : z > cut ? 'open' : 'blocked'}"
+      d="M${origin} L548 ${y(z)}"/>`;
+    const label = (x, h, text, fill = 'currentColor') =>
+      `<text x="${x}" y="${h}" fill="${fill}">${text}</text>`;
+    const leader = y(Math.max(hi, obstacle ?? crest)) - 26;
+    const cap = unknown ? '屏高待测' : (screen ? '屏顶 ' : '堤顶 ') + metres(obstacle);
+    const cone = state === 'open' || state === 'partial'
+      ? `<path d="M${origin} L548 ${y(topEdge)} V${y(Math.max(cut, bottom))} Z" fill="#fbe1a7"/>` : '';
+    const stripe = state === 'blocked' || unknown ? '' :
+      `<path d="M548 ${y(topEdge)} V${y(Math.max(cut, bottom))}" stroke="#d9800f" stroke-width="10"/>`;
+    byId('drawing').innerHTML = `
+      <g stroke="#d8ded6" stroke-dasharray="3 4">
+        <path d="M68 44 H548 M68 92 H548 M68 140 H548 M68 188 H548"/>
+        <path d="M68 44 V248 M148 44 V248 M228 44 V248 M308 44 V248 M388 44 V248 M468 44 V248 M548 44 V248"/>
+      </g>
+      ${cone}
+      <path d="${ground}" fill="#245450"/><path d="${ground}" fill="url(#hatch)"/>
+      ${label(308, 238, '堤顶 ' + metres(crest), '#ffffff')}
+      ${ray(topEdge)}${ray(bottom)}
+      ${screen ? `<path d="M308 ${y(crest)} V${y(obstacle)}" stroke="#172e32" stroke-width="6"/>` : ''}
+      <path d="M245 ${leader} H282 L308 ${y(obstacle ?? crest) - 4}" fill="none" stroke="#68827a"/>
+      ${label(250, leader - 8, cap)}
+      <path d="M68 ${y(eye)} V248" stroke="#254e48" stroke-dasharray="3 3"/>
+      <g transform="translate(${origin})"><path d="M-12 0Q0-14 12 0Q0 14-12 0Z" fill="#fff" stroke="#183d3d" stroke-width="2"/>
+        <circle r="4" fill="#183d3d"/></g>
+      ${label(71, y(eye) - 30, '眼高 ' + metres(eye))}
+      <path d="M548 44 V140" stroke="${unknown ? '#605f73' : '#485c61'}" stroke-width="10"
+        stroke-dasharray="${unknown ? '3 4' : 'none'}"/>
+      ${stripe}
+      ${state === 'partial' && cut - bottom > 1 ? label(586, y(cut) + 6, metres(cut)) : ''}
+      ${label(534, 22, '窑 K · 琥珀釉带')}
+      ${label(586, 50, metres(topEdge))}${label(586, 146, metres(bottom))}
+      <path d="M60 248 H556 M68 248 v6 M308 248 v6 M548 248 v6" stroke="#183d3d"/>
+      ${label(68, 277, '0 m')}${label(308, 277, '30 m')}${label(548, 277, '60 m')}`;
+    const key = { open: '边缘视线畅通', blocked: '边缘视线受阻', unknown: '遮挡待测' };
+    byId('key').innerHTML = (state === 'partial' ? ['open', 'blocked'] : [state])
+      .map(k => `<span class="${k}">${key[k]}</span>`).join('');
+  }
+
+  const records = {
+    clear: ['手记 F 第 2 页 · 译文', '“石缝里的水流得发黑。席子上方悬着一道蜜色，和母亲的搅拌碗一个颜色。我站到天黑，也看不出是什么托着它。”',
+      '同伴记下了西斜的阳光正照在釉带上。上方露出的两米釉带可能是那抹金色的来源。手记没说那抹金色来自窑，也没说作者拐进了小巷。'],
+    mist: ['手记 F 第 3 页 · 译文', '“雾吞没了对岸。我又朝北望去。今晚没有金色。”',
+      '还是原来的站位，屏顶也没变。这次没有看到金色。雾和光线都可能影响结果，手记无法把两者分开。'],
+    C: ['手记 F 第 5 页 · 晴暮，收市钟响时 · 译文', '“石头里响了两声，像架子上的杯盏。有那么一瞬，我回到了家。”',
+      '集市章程 H 第 4 条规定，只有收市这一响，窑钟声才会在洗涤院每块石头里响起，隔墙也一样。记下这份归家的感觉，钟声无法证明来向或视线畅通。'],
+    A: ['测图 S 第 1 张 · 手记 F 未收录此处目击', '站着和坐下，能越过土堤的部分有何不同？',
+      '切换 A 的两种姿势，只改变眼高。这里没有遮屏，也没有当时的天气、受光或辨认记录。'],
+    D: ['测图 S 第 1 张 · 遮屏高度缺失', '还要量一次，从堤顶量到屏顶。',
+      '屏高低于 0.2 m，釉带全段畅通。达到 0.2 m 但低于 2.2 m，部分受阻。达到 2.2 m 就全部受阻。手记中没有这里的目击记录。'],
+    P: ['提案 P · 仅改变 B 剖面', '把堤顶从 2.8 m 降到 1.6 m，遮屏仍高出地面 1.2 m。',
+      '露出的釉带更多，悬念也可能减弱。小巷绕堤而行，坡度未知。采纳前要复核通行、阴影和沿途视野。切回 B 岔口可查看原案。']
+  };
+  let evening = 'clear';
+  function select(group, value) {
+    for (const button of byId(group).children) button.setAttribute('aria-pressed', button.value === value);
+  }
+  function readRecord(key) {
+    byId('record').textContent = ({P: '改造设想', D: '缺少的测量', A: '观察条件'})[key] || '现场手记';
+    const [source, words, note] = records[key];
+    byId('source').textContent = source;
+    byId('words').textContent = words;
+    byId('note').textContent = note;
+  }
+  function show(id) {
+    const v = views[id], result = solve(v);
+    const { lo, hi, cut, obstacle, state } = result;
+    const title = v.name + ' · ' + (id === 'low' ? '坐' : '站') + '着向' + v.bearing + '望';
+    const summary = {
+      open: ['全段畅通', () => '下缘视线越过障碍顶端，余量 ' + metres(lo - obstacle) + '。'],
+      partial: ['部分受阻', () => '只有标高严格高于 ' + metres(cut) + ' 的釉带能越过' + (v.screen ? '屏顶。' : '堤顶。')],
+      blocked: ['全部受阻', () => '上缘视线仍比屏顶低 ' + metres(obstacle - hi) + '。'],
+      unknown: ['无法判断', () => '单看土堤，视线畅通。遮屏高度缺失。']
+    }[state];
+    const math = '眼高 ' + metres(v.eye) + '。到窑的水平距离为 60 m。堤顶在中点，眼高分别与釉带下缘、上缘标高取平均，得到 ' +
+      metres(lo) + ' 和 ' + metres(hi) + '。' + (state === 'unknown' ? '还须在堤顶标高上加上实测屏高。' :
+      '堤顶 ' + metres(v.crest) + (v.screen ? ' 加屏高 ' + metres(v.screen) : '，无屏') +
+      '，障碍顶端标高为 ' + metres(obstacle) + '。釉带须高于这个标高的两倍减眼高，即 ' + metres(cut) + '。');
+    select('views', id);
+    byId('version').textContent = id === 'P' ? '提案 P · 未采纳' : 'saffron/R1 · 已采纳';
+    byId('view').textContent = byId('plot-title').textContent = title;
+    byId('result').innerHTML = '<strong>' + summary[0] + '</strong>' + summary[1]();
+    byId('math').textContent = math;
+    const elevation = z => Math.atan2(z - v.eye, 60);
+    const angle = byId('angle');
+    if (state === 'unknown') {
+      angle.textContent = '屏高未知，无法算出露出部分的视角。';
+    } else if (state === 'blocked') {
+      angle.textContent = '整段釉带都被挡住，可见部分的视角为 0°。';
+    } else {
+      const degrees = (elevation(topEdge) - elevation(Math.max(bottom, cut))) * 180 / Math.PI;
+      angle.textContent = '露出的釉带在视野中占约 ' + degrees.toFixed(2) +
+        '°。用上缘仰角减去露出部分下缘的仰角，按实测比例计算。图中纵向放大，不能直接量角。';
+    }
+    byId('plot-desc').textContent = '窑 K 的琥珀釉带标高 4.5 至 8.5 m。' + math + byId('result').textContent;
+    plot(v, result);
+    byId('evening').hidden = id !== 'B';
+    readRecord(id === 'B' ? evening : id === 'low' ? 'A' : id);
+  }
+  for (const button of byId('views').children) button.onclick = () => show(button.value);
+  for (const button of byId('evening').children) button.onclick = () => {
+    evening = button.value;
+    select('evening', evening);
+    readRecord(evening);
+  };
+  select('evening', evening);
+  show('B');
+</script>
+</html>

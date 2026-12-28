@@ -64,6 +64,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def json_response(self, data, status=200):
+        if data.get("scenes"):
+            from wc_scenes import mark_scene_reviews
+            mark_scene_reviews(data)
         if data.get("setting"):
             from wc_atlas import mark_stale
             mark_stale(data)

@@ -101,7 +101,7 @@ def new_world(data):
                    name=field(brief, "name", limit=200), description=field(brief, "description", ""),
                    revision=0, sample=sample, cover="auto", cover_version="", cover_suggestion=None,
                    sources=[], claims=[], tasks=[], ideas=[], events=[], agent=None, setting=None, map_overview=None,
-                   places=[], relations=[],
+                   places=[], relations=[], scenes=[],
                    coverage={key: {"status": "unchecked", "detail": ""} for key in FAMILIES})
     if not sample and not data.get("empty_tasks"):
         world["tasks"] = [record(title=title, detail=detail, kind="task", status="open", priority=priority)
@@ -518,6 +518,7 @@ class Store:
             world.setdefault("map_overview", None)
             world.setdefault("places", [])
             world.setdefault("relations", [])
+            world.setdefault("scenes", [])
         except (ValueError, RecursionError):
             raise Problem(500, "世界记录损坏，请检查 world.json。") from None
         return world
@@ -566,7 +567,10 @@ class Store:
                 if hashlib.sha256(content).hexdigest() != source["sha256"]:
                     raise Problem(409, "原文件与已保存的指纹不符，请先核对资料。")
                 return save_cover(self.root / world_id, world, data, content, source)
-            if data.get("action") in ("setting", "map_overview"):
+            if data.get("action") == "scene":
+                from wc_scenes import apply_scene
+                apply_scene(world, data)
+            elif data.get("action") in ("setting", "map_overview"):
                 from wc_atlas import apply_atlas
                 apply_atlas(world, data, self.root / world_id)
             elif data.get("action") in ("place", "relation"):
