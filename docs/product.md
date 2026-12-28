@@ -1,6 +1,21 @@
-# The local workbench and the future shared index
+# How WorldCompiler helps people build worlds
 
 The founder chose a combined model. A person's own AI does research, computation and development locally. A reusable browser workbench shows that work and lets the owner contribute. A future public website can help people find projects and collaborate. A world must remain readable and useful if the website disappears. The [twelve founding decisions](constitution.md) still apply.
+
+## Teach the method first
+
+WorldCompiler should gain from a more capable assistant without needing a new implementation for every technique it learns. Give the assistant clear outcomes, evidence requirements, interfaces, examples and ways to check its work. Let it choose the means within the owner's scope. Judge an improvement by whether a fresh reader can reuse the result, change the method and explain any difference. This applies [decisions 01 and 02](constitution.md) across the project.
+
+| Responsibility | What belongs here | Example |
+| --- | --- | --- |
+| Shared method | Model-independent prompts, geographic meaning, acceptance criteria and handoff | Explain what makes two soundings comparable. |
+| Local infrastructure | Tools for the owner and any assistant to read, contribute, recover and review work | Source storage, revision checks, the workbench and its API. |
+| Focused validation | Small, repeatable checks of well-defined rules with explicit limits | Flag incompatible distance ranges within a matching scope. A reviewer evaluates the evidence. |
+| World production | The owner's AI chooses existing software, combines methods or fills a specific gap in the working project | Fit a coastline, simulate a catchment, edit vectors or prepare terrain for a renderer. |
+
+**When reviewing a proposed feature**, identify the concrete failure and a small example that exposes it. First try improving the instructions, example or data agreement. If a recurring failure is mechanical, consider a shared check. If two tools lose meaning in transit, test a narrow adapter. Keep specialist production optional and independently replaceable. Require an example, a recovery path and a stated limitation before adding a core dependency. Preserve offline use.
+
+A method can be useful in a second world even when none of the first world's assets can travel. Follow the [reuse guide](reuse.md) to separate transferable instructions and tests from project-specific inputs, outputs and permissions.
 
 ## One project, two readers
 

@@ -8,6 +8,20 @@ The current work covers nine README languages, AI setup and comparison requests,
 
 **Next browser check.** Run `python workbench.py --port 8770 --data-dir <fresh-test-directory>` with an empty directory outside the checkout. In a fictional world, add and analyze a note describing a two-hour route. Record a claim, add two places that cite it, enter the travel time, reload and check the result. Use **AI 接入** to verify the copied handoff targets that world and port. Also check that a reused attachment stays visible beside a later reply. These final interactions and the GitHub rendering of the localized pages remain unverified.
 
+## Method and reuse review
+
+All nine README prompts lead to [AGENTS.md](../AGENTS.md). Follow the [mapping guide](mapping-guide.md) for field work and the [reuse guide](reuse.md) before producing a layer or choosing a new tool. The [product review criteria](product.md) apply to future development.
+
+| Area reviewed | Decision and evidence |
+| --- | --- |
+| Project storage, browser, API and client | Keep the shared inventory, owner decisions, revision checks and handoff. The brief handoff omits completed tasks. Read the full manifest and events before repeating a search or calculation. |
+| Places, relations, setting and map overview | Keep source links, change detection, scoped consistency checks and task markers. They support review. They cannot solve layouts, establish truth or recover editable geometry from a preview. |
+| Specialist production | Leave extraction, conversion, optimization, terrain and simulation to the owner's AI and replaceable tools. The reuse guide lists upstream candidates. No external GIS package was installed or tested in this review. No dependency or project format changed. |
+| Fresh-reader exercise | A separate instance of the same model used the guides without the previous chat. It distinguished in-world units from paper measurements, preserved an accepted coast and withheld depth and speed. Its review exposed two ambiguities. The entry points now check for a dry run before setup and distinguish a missing project on takeover from a new build. |
+| Local replay | The [client test](../tests/test_agent.py) posts the guide's synthetic task in temporary storage. After completion and a later report, another client recovers the task and its result from history. Its points yield a 10 m path and 6 m span. The technical record leaves evidence and coverage unchanged. This tests retrieval and arithmetic. The account identity, accuracy of a real map and transfer between different models remain untested. |
+
+**Next method trial.** Give a different model a local copy with changed units, an uncalibrated image and an earlier method decision. Check whether it finds the decision, reuses only compatible parts and identifies a missing input without prompting the owner twice. Preserve the baseline. Use a synthetic case unless the owner explicitly grants access.
+
 ## Merged phases 2 and 3
 
 The [local workbench](workbench.md) is usable on this machine and from a fresh checkout. The [product direction](product.md) keeps public discovery separate. The browser and the owner's AI use the same [local API](agent-api.md). Default projects live in the ignored `worlds/` directory. Each contains a readable `world.json` and a separate folder for private attachments.
@@ -30,7 +44,7 @@ The second original case, [Mist Isles](../samples/mist.json), exercises a disput
 | Transfer between processes | Two independent clients used a local backup with a different data root and port. IDs, three attachments, six claims, two places, six relationships and two review groups survived. The second client reviewed a reply and updated the setting. This exercise did not test separate remote accounts, devices or different models. |
 | Boundaries | No embedded model, unattended search, remote sharing, public registry, approval authority or terrain generator. A local AI needs access to the same computer and must explicitly report its work. The local server assumes a trusted machine and a single process per data directory. |
 
-Run `python -m unittest discover -s tests -v` at the repository root. All 68 tests passed on Python 3.13.5, including [agent handoff](../tests/test_agent.py), [geography](../tests/test_geography.py), [consistency checks](../tests/test_geo_checks.py) and [localized entry points](../tests/test_readmes.py). On Node 22.17.0, `node --test tests/test_views.mjs` passed nine checks. The full `node --test tests/*.mjs` run passed 48 checks including those nine, [comparisons](../tests/test_choices.mjs) and [place and relationship forms](../tests/test_geography.mjs). Running the workbench needs only Python and a browser.
+Run `python -m unittest discover -s tests -v` at the repository root. All 69 tests passed on Python 3.13.5, including [agent handoff](../tests/test_agent.py), [geography](../tests/test_geography.py), [consistency checks](../tests/test_geo_checks.py) and [localized entry points](../tests/test_readmes.py). On Node 22.17.0, `node --test tests/test_views.mjs` passed nine checks. The full `node --test tests/*.mjs` run passed 48 checks including those nine, [comparisons](../tests/test_choices.mjs) and [place and relationship forms](../tests/test_geography.mjs). Running the workbench needs only Python and a browser.
 
 The local fallback recognizes a small set of landscape terms and has two illustrations. Project-specific selection depends on a separate AI following the [mapping guide](mapping-guide.md). The service checks file headers, dimensions and revisions. Human review is still needed for the visual match, origin and permitted use.
 

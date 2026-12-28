@@ -19,8 +19,8 @@ Replace **[world name]** and copy the whole block into an AI assistant that can 
 Help me build [world name] with https://github.com/blessyou617/WorldCompiler
 Use my local copy or get one. Follow AGENTS.md, start the workbench,
 and resume the right project or create it. Send me its local link.
-Start researching. Show progress and any essential choices visually
-in English, with sources. Keep my files local.
+Start researching. Check existing maps, data and tools first. Reuse what fits.
+Show progress and key choices visually in English, with sources. Keep my files local.
 ```
 
 **What you'll see**
@@ -45,7 +45,7 @@ Stop the server with Ctrl+C. Back up the entire `worlds/` folder before changing
 <details>
 <summary><strong>How the project works</strong></summary>
 
-[Local workbench](docs/workbench.md) · [Mapping guide](docs/mapping-guide.md) · [AI interface](docs/agent-api.md) · [Base map agreement](docs/base-map.md)
+[Local workbench](docs/workbench.md) · [Mapping guide](docs/mapping-guide.md) · [Reuse maps, data and tools](docs/reuse.md) · [AI interface](docs/agent-api.md) · [Base map agreement](docs/base-map.md)
 
 Follow the [Lanwan handoff](examples/lanwan/README.md) to recover a frozen map and propose a correction without overwriting earlier work. Both Lanwan and Mist Isles are fictional exercises. The packets contain descriptions supplied for the exercise, with no underlying books or scans.
 

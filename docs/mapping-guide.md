@@ -1,10 +1,18 @@
 # How to build or inherit a base map
 
-Start with whatever the user gives you. Handle research, evidence organization and routine technical choices yourself. Leave a map another AI can recover, check and extend using only your handoff.
+Start with whatever the user gives you. Handle research, evidence organization and routine technical choices yourself. Leave the strongest result the available evidence supports. Another AI should be able to check it, replace your tools and continue without the original conversation.
 
 The [constitution](constitution.md) sets the principles. The [base map agreement](base-map.md) describes what to deliver. See [Lanwan](../examples/lanwan/README.md) for a small rehearsal.
 
-To involve the owner during research, open or create the project in the [local workbench](workbench.md) and return the project link. Its [AI interface](agent-api.md) records actual source receipts, analysis, evidence, requests and activity. Keep the geographic handoff separate from the research inventory.
+Use the [local workbench](workbench.md) when available. Its [AI interface](agent-api.md) covers startup, storage and a fallback for assistants without local access. Keep the geographic handoff separate from the research inventory. Apply the following instructions at the relevant stage. Skip work already checked under the same conditions.
+
+## First pass and takeover
+
+- **New investigation.** State the most likely work, region and period, how you identified them and what would change that choice. Keep alternatives open. Start with a high-impact question about the broad geography. Check the [reuse guide](reuse.md) before producing a map, dataset or specialist code.
+- **Returning investigator.** Read the full current inventory, last report, intervening changes, open proposals and earlier reuse decisions. Follow a claim back to a source and replay a representative result where possible. Check new owner replies before repeating a request. Work on the smallest useful change. If a parent is missing, isolate dependent work and seek the exact missing reference.
+- **Limited request.** For a feasibility question, review or dry run, respect the requested boundary. Report which checks were hypothetical. Do not create a world, fetch materials or claim progress beyond the request.
+
+Send the project link as soon as it is available. In the first research update, give a finding or access limit, its impact and the next action. When evidence conflicts, show a compact comparison with edition, source locator and map consequence. Routine technical choices remain yours.
 
 ## A. Identify the world and review prior work
 
@@ -13,11 +21,11 @@ To involve the owner during research, open or create the project in the [local w
 | A world name alone | Look up original names, translations, aliases, namesakes, works, editions, periods and existing projects. Record the most plausible identity and time range with reasons. Ask one short clarification only if a consequential ambiguity would cause extensive rework. |
 | An existing map | Preserve the supplied version. Recover its world, era, parent version, approval record, coordinate frame, evidence and unresolved issues. Work on a separate copy. Check whether a newer shared version or competing interpretation exists. |
 
-For either start, search for the recognized community map and its history, other maps, source catalogs, open issues and pending proposals. Record where, when, in which languages and under which names you searched. Distinguish **not found in this search**, **inaccessible** and **confirmed absent within a stated scope**. Record the basis for any claim of absence. Public availability alone establishes neither approval nor permission to reuse.
+For either start, check whether a recognized community map exists. Within the allowed scope, search its history, other maps, source catalogs, open issues and pending proposals. Record where, when, in which languages and under which names you searched. Distinguish **not found in this search**, **inaccessible** and **confirmed absent within a stated scope**. Record the basis for any claim of absence. Public availability alone establishes neither approval nor permission to reuse.
 
 Review each candidate by region or layer. Check origin and contributors, version and period, permitted uses, area covered, coordinates and units, terrain and water depth semantics, spatial consistency, links to evidence, known errors and downstream dependencies. Reuse previous checks only after confirming their scope and evidence still apply.
 
-**Review template** — repeat one row per check, including checks you could not perform.
+**Review template** — use one row per material check, including checks you could not perform. For methods and transformations, record the [reuse decision](reuse.md) instead of repeating the same review.
 
 | Candidate, version and scope | Check | Result | Reason and evidence | Action or open question |
 | --- | --- | --- | --- | --- |
@@ -44,6 +52,8 @@ Search broadly in the original language and common translations, including histo
 | Community research | Analyses, corrections, citations and dependence on earlier work |
 | Images and video | Viewpoint, direction, relative size, visibility, cuts and distortions |
 | Real-world references | Geography, architecture and cultural practices, with reasons the analogy applies |
+
+For a novel, record the speaker, place names, route order, travel mode, interruptions and a precise passage locator. For sequential images, record the frame or page, viewpoint, repeated landmarks and whether cuts break continuity. For a chart, check the legend, projection or local frame, distortions and landmarks shared with another source. Keep extracted values beside their original wording or locator. Test a representative extraction against the original before applying it in bulk.
 
 Index research material from the owner through this same process whenever it arrives. Keep private material local unless sharing is authorized. Mark inaccessible or unverified items explicitly. Use model recollections as search leads only.
 
@@ -72,11 +82,11 @@ If you cannot obtain essential material, combine related gaps into one short req
 
 Review the entire research inventory, including conflicting claims, pending material and access limits. Read the underlying sources you can inspect and record your analyses. A brief or a preference alone cannot establish geography. If nothing supports a summary yet, leave the overview to show available excerpts or instructions for getting started.
 
-Use the [agent API](agent-api.md) to write **世界设定**. Explain the period, important places and relationships in plain language. Cite the analyzed sources supporting the summary and each specific observation. Identify inferences, disagreements and unknowns. When the summary needs review, inspect changes across the library and revise the text and citations together.
+With the workbench, use the [agent API](agent-api.md) to write **世界设定**. Explain the period, important places and relationships in plain language. Cite the analyzed sources supporting the summary and each specific observation. Identify inferences, disagreements and unknowns. When the summary needs review, inspect changes across the library and revise the text and citations together.
 
 ## C. Turn claims into spatial constraints
 
-Use the [local place and relation actions](agent-api.md) even when there is no map. Identify the same place across accounts by ID, keeping homonyms separate. When the same place changes through time, attach each relationship to its period. A source edition identifies the evidence. A relation edition identifies the target continuity. Record the candidate scenario and relevant conditions separately. Use the same wording for comparable scopes.
+When connected to the workbench, use the [place and relation actions](agent-api.md) even when there is no map. Identify the same place across accounts by ID, keeping homonyms separate. When the same place changes through time, attach each relationship to its period. A source edition identifies the evidence. A relation edition identifies the target continuity. Record the candidate scenario and relevant conditions separately. Use the same wording for comparable scopes. If two frames, axes, routes or water levels are incompatible, distinguish them explicitly in `conditions`. The current checks ignore `detail` and cannot validate a transformation.
 
 When a number is derived, record a separate claim with the correct basis and cite it along with its inputs. For instance, a text giving three days on horseback supports a duration. A distance estimate needs a stated route, moving hours, speed assumptions and a separate inference. Never silently turn an unsupported number into a direct observation.
 
@@ -85,6 +95,10 @@ When a number is derived, record a separate claim with the correct basis and cit
 3. Estimate in-world distances, elevations, slopes and areas. Keep the original medium's scale and limits. Never convert minutes of gameplay directly into geographic distance. For journeys, record the path, travel mode, terrain, speed assumptions, moving time and elapsed time with stops. Sum route segments separately from endpoint separation. Check scale against independent building dimensions, population density, visibility or terrain where available.
 4. Satisfy established relationships and infer from evidence first. Fill remaining gaps using local natural processes, respecting explicit departures from real-world physics. Use original design only where the setting and constraints still leave room.
 5. For every important choice, link claim IDs, assumptions, units, calculation, uncertainty or range, alternatives and the reason for the selected value. Record its basis as **direct statement**, **observation**, **inference**, **simulation**, **original design** or **unknown**. Track adoption separately. Approval never changes the basis.
+
+The workbench only accepts supported claim types. For an unknown, leave the numeric relation absent and describe the gap in coverage or a task. Do not submit `unknown` as a claim basis. For a documented exception to natural laws, record the affected area, period and rule. Check at its boundary before extending an ordinary model to neighboring terrain.
+
+When more than one layout fits, preserve the shared constraints and list the assumptions that differ. Try the least speculative candidates first. Test what would distinguish them using a withheld observation, a bounded calculation or a precise request. Report an unresolved alternative if the evidence cannot decide. Never resolve a disagreement by selecting the most attractive rendering.
 
 When a working map exists, reuse its uploaded source or add it with its edition, creator and limitations. Select it for **地图概览** and mark key locations such as a disputed crossing or a missing survey. Explain what needs checking at each point and link the relevant task. Recheck positions whenever the image changes. These marks locate work on a particular image. Record any resulting geographic constraints separately with their evidence and units.
 
@@ -99,9 +113,17 @@ When a working map exists, reuse its uploaded source or add it with its edition,
 
 Use existing tasks, coverage and activity to record these decisions. A count of records or zero automated warnings cannot establish completeness.
 
+### Delegate only separable questions
+
+A single assistant can perform every step. When parallel work is available, give each contributor a bounded brief. Share the minimum authorized material. Keep one writer responsible for applying changes to a local project.
+
+> Investigate [question] for [region, edition, period] at [parent version or project revision]. Check [existing candidates] and [allowed evidence]. Preserve [constraints and exclusions]. Return claim IDs or proposed local labels, source locators, basis, uncertainty, reuse decisions, falsifying checks and unresolved effects. Stop when [decision criterion]. Return a proposal without changing the parent.
+
+Have a reviewer independently trace the most consequential result, check for shared upstream sources and try a counterexample. Re-read the latest project before integrating. Preserve incompatible findings as scoped alternatives. If no separate reviewer was available, label the check as a self-check.
+
 ## D. Deliver readable geography
 
-Reuse suitable community tools and formats where possible. Adapt or combine them to preserve the [base map agreement](base-map.md) fields. Make the world, era, version, approval state and lineage easy to find. Include stable entity IDs and aliases, origin, axis directions, horizontal units, vertical datum, extent, local resolution, uncertainty and missing-value conventions.
+Apply the [reuse decision](reuse.md) and verify that the chosen tools preserve the [base map agreement](base-map.md) fields. Keep the editable geometry or ordered samples, assumptions and transformations alongside any preview. Where the local API cannot express a surface, keep the authorized files with the private project handoff and reference them by stable relative path. Verify those files are included in the backup. Make the world, era, version, approval state and lineage easy to find. Include stable entity IDs and aliases, origin, axis directions, horizontal units, vertical datum, extent, local resolution, uncertainty and missing-value conventions.
 
 Store land, bed and water surface elevations separately. Derive depth as water surface minus bed only at a matched location, datum and water state or time. Keep an unlocated section tied to its known relative position. Preserve unknowns explicitly. Dense output cannot increase source accuracy.
 
@@ -124,5 +146,16 @@ Classify each change against the preserved version.
 | Baseline and target IDs | Current and proposed values with units | Evidence, alternatives and reason | Affected objects and judgments | Checks and gaps | Recovery and review state |
 | --- | --- | --- | --- | --- | --- |
 | [version, region, field] | [old → candidate] | [claim IDs and rationale] | [direct and indirect effects] | [results and open questions] | [how to restore, pending review] |
+
+Close each pass with the smallest handoff that supports independent continuation.
+
+| What the next assistant needs | What to leave |
+| --- | --- |
+| Resume point | World and revision, scope, accepted parent if any, working files and changed IDs |
+| Evidence and method | Source and claim locators, selected method and version, rejected alternatives, checks performed and limits |
+| Decision | Supported result, competing explanation, unknowns, what may proceed and what must wait |
+| Next action | One concrete operation, input IDs, expected outcome, stop condition and any unanswered request |
+
+Point to existing records instead of copying the library into a second report. For a short pass, a task and closing activity can suffice.
 
 Anyone can propose changes. Keep independent proposals separable and the shared baseline intact pending review. Final review authority remains open. Give the next author a way to verify the baseline is unchanged, repeat calculations, locate pending requests and continue work without relying on this conversation.

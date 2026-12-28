@@ -20,8 +20,10 @@ Aide-moi à créer [nom du monde] avec https://github.com/blessyou617/WorldCompi
 Utilise ma copie locale ou télécharge le projet. Suis les consignes
 d’AGENTS.md et lance l’atelier. Reprends le projet de ce monde ou crée-le
 s’il n’existe pas encore. Envoie-moi son lien local.
-Commence les recherches. Présente-moi les progrès et les choix essentiels
-sous forme visuelle, en français, avec les sources. Garde mes fichiers sur mon ordinateur.
+Pour commencer tes recherches, examine les cartes, données et outils disponibles.
+Réutilise ce qui convient et crée seulement ce qui manque.
+Présente-moi les progrès et les choix essentiels sous forme visuelle,
+en français, avec les sources. Garde mes fichiers sur mon ordinateur.
 ```
 
 **Ce que vous verrez**

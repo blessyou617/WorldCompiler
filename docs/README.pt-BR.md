@@ -19,8 +19,9 @@ Substitua **[nome do mundo]** e cole o bloco inteiro em um assistente de IA que 
 Me ajude a criar [nome do mundo] com https://github.com/blessyou617/WorldCompiler
 Use minha cópia local ou baixe uma. Siga as instruções do AGENTS.md
 e abra o espaço de trabalho. Retome o projeto ou crie um se ainda não existir.
-Me envie o link local e comece a pesquisa. Mostre de forma visual
-o andamento do trabalho e as decisões que dependem de mim.
+Me envie o link local e comece a pesquisa. Confira primeiro os mapas, dados
+e ferramentas disponíveis. Reaproveite o que servir e crie só o que faltar.
+Mostre de forma visual o andamento do trabalho e as decisões que dependem de mim.
 Use o português do Brasil, cite as fontes e mantenha os arquivos no meu computador.
 ```
 

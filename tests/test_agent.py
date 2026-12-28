@@ -1,7 +1,9 @@
 """Exercise the agent CLI and Python client using temporary loopback workbenches."""
 
 import json
+import math
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unittest
@@ -115,6 +117,42 @@ class Agent(unittest.TestCase):
         self.assertNotIn("Private log body", json.dumps(result))
         self.assertEqual(self.workbench.request(path), world)
         self.cli("--handoff", "invalid", error="32-character")
+
+    def test_completed_reuse_check_survives_a_later_report_without_adding_evidence(self):
+        guide = (SCRIPT.parent / "docs" / "reuse.md").read_text(encoding="utf-8")
+        example = re.search(r"```json\n(.*?)\n```", guide, re.DOTALL)
+        self.assertIsNotNone(example)
+        fields = json.loads(example.group(1))
+        _, original = self.workbench.create(empty_tasks=True)
+        w = self.client.act(original, "task", **fields)
+        task_id = w["events"][-1]["task_id"]
+        self.assertEqual(w["tasks"][0]["kind"], "task")
+
+        outcome = f"{task_id} Route 10 m, endpoints 6 m. Speed and scan scale unknown."
+        w = self.client.act(w, "activity", state="working", text=outcome)
+        w = self.client.act(w, "task_status", task_id=task_id, status="done")
+        w = self.client.act(w, "activity", state="idle", text="Next check the tide chart.")
+
+        handoff = self.cli("--handoff", w["id"])
+        self.assertEqual(handoff["active_tasks"], [])
+        self.assertNotIn(task_id, handoff["last_report"]["text"])
+        restored = Client(self.port).call(handoff["manifest_url"])
+        task, = restored["tasks"]
+        self.assertEqual(task["status"], "done")
+        self.assertEqual(task["detail"], fields["detail"])
+        reports = [e["text"] for e in restored["events"]
+                   if e["type"] == "activity" and task["id"] in e["text"]]
+        # Recompute from this example's saved centimetre pairs, without the original session.
+        points = re.findall(r"\((\d+), (\d+)\)", task["detail"])
+        start, turn, end = [(int(x) / 100, int(y) / 100) for x, y in points]
+        route = math.dist(start, turn) + math.dist(turn, end)
+        span = math.dist(start, end)
+        self.assertEqual(reports, [
+            f"{task['id']} Route {route:g} m, endpoints {span:g} m. Speed and scan scale unknown."
+        ])
+        self.assertEqual(restored["revision"], w["revision"])
+        for key in ("sources", "claims", "places", "relations", "coverage", "setting"):
+            self.assertEqual(restored[key], original[key])
 
     def test_handoff_recomputes_missing_offline_checks_and_setting_flag(self):
         path, w = self.workbench.create()

@@ -20,8 +20,10 @@ Hilf mir, [Name der Welt] mit https://github.com/blessyou617/WorldCompiler aufzu
 Nutze meine lokale Kopie oder lade das Projekt herunter. Folge den Anweisungen
 in AGENTS.md und starte die Werkstatt. Setze das Projekt für diese Welt fort
 oder lege es an, falls es noch fehlt. Schick mir den lokalen Link dazu.
-Beginne mit der Recherche. Stelle den Fortschritt und wichtige Wahlmöglichkeiten
-visuell dar, auf Deutsch und mit Quellen. Lass meine Dateien auf meinem Computer.
+Prüfe zu Beginn der Recherche vorhandene Karten, Daten und Werkzeuge.
+Nutze, was passt, und ergänze nur, was fehlt.
+Stelle den Fortschritt und wichtige Wahlmöglichkeiten visuell dar,
+auf Deutsch und mit Quellen. Lass meine Dateien auf meinem Computer.
 ```
 
 **Das erwartet dich**
