@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addForm, sourceTitle, taskForm } from '../web/dialogs.js';
+import { addForm, sourceTitle, taskForm, sourceForm, provenanceForm } from '../web/dialogs.js';
 
 const question = {
   id: 'request', kind: 'request', status: 'open', title: '从 "北湾" 出发吗？',
@@ -65,4 +65,32 @@ test('open requests prioritize a response and completed requests only allow stat
   assert.doesNotMatch(done, /data-action="(supply|defer|decline)"/);
   assert.match(done, /value="done" selected/);
   assert.match(done, /type="submit"/);
+});
+
+test('source credits remain plain text in a separate form from evidence analysis', () => {
+  const source={id:'s',title:'Journal',kind:'note',family:'primary',text:'Text',status:'pending',
+    created_at:'2026-01-01T00:00:00Z',provenance:{credit:'"A" & B',published:'c. 1890',
+      reference:'<script>test</script>',usage:'</textarea><img src=x>'}};
+  const view=sourceForm({claims:[]},source);
+  assert.match(view,/待分析/);
+  assert.match(view,/data-action="provenance" data-id="s"/);
+  const form=provenanceForm(source);
+  assert.match(form,/data-form="provenance" data-id="s"/);
+  assert.doesNotMatch(form,/name="summary"/);
+  for(const markup of [form,view]) {
+    assert.match(markup,/&quot;A&quot; &amp; B/);
+    assert.match(markup,/c\. 1890/);
+    assert.doesNotMatch(markup,/<img|<script/);
+  }
+});
+
+test('a reused file stays visible beside later replies on the same request', () => {
+  const w={sources:[
+    {id:'a',title:'Reused chart',task_id:'other',status:'analyzed'},
+    {id:'b',title:'New note',task_id:question.id,status:'pending'},
+  ],events:[{type:'duplicate',task_id:question.id,source_id:'a'}]};
+  const html=taskForm(w,{...question,status:'doing',source_id:'b'});
+  assert.match(html,/已分析 · Reused chart/);
+  assert.match(html,/待分析 · New note/);
+  assert.equal(html.match(/data-action="source"/g).length,2);
 });

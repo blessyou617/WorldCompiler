@@ -2,6 +2,7 @@ import { $, icon, esc, button, taskStates } from './ui.js';
 import { pages, bar, view, results, agentInfo } from './views.js';
 import { coverUrl } from './covers.js';
 import * as atlas from './atlas.js';
+import * as geo from './geography.js';
 import {ideaForm} from './ideas.js';
 import * as forms from './dialogs.js';
 
@@ -181,6 +182,15 @@ function find(key,id,base=world) {
 // advance the revision while the owner is typing a long summary.
 function editTarget(w,data) {
   switch (data.action) {
+    case 'place':
+    case 'relation': {
+      // Activity reports and unrelated additions need not invalidate a research draft.
+      const claims=w.claims.filter(c=>data.claim_ids.includes(c.id));
+      const sources=new Set(claims.map(c=>c.source_id));
+      return [w.name,w.description,claims,w.sources.filter(s=>sources.has(s.id)),
+        w.places.filter(p=>p.id===data.from_id||p.id===data.to_id)];
+    }
+    case 'provenance': return w.sources.find(s=>s.id===data.source_id)?.provenance||null;
     case 'analyze': return w.sources.find(s=>s.id===data.source_id)?.summary;
     case 'review': return w.claims.find(c=>c.id===data.claim_id)?.status;
     case 'coverage': return w.coverage[data.family];
@@ -214,6 +224,9 @@ async function mutate(data,message,image) {
       render();
       if(latest.revision===data.expected_revision) throw e;
       if(value!==JSON.stringify(editTarget(modalWorld,data))) {
+        if(data.action==='place'||data.action==='relation') {
+          throw new Error('项目范围或引用资料已更新。请复制保留草稿，关闭后重新核对依据再添加。');
+        }
         if(data.action==='map_overview') throw new Error('地图已更新。为保留其他人的标注，请关闭后按最新位置重新编辑。');
         if(value===undefined) throw new Error('这条记录已经移走。请复制保留草稿，再关闭查看最新内容。');
         const warning=document.createElement('div');
@@ -237,7 +250,7 @@ async function mutate(data,message,image) {
 async function act(action,id) {
   const summary=modal.querySelector('textarea[name="summary"]');
   if(modal.open && summary && summary.value!==summary.defaultValue && action!=='close') {
-    throw new Error('分析记录有未保存的内容，请先保存分析再打开证据。');
+    throw new Error('分析记录有未保存的内容，请先保存分析再继续。');
   }
   switch(action) {
     case 'retry': return start();
@@ -290,10 +303,15 @@ async function act(action,id) {
       }
       return;
     }
+    case 'provenance': return show(forms.provenanceForm(find('sources',id)));
     case 'source': {
       const task=modal.open&&modal.querySelector('form[data-form="task_status"]')?.dataset.id;
       return show(forms.sourceForm(world,find('sources',id),task));
     }
+    case 'place': return show(geo.placeDetail(world,id,page==='geography'?filters:{}));
+    case 'relation': return show(geo.relationDetail(world,id));
+    case 'new-place': return show(geo.placeForm(world));
+    case 'new-relation': return show(geo.relationForm(world,id));
     case 'claim': return show(forms.claimForm(world,find('claims',id)));
     case 'new-claim': return show(forms.claimForm(world,null,id));
     case 'coverage': return show(forms.coverageForm(world,id));
@@ -347,7 +365,13 @@ async function saveSource(form,data,task) {
 async function submit(form) {
   const {form:action,id}=form.dataset;
   if(!action) return;
-  const data=Object.fromEntries(new FormData(form));
+  const fields=new FormData(form);
+  if(action==='place'||action==='relation') {
+    await mutate(geo.geographyChange(modalWorld,action,fields),'已保存到本机');
+    if(page!=='geography') navigate('geography');
+    return;
+  }
+  const data=Object.fromEntries(fields);
   if(action==='create') {
     openWorld(await api(endpoint,data));
     return toast('已创建本地世界');
@@ -403,7 +427,7 @@ async function submit(form) {
       return saveSource(form,data,done?null:latest);
     }
   }
-  const key={analyze:'source_id',task_status:'task_id',review:'claim_id',coverage:'family'}[action];
+  const key={provenance:'source_id',analyze:'source_id',task_status:'task_id',review:'claim_id',coverage:'family'}[action];
   if(key) data[key]=id;
   if(key||action==='rename') data.expected_revision=modalWorld.revision;
   return mutate({action,...data},'已保存到本机');
@@ -511,6 +535,7 @@ modal.addEventListener('close',()=>sourceDrafts.clear());
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 modal.addEventListener('change',e=>{
   draftChanged=true;
+  if(e.target.name==='predicate') geo.updateBounds(e.target.form);
   if(e.target.name==='source_id'&&e.target.form?.dataset.form==='map-setup') {
     const current=modalWorld.map_overview;
     e.target.form.elements.title.value=current&&current.source_id===e.target.value?current.title:'';

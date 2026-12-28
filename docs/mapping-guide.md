@@ -76,6 +76,10 @@ Use the [agent API](agent-api.md) to write **世界设定**. Explain the period,
 
 ## C. Turn claims into spatial constraints
 
+Use the [local place and relation actions](agent-api.md) even when there is no map. Identify the same place across accounts by ID, keeping homonyms separate. When the same place changes through time, attach each relationship to its period. A source edition identifies the evidence. A relation edition identifies the target continuity. Record the candidate scenario and relevant conditions separately. Use the same wording for comparable scopes.
+
+When a number is derived, record a separate claim with the correct basis and cite it along with its inputs. For instance, a text giving three days on horseback supports a duration. A distance estimate needs a stated route, moving hours, speed assumptions and a separate inference. Never silently turn an unsupported number into a direct observation.
+
 1. Match entities across names, periods and media. Preserve each original observation, including the observer's position and any schematic distortion. Merge compatible details. Keep mutually exclusive locations as alternatives and explain any preference. Never average them together.
 2. Record relations before dimensions. Trace river order, barriers, directions and sight lines. Reserve independent clues for later checks where possible. Identify clues used to fit the map so they cannot double as independent validation.
 3. Estimate in-world distances, elevations, slopes and areas. Keep the original medium's scale and limits. Never convert minutes of gameplay directly into geographic distance. For journeys, record the path, travel mode, terrain, speed assumptions, moving time and elapsed time with stops. Sum route segments separately from endpoint separation. Check scale against independent building dimensions, population density, visibility or terrain where available.
@@ -83,6 +87,17 @@ Use the [agent API](agent-api.md) to write **世界设定**. Explain the period,
 5. For every important choice, link claim IDs, assumptions, units, calculation, uncertainty or range, alternatives and the reason for the selected value. Record its basis as **direct statement**, **observation**, **inference**, **simulation**, **original design** or **unknown**. Track adoption separately. Approval never changes the basis.
 
 When a working map exists, reuse its uploaded source or add it with its edition, creator and limitations. Select it for **地图概览** and mark key locations such as a disputed crossing or a missing survey. Explain what needs checking at each point and link the relevant task. Recheck positions whenever the image changes. These marks locate work on a particular image. Record any resulting geographic constraints separately with their evidence and units.
+
+### Decide when to stop a pass
+
+| Pass | Deliver before moving on | Leave open and revisit when |
+| --- | --- | --- |
+| Investigation | Review the four families for the stated scope, trace important claims and describe gaps and disagreements in coverage. | Unavailable items may remain unknown. Reopen if new evidence can change the scope or a critical location. |
+| Spatial relationships | Identify major places, connections and barriers. Inspect warnings, compare alternatives and state which decisions each uncertainty blocks. | Defer missing coordinates and secondary features. Revisit if a contradiction changes the broad layout or scale. |
+| First map | Give the supported area, frame, units, limits and independent checks. Identify which surfaces are unknown. | Defer local refinement until it changes travel, drainage, visibility or another stated goal. A finer grid alone adds no evidence. |
+| Handoff | Record the last result and next concrete task, unresolved dependencies and why work stopped. Keep the previous version recoverable. | Resume from the current revision and check new replies or changed sources first. |
+
+Use existing tasks, coverage and activity to record these decisions. A count of records or zero automated warnings cannot establish completeness.
 
 ## D. Deliver readable geography
 

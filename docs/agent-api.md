@@ -9,8 +9,17 @@ A copied README prompt authorizes a local investigation of the named world. Work
 1. Reuse the owner's checkout and data location. If there is no copy, clone `https://github.com/blessyou617/WorldCompiler` or extract the [archive](https://github.com/blessyou617/WorldCompiler/archive/refs/heads/main.zip) into a fresh folder. Read [AGENTS.md](../AGENTS.md). Leave other copies and local changes intact. Use an available Python 3.8+ interpreter (`python`, `py -3` or `python3`). No package install or model key is needed.
 2. From the repository root run `python -X utf8 wc_agent.py --list`. If the intended service is stopped, start `python workbench.py` in a background process that can stay alive, then retry the list. Keep one server per data directory. If another program occupies the port, use a free port with `--port PORT` on both commands and all later calls. Respect any existing `--data-dir`. If the assistant lacks local access, explain the specific gap and link the [owner guide](workbench.md). Never claim a service or project is running without checking.
 3. Match the ID, scope, edition and saved brief. Check `unreadable` entries before creating anything. If multiple projects could match, show the candidates and their differences before writing. When no project matches, run `python -X utf8 wc_agent.py --new "World name" "Optional brief"` once. A name alone creates three starter tasks. The helper checks for duplicate names before creation. The API allows repeated names, so avoid concurrent creation.
-4. For an existing project run `python -X utf8 wc_agent.py ID`. Both this read-only command and `--new` return a project `url`, counts and links to unanswered comparisons in `choices`. **Send the project URL now.** Keep the ID for the next session. Fetch the full record to inspect the library, open and in-progress requests, partial replies, `setting.stale`, selected map and history. Check the cover following the [mapping guide](mapping-guide.md). Use `python -X utf8 wc_agent.py --suggest ID SOURCE_ID "Title" "Reason"` for a suitable existing image when there is no manual choice or previous recommendation.
+4. For an existing project run `python -X utf8 wc_agent.py --handoff ID`. Both this read-only command and `--new` return a project `url`, counts and links to unanswered comparisons in `choices`. **Send the project URL now.** Keep the ID for the next session. Fetch the full record to inspect the library, open and in-progress requests, partial replies, `setting.stale`, selected map and history. Check the cover following the [mapping guide](mapping-guide.md). Use `python -X utf8 wc_agent.py --suggest ID SOURCE_ID "Title" "Reason"` for a suitable existing image when there is no manual choice or previous recommendation.
 5. Start the investigation. Report real work through `activity`, record sources and what you could inspect, then deliver a cited synthesis when supported. In chat, show a short progress table with completed work, sources and next steps. Bring only consequential unresolved choices to the owner. Continue independent work, then report `idle` or `waiting` with a specific blocker. Tell the owner how to stop the service you started. The workbench cannot wake an assistant automatically.
+
+### Changing assistants or accounts
+
+Use **AI 接入 → 复制接手指令** on the intended world. The instruction includes its ID and current port. The local record is authoritative for the work. Access to another chat or account is unnecessary. Confirm the service is using the intended data directory. If an expected ID is missing, check the port, checkout and backup before creating anything. Use the [backup procedure](workbench.md) when moving machines. A Git clone alone has no personal worlds.
+
+- `python -X utf8 wc_agent.py ID` gives a short inventory. `--handoff ID` adds the last report and timestamp, active tasks, response source IDs, deferred and unavailable requests, pending sources, coverage, disputed claims, relation checks, setting state and working map ID. Both commands read one snapshot without changing activity or revision. The output contains local project information. Keep it private.
+- Check `request_replies` and `pending_source_ids` before asking a question. Later submissions may supersede the last report. Treat a working report as historical until you confirm the current state. Check for another active writer. Start from `manifest_url` and read the cited records before acting. If the project changed, use the newest revision. A role of `ai` is self-reported and cannot identify an account.
+- Leave the next action, uncertainty and completion criteria in a task. Keep partial work as `doing`. End with a short `activity` report. Replacing the assistant does not start another process or transfer files.
+- For an offline review of a trusted local manifest, pass its decoded JSON object to `Client().summary(world, handoff=True)`. This recomputes absent checks and the setting review flag in memory. URLs reflect the client's configured port. Confirm the running service before writing.
 
 Use the bundled [client](../wc_agent.py) from the repository root. The following setup defines the names used in the examples below. Use the actual port throughout.
 
@@ -24,6 +33,8 @@ call, act = client.call, client.act
 
 Read the full project with `w = call(api + "/" + world_id)` using the ID returned above. For example, when reviewing incoming notes, report `w = act(w, "activity", state="working", text="Checking the new notes against the chart")`. Use the latest returned record for the next write.
 
+For distinct editions with the same name, prefer a descriptive name including the edition. If a separate same-name project is explicitly intended, check the full records first, then use `call(api, dict(actor="ai", name=name, description=brief))` with the confirmed scope. Save the new ID. Never use that path to bypass an unreadable inventory or recover a missing project.
+
 ## Read and write
 
 Every POST needs `X-WorldCompiler: 1` and a fixed `Content-Length`. The example sends UTF-8 JSON objects (maximum 1 MiB) and sets the length automatically. Set `actor` to `ai` on every AI write. The default is `owner`.
@@ -31,7 +42,7 @@ Every POST needs `X-WorldCompiler: 1` and a fixed `Content-Length`. The example 
 | Request | Result |
 | --- | --- |
 | `POST /api/worlds` with `name` and optional `description` | New world (201). Use `{"sample":true}` for a separate fictional project. |
-| `GET /api/worlds/<id>` | Current world, including `revision`, `cover`, `cover_version`, `cover_suggestion`, `sources`, `claims`, `tasks`, `coverage`, `setting`, `map_overview`, `ideas`, `events` and `agent`. Adding `?since=<revision>` returns only `{"unchanged":true}` if the revision matches. |
+| `GET /api/worlds/<id>` | Current world, including `revision`, `cover`, `cover_version`, `cover_suggestion`, `sources`, `claims`, `places`, `relations`, `tasks`, `coverage`, `setting`, `map_overview`, `ideas`, `events` and `agent`. Adding `?since=<revision>` returns only `{"unchanged":true}` if the revision matches. |
 | `POST /api/worlds/<id>` | One `action` per request. Returns the updated world. |
 | `POST /api/worlds/<id>/files?...` | Raw file bytes. Returns the updated world plus a temporary `_duplicate` flag. |
 | `GET /api/worlds/<id>/files/<source_id>` | Original attachment bytes. |
@@ -51,6 +62,7 @@ Use `w = act(w, "task_status", task_id=task_id, status="doing")` with an actual 
 | `task` | `title`, `detail`, `kind` (`task` or `request`), `priority` (`normal` or `high`). Use optional `options` for a comparison as described below. Reserve requests for essential material or consequential scope clarifications. Describe the missing item, attempts, impact and work that can continue. |
 | `task_status` | `task_id` and `status` of `open`, `doing`, `done`, `deferred` or `unavailable`. Respect saved responses. Request titles must be unique regardless of case or status. |
 | `source` | `title`, `family`, optional `edition` and `task_id`. Use `kind="note"` with `text` or `kind="link"` with an HTTP(S) `url`. Links are stored without fetching. |
+| `provenance` | `source_id`, `expected_revision` and any of `credit` (500 characters), `published` (100), `reference` (2,048) or `usage` (2,000). Omitted fields retain their values. At least one field must remain nonblank. Changes keep a snapshot in the event. Record local archiving, adaptation and redistribution separately in the usage note. This changes no original bytes, analysis status or permissions. |
 | `analyze` | `source_id` and `summary`. Describe the portion inspected, provenance, upstream sources and limits. Changes `pending` to `analyzed`. |
 | `claim` | `source_id`, `text`, precise `locator` and `basis` of `statement`, `observation`, `inference`, `simulation` or `design`. Each claim starts `pending`. |
 | `review` | `claim_id` and `status` of `pending`, `verified` or `disputed`. Preserve conflicting claims. Review leaves `adopted` false. |
@@ -88,11 +100,41 @@ print(f"{base}/?world={w['id']}&request={task_id}")
 
 The link opens the latest request in that world. Clicking an option prepares an editable answer. The owner can instead reply freely, defer or decline. After a submission, read the project again and check the linked pending note. A choice can define the target period without settling the historical facts. Keep the other evidence. Respect existing answers and close the request only after reviewing them.
 
+## Places and spatial relationships
+
+Inspect `places` and `relations` before creating records. Both default to empty arrays for older projects. Both actions require `expected_revision` and `claim_ids` containing 1–100 distinct local claims whose sources have been analyzed. Read the basis, locator, review and adoption state on the linked claims. Pending and disputed claims can support alternatives. A relation does not verify or adopt them. These additions are append-only. The event returns `place_id` or `relation_id`. On a duplicate or stale revision (HTTP 409), read the latest records.
+
+| Action | Fields |
+| --- | --- |
+| `place` | `name` (1–200 characters), optional `kind` (80) and `aliases` (up to 50 distinct names of 1–200 characters). Different places may have the same name. Reuse IDs when the identity is unchanged. |
+| `relation` | `from_id` (A), `to_id` (B), a `predicate` and any applicable `edition`, `period`, `scenario` (500 characters each), `conditions` (2,000) and `detail` (65,536). A and B must be different places in this project. Include `bounds` only for numeric predicates. |
+
+- `north_of`, `south_of`, `east_of`, `west_of`, `above`, `below`, `inside`, `adjacent` and `upstream_of` describe A relative to B. `visible_from` means an observer at B can see A. `connected_to` describes access from A to B.
+- `distance` (straight line) and `route_length` require metres (`m`). `travel_time` requires hours (`h`). For example, `bounds={"min": 2, "max": 3.5, "unit": "h"}`. Both endpoints must be finite, nonnegative and ordered. Preserve original units and the conversion in the claims. Never use zero for unknown.
+- The service computes `relation_checks` on full responses with relations. It groups records with identical target edition, story period, candidate scenario and conditions after trimming. Blanks match only blanks. A `cycle` groups cyclic strict ordering on one axis or containment. A `disjoint` group has no shared value for the same quantity, unit and endpoints. Only straight-line distance ignores direction. The group contains `relation_ids` to inspect. No source ranking, automatic correction or adoption occurs. Water flow, visibility, routes and terrain feasibility need separate investigation.
+
+For example, suppose a fictional log explicitly says the mill was north of the pier before the flood. Starting with a fresh test world and its analyzed note, set `sid` to that source ID and use the client setup above.
+
+```python
+w = act(w, "claim", source_id=sid, basis="statement", locator="Log, line 1",
+        text="Before the flood, the mill stood north of the pier.")
+claims = [w["events"][-1]["claim_id"]]
+w = act(w, "place", name="Mill", aliases=["Tide Mill"], claim_ids=claims)
+mill = w["events"][-1]["place_id"]
+w = act(w, "place", name="Pier", claim_ids=claims)
+pier = w["events"][-1]["place_id"]
+w = act(w, "relation", from_id=mill, to_id=pier, predicate="north_of",
+        edition="Logbooks", period="Before", scenario="Survey", claim_ids=claims)
+print(base + "/?world=" + w["id"] + "#geography")
+```
+
+If a second log disagrees, cite its own claim in a separate relation. Use the same period only if both accounts refer to that period. A filter showing no links is silent about whether a place existed. Comparison labels do not implement complete snapshots or proposal approval.
+
 ## World setting and working map
 
 The overview reads `setting` and `map_overview`. Both default to `null`. Each action requires `expected_revision` and replaces its entire record. Read the current version first and preserve relevant facts and points, including changes by the owner. Use titles up to 200 characters and text or detail up to 65,536. Both records include `actor`, `updated_at` and `based_on_revision`. The corresponding event keeps a snapshot.
 
-- `setting` requires `text` and a nonempty list of distinct `source_ids` for analyzed research material in this world. A `title` and a `facts` array are optional. Each fact requires its own `title`, `text` and `source_ids`. Follow the [mapping guide](mapping-guide.md) to review the full library. The API computes `setting.stale` by comparing the current brief, sources and claims with the saved `library_sha256`. If true, check the changes before updating the synthesis. Adding personal ideas or changing task status leaves that flag alone.
+- `setting` requires `text` and a nonempty list of distinct `source_ids` for analyzed research material in this world. A `title` and a `facts` array are optional. Each fact requires its own `title`, `text` and `source_ids`. Follow the [mapping guide](mapping-guide.md) to review the full library. The API computes `setting.stale` by comparing the current brief, sources including provenance, claims, places and relations with the saved `library_sha256`. If true, check the changes before updating the synthesis. Adding personal ideas or changing task status leaves that flag alone.
 - `map_overview` requires an uploaded image's `source_id` and a `points` array, initially `[]` if needed. The optional `title` defaults to the first 200 characters of the source title. Use a JPEG, PNG or WebP image up to 10 MiB, 16,384 pixels per side and 64 million pixels in total. Each point requires a `title`, `x` and `y`. Both numbers are image fractions in the inclusive range 0 to 1. Measure right and down from the top left. A point carries no latitude, longitude or survey precision. Optional fields are `detail` and an existing `task_id` in this world. Selecting a map leaves source analysis, evidence review and adoption unchanged.
 
 To try a synthesis in isolation, start a test server with `python workbench.py --port 8770 --data-dir <empty-test-directory>`, replacing the placeholder with a fresh directory outside the checkout. Run the client setup above with `Client(port=8770)` and continue in the same Python session with this code. It creates a separate [Mist Isles](../samples/mist.json) project, cites the causeway record and keeps both disputed accounts of the reef.

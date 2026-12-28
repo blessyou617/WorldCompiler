@@ -67,6 +67,9 @@ class Handler(BaseHTTPRequestHandler):
         if data.get("setting"):
             from wc_atlas import mark_stale
             mark_stale(data)
+        if data.get("relations"):
+            from wc_checks import relation_checks
+            data["relation_checks"] = relation_checks(data)
         payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.headers_for(status, "application/json; charset=utf-8", len(payload))
         if self.command != "HEAD":

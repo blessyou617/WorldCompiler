@@ -96,14 +96,30 @@ export function addForm(task,kind=isQuestion(task)?'note':'file',answer='') {
     ${task?.detail?`<details class="form-options"><summary>查看请求说明</summary>${field(task.detail)}</details>`:''}`, 'source',submit[kind],task?.id);
 }
 
+export function provenanceForm(s) {
+  const p=s.provenance||{};
+  return wrap('出处与使用范围',field(s.title)+
+    input('credit','作者或署名','保留原文，无法确认可留空',p.credit,false)+
+    input('published','发表日期','可填写年份或约略日期',p.published,false,100)+
+    input('reference','原始出处','书目、原始页面或上游资料编号',p.reference,false,2048)+
+    area('usage','使用范围','区分本机存档、改编和公开转载。未知可留空。',p.usage,false,2000)+
+    note('仅记录已知情况。保存不会改变资料原件、分析状态或分享权限。'),
+    'provenance','保存出处',s.id);
+}
+
 export function sourceForm(w,s,returnTask) {
   const claims=w.claims.filter(c=>c.source_id===s.id);
+  const p=s.provenance;
   const body=`${returnTask?button('task','返回问题','','btn compact',returnTask):''}
     <div class="meta">${tag(families[s.family])}${tag(kinds[s.kind])}${tag(s.status==='analyzed'?'已分析':'待分析',s.status==='analyzed'?'green':'gold')}</div>
     ${note([s.edition,shortDate(s.created_at)].filter(Boolean).join(' · '))}
     ${s.kind==='note'?field(s.text):s.kind==='link'?`<a class="jump" target="_blank" rel="noopener noreferrer" href="${esc(s.url)}">${icon('link')}${esc(s.url)}</a>`:
       `<a class="jump" href="/api/worlds/${w.id}/files/${s.id}" download>${icon('download')} 下载原文件 · ${esc(s.filename)}（${s.size.toLocaleString()} 字节）</a>
       <small class="digest">SHA-256 · ${esc(s.sha256)}</small>`}
+    <details class="form-options"><summary>出处与使用范围${p?'':'（待补充）'}</summary>
+      ${p?field([p.credit,p.published,p.reference].filter(Boolean).join(' · '))+field(p.usage||'使用范围未知'):note('尚未记录出处和使用范围。')}
+      ${button('provenance',p?'编辑出处':'补充出处','edit','more',s.id)}
+    </details>
     ${area('summary','分析记录','记录已检查范围、地理线索以及不确定之处…',s.summary)}
     <div class="pair"><h3>关联证据 · ${claims.length}</h3>${button('new-claim','记录证据','plus','more',s.id)}</div>
     ${claims.map(c=>jump(c.id,c.text,'claim')).join('')}
@@ -149,7 +165,8 @@ export function taskForm(w,t) {
     input('title','任务名称','需要做什么或补充哪份材料？')+area('detail','任务说明','已尝试的途径、缺失材料的影响、可以继续的工作及完成条件…'),'task','创建任务');
   const request=t.kind==='request';
   const open=request&&t.status==='open';
-  const received=w.sources.filter(s=>s.task_id===t.id||s.id===t.source_id);
+  const receipts=new Set((w.events||[]).filter(e=>e.task_id===t.id&&['source','duplicate'].includes(e.type)).map(e=>e.source_id));
+  const received=w.sources.filter(s=>s.task_id===t.id||s.id===t.source_id||receipts.has(s.id));
   const links=received.map(s=>{
     const label=s.title===t.title?sourceTitle({text:s.text,url:s.url})||s.title:s.title;
     return jump(s.id,(s.status==='analyzed'?'已分析':'待分析')+' · '+label);
@@ -186,19 +203,20 @@ export function report(w) {
   return `<strong>${info.status}</strong>${field(info.detail)}${w.agent?note('最近报告 · '+shortDate(w.agent.updated_at)):''}`;
 }
 export function aiForm(w) {
-  const prompt=`请按 WorldCompiler 的 AGENTS.md 和 docs/agent-api.md 接手本机项目，先核对已有资料和版本。
+  const prompt=`请按 WorldCompiler 的 AGENTS.md 和 docs/agent-api.md 接手已有项目，先只读核对进度、答复和待复核项。
+python -X utf8 wc_agent.py --port ${location.port||8765} --handoff ${w.id}
 项目清单：${location.origin}/api/worlds/${w.id}
 继续调查，用我的语言展示真实进展和来源。遇到关键选择时，对比选项和依据，发给我直达问题的链接。私人资料只留在本机。`;
   return wrap('接入自己的 AI',`<div class="callout" id="ai-state">${report(w)}</div>
     <p>在本机用你的 AI 打开 WorldCompiler 仓库，发送以下指令。保持工作台服务运行，网页会同步显示它提交的记录。</p>
-    <textarea id="prompt" aria-label="AI 接手指令" rows="5" readonly>${esc(prompt)}</textarea>
+    <textarea id="prompt" aria-label="AI 接手指令" rows="7" readonly>${esc(prompt)}</textarea>
     <div class="actions">${button('copy','复制接手指令','copy','btn primary')}
     <a class="btn" href="/api/worlds/${w.id}" download="world.json">${icon('download',16)}下载项目清单</a></div>
     ${note('工作台不会自动调用模型。超过 2 分钟未更新的工作报告将标记为过期。清单含本地笔记和记录，不含附件原件，请勿公开分享。')}`);
 }
 export function help() {
   return wrap('工作台使用指南',`<h3>01　创建或切换世界</h3><p>点顶部的世界名称切换项目。点标题旁的铅笔修改名称和描述。封面优先展示你的手动选择。自动模式下，自己的 AI 可以推荐符合世界设定的图片，点「更换封面」可查看推荐理由。</p>
-    <h3>02　补充与分析资料</h3><p>点「添加资料」上传文件、保存链接或写笔记。在「任务」里打开资料请求。遇到多个选项时，展开出处查看依据，选择后可以修改回答再提交。打开资料记录分析和证据，再分别核实。体验偏好和灵感可随时写进「资料库 → 个人创想」。</p>
+    <h3>02　补充与分析资料</h3><p>点「添加资料」上传文件、保存链接或写笔记。在「任务」里打开资料请求。遇到多个选项时，展开出处查看依据，选择后可以修改回答再提交。打开资料记录分析和证据，再分别核实。在「资料库 → 地点与关系」用证据关联地点，按版本和时期核对方位、距离及行程。体验偏好和灵感可随时写进「资料库 → 个人创想」。</p>
     <h3>03　跟进建设进度</h3><p>总览展示有出处的世界设定。开始制图后，在「设置地图」里选取已上传的地图，在图上标注工作点。在「资料库」查看地理证据与调查覆盖，在「任务」查看请求。点「AI 接入」复制指令给自己的 AI，通过「动态」查看进展。</p>
     <h3>04　保留工作</h3><p>每次提交均写入本机。默认在仓库的 worlds 目录下，备份时请复制完整的世界文件夹，包括清单、附件和自定义封面。</p>
     ${note('示例世界的地理资料和插图均属虚构。插图只用于装饰，不提供测绘依据。')}`);

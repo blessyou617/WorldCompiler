@@ -6,6 +6,8 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from wc_checks import relation_checks
+
 
 class Client:
     def __init__(self, port=8765):
@@ -50,28 +52,76 @@ class Client:
             raise RuntimeError("Name already exists. Check IDs and scope with --list before creating a world.")
         return self.call(self.api, dict(actor="ai", name=name, description=brief))
 
-    def summary(self, world):
+    def summary(self, world, *, handoff=False):
         url = self.base + "/?world=" + world["id"]
         requests = [t for t in world["tasks"] if t["kind"] == "request"]
-        return {
+        checks = world.get("relation_checks")
+        if checks is None:
+            checks = relation_checks(world)
+        # A duplicate file may have answered multiple requests. Its own task_id only
+        # records the first receipt, while a task's source_id points to the latest.
+        replies = {}
+        for entry in world["events"]:
+            if entry["type"] in ("source", "duplicate") and entry.get("task_id"):
+                replies.setdefault(entry["task_id"], {})[entry["source_id"]] = None
+        for source in world["sources"]:
+            if source.get("task_id"):
+                replies.setdefault(source["task_id"], {})[source["id"]] = None
+        for task in requests:
+            if task.get("source_id"):
+                replies.setdefault(task["id"], {})[task["source_id"]] = None
+        result = {
             "url": url, "id": world["id"], "revision": world["revision"],
             "pending_sources": sum(s["status"] == "pending" for s in world["sources"]),
             "open_requests": sum(t["status"] == "open" for t in requests),
             "doing_requests": sum(t["status"] == "doing" for t in requests),
+            "geography": {
+                "url": url + "#geography",
+                "places": len(world.get("places", [])),
+                "relations": len(world.get("relations", [])),
+                "review_groups": len(checks),
+            },
             "choices": [
                 dict(id=t["id"], title=t["title"], url=url + "&request=" + t["id"])
-                for t in requests if t["status"] == "open" and t.get("options") and not t.get("source_id")
+                for t in requests if t["status"] == "open" and t.get("options") and t["id"] not in replies
             ],
         }
+        if not handoff:
+            return result
+
+        # Keep this index small. Read the full project for the actual evidence and replies.
+        setting = world.get("setting")
+        if setting and "stale" not in setting:
+            from wc_atlas import library_digest
+            stale = setting.get("library_sha256") != library_digest(world)
+        else:
+            stale = setting and setting["stale"]
+        tasks = [t for t in world["tasks"] if t["status"] in ("open", "doing")]
+        tasks.sort(key=lambda t: (t["status"] != "doing", t["priority"] != "high"))
+        result.update(
+            name=world["name"], manifest_url=self.api + "/" + world["id"],
+            last_report=world.get("agent"),
+            setting="missing" if not setting else "needs_review" if stale else "current",
+            map_source_id=(world.get("map_overview") or {}).get("source_id"),
+            coverage={key: value["status"] for key, value in world["coverage"].items()},
+            pending_source_ids=[s["id"] for s in world["sources"] if s["status"] == "pending"],
+            disputed_claim_ids=[c["id"] for c in world["claims"] if c["status"] == "disputed"],
+            relation_checks=checks,
+            active_tasks=[{k: t[k] for k in ("id", "title", "kind", "priority", "status")} for t in tasks],
+            request_replies=[dict(id=t["id"], status=t["status"], source_ids=list(replies.get(t["id"], {})))
+                             for t in requests if t["id"] in replies or t["status"] in ("deferred", "unavailable")],
+        )
+        return result
 
 
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        usage="%(prog)s [--port PORT] (--list | ID | --new NAME [BRIEF] | --suggest ID SOURCE_ID TITLE REASON)")
+        usage="%(prog)s [--port PORT] (--list | ID | --handoff ID | --new NAME [BRIEF] | --suggest ID SOURCE_ID TITLE REASON)")
     parser.add_argument("--port", type=int, default=8765)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list", action="store_true", help="list existing projects and unreadable IDs")
+    mode.add_argument("--handoff", metavar="ID", help="read pending work, replies and checks without writing")
     mode.add_argument("--new", nargs="+", metavar="NAME", help="create from a name and optional quoted brief")
     mode.add_argument("--suggest", nargs=4, metavar=("ID", "SOURCE_ID", "TITLE", "REASON"),
                       help="recommend a local image if the cover is still unset")
@@ -86,7 +136,7 @@ def main():
                 parser.error("Use --new NAME [BRIEF]. Quote multi-word arguments.")
             result = client.summary(client.create(*args.new))
         else:
-            world_id = args.suggest[0] if args.suggest else args.id
+            world_id = args.suggest[0] if args.suggest else args.handoff or args.id or ""
             if not re.fullmatch("[0-9a-f]{32}", world_id):
                 parser.error("Use a 32-character world ID from --list.")
             world = client.call(client.api + "/" + world_id)
@@ -97,7 +147,7 @@ def main():
                 world = client.act(world, "suggest_cover", source_id=source_id, title=title, reason=reason)
                 result = world["cover_suggestion"]
             else:
-                result = client.summary(world)
+                result = client.summary(world, handoff=args.handoff is not None)
     except (OSError, HTTPException) as error:
         parser.exit(1, f"Check the local workbench on port {args.port}. Verify saved changes before retrying. {error}\n")
     except (RuntimeError, ValueError) as error:

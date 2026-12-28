@@ -11,6 +11,9 @@ def library_digest(world):
     # Linking the same attachment to a task changes its task_id but adds no evidence.
     sources = [{k: v for k, v in source.items() if k != "task_id"} for source in world["sources"]]
     scope = [world["name"], world["description"], sources, world["claims"]]
+    # Keep existing setting fingerprints valid until a project gains structured geography.
+    if world.get("places") or world.get("relations"):
+        scope.extend([world.get("places", []), world.get("relations", [])])
     encoded = json.dumps(scope, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 

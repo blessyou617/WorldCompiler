@@ -24,6 +24,9 @@ LABELS = {"name": "名称", "description": "说明", "title": "标题", "text": 
           "summary": "分析摘要", "locator": "出处位置", "basis": "依据", "detail": "详情", "family": "来源类别",
           "source_id": "来源编号", "claim_id": "证据编号", "task_id": "任务编号", "cover": "世界封面",
           "idea_id": "创想编号", "prompt_id": "创想问题编号", "label": "选项名称",
+          "from_id": "起点编号", "to_id": "终点编号", "predicate": "关系类型", "period": "时期",
+          "scenario": "候选方案", "conditions": "适用条件",
+          "credit": "署名", "published": "发表日期", "reference": "资料出处", "usage": "使用范围",
           "origin": "图片出处", "reason": "推荐理由",
           "priority": "优先级", "action": "操作", "status": "状态", "state": "活动状态", "kind": "类型", "actor": "操作者"}
 STARTERS = (
@@ -98,6 +101,7 @@ def new_world(data):
                    name=field(brief, "name", limit=200), description=field(brief, "description", ""),
                    revision=0, sample=sample, cover="auto", cover_version="", cover_suggestion=None,
                    sources=[], claims=[], tasks=[], ideas=[], events=[], agent=None, setting=None, map_overview=None,
+                   places=[], relations=[],
                    coverage={key: {"status": "unchecked", "detail": ""} for key in FAMILIES})
     if not sample and not data.get("empty_tasks"):
         world["tasks"] = [record(title=title, detail=detail, kind="task", status="open", priority=priority)
@@ -280,6 +284,19 @@ def apply_action(world, data):
         else:
             source = new_source(data, kind, text=field(data, "text", limit=500000, strip=False))
         received(world, data, source)
+    elif action == "provenance":
+        if "expected_revision" not in data:
+            raise Problem(400, "请提供当前世界版本号。")
+        source = lookup(world["sources"], field(data, "source_id"))
+        previous = source.get("provenance", {})
+        limits = {"credit": 500, "published": 100, "reference": 2048, "usage": 2000}
+        entry = {key: field(data, key, previous.get(key, ""), limit=limit) for key, limit in limits.items()}
+        if not any(entry.values()):
+            raise Problem(400, "请至少填写一项出处或使用范围。")
+        if entry != previous:
+            source["provenance"] = entry
+            log(world, action, actor, f"补充出处与使用范围「{source['title']}」",
+                source_id=source["id"], provenance=entry.copy())
     elif action == "analyze":
         source = lookup(world["sources"], field(data, "source_id"))
         source.update(status="analyzed", summary=field(data, "summary"))
@@ -485,6 +502,8 @@ class Store:
             world.setdefault("ideas", [])
             world.setdefault("setting", None)
             world.setdefault("map_overview", None)
+            world.setdefault("places", [])
+            world.setdefault("relations", [])
         except (ValueError, RecursionError):
             raise Problem(500, "世界记录损坏，请检查 world.json。") from None
         return world
@@ -501,7 +520,7 @@ class Store:
                     row = {key: world[key] for key in ("id", "name", "description", "sample", "revision",
                                                        "cover", "cover_version", "cover_suggestion",
                                                        "created_at", "updated_at")}
-                    for key in ("source", "claim", "task"):
+                    for key in ("source", "claim", "task", "place", "relation"):
                         row[key + "_count"] = len(world[key + "s"])
                     worlds.append(row)
                 except (Problem, OSError, KeyError, TypeError):
@@ -536,6 +555,9 @@ class Store:
             if data.get("action") in ("setting", "map_overview"):
                 from wc_atlas import apply_atlas
                 apply_atlas(world, data, self.root / world_id)
+            elif data.get("action") in ("place", "relation"):
+                from wc_geography import apply_geography
+                apply_geography(world, data)
             else:
                 apply_action(world, data)
             save(self.root / world_id, world)

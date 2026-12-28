@@ -2,11 +2,12 @@ import {icon,esc,tag,options,button,empty,families,taskStates,claimStates,covera
 import {covers,coverKey,coverUrl,displayTitle} from './covers.js';
 
 import {ideasPage} from './ideas.js';
+import {geographyPage,geographyResults} from './geography.js';
 import {settingSection,mapSection} from './atlas.js';
 
 export const pages = {
   overview: ['dashboard','总览'], sources:['library','资料库'], claims:['layers','地理证据'],
-  coverage:['map','调查覆盖'], ideas:['spark','个人创想'], tasks:['task','任务'], history:['history','动态']
+  geography:['globe','地点与关系'], coverage:['map','调查覆盖'], ideas:['spark','个人创想'], tasks:['task','任务'], history:['history','动态']
 };
 const active = t => ['open','doing'].includes(t.status);
 const newest = a => [...a].reverse();
@@ -52,7 +53,7 @@ function banner(w,page) {
 }
 
 function tabs(w,page) {
-  const library=['sources','claims','coverage','ideas'];
+  const library=['sources','claims','geography','coverage','ideas'];
   const current=library.includes(page)?'sources':page;
   const count=w.tasks.filter(active).length;
   return `<nav class="tabs" aria-label="世界导航">${['overview','sources','tasks','history'].map(id=>
@@ -69,6 +70,9 @@ function progress(w) {
     ['证据核实',w.claims,c=>c.status==='verified','claims'],
     ['任务完成',w.tasks,t=>t.status==='done','tasks'],
   ];
+  const geography=w.places?.length?`<button class="request-link" data-action="page" data-id="geography">
+    ${icon('globe',16)}<span>${w.places.length} 个地点 · ${w.relations.length} 条关系</span>
+    ${w.relation_checks?.length?tag(w.relation_checks.length+' 组待核对','gold'):''}${icon('right',15)}</button>`:'';
   const requests=w.tasks.filter(t=>t.kind==='request'&&t.status==='open').length;
   const link=requests?`<button class="request-link" data-action="requests">${icon('inbox',16)}
     <span>查看资料请求</span><b>${requests}</b>${icon('right',15)}</button>`:'';
@@ -76,7 +80,7 @@ function progress(w) {
     const n=items.filter(done).length;
     return `<button data-action="page" data-id="${page}"><span>${label}<b>${n} <em>/ ${items.length}</em></b></span>
       <progress value="${n}" max="${items.length||1}"></progress></button>`;
-  }).join('')}</div>${link}`,'progress');
+  }).join('')}</div>${geography}${link}`,'progress');
 }
 
 function eventList(w,limit) {
@@ -86,11 +90,11 @@ function eventList(w,limit) {
   const events=limit?w.events.filter(ev=>!ev.idea_id&&!moved.has(ev.task_id)&&!requests.has(ev.task_id)):w.events;
   if(limit&&!events.length) return '';
   return `<ol class="timeline">${newest(events).slice(0,limit).map(ev => {
-    const sym={source:'upload',analyze:'file',review:'verified',claim:'layers',create:'globe',task:'task',task_status:'check',activity:'spark',coverage:'map',duplicate:'copy',rename:'edit',cover:'photo',suggest_cover:'photo',setting:'book',map_overview:'map',idea:'spark',edit_idea:'edit'}[ev.type];
+    const sym={provenance:'book',place:'globe',relation:'map',source:'upload',analyze:'file',review:'verified',claim:'layers',create:'globe',task:'task',task_status:'check',activity:'spark',coverage:'map',duplicate:'copy',rename:'edit',cover:'photo',suggest_cover:'photo',setting:'book',map_overview:'map',idea:'spark',edit_idea:'edit'}[ev.type];
     const ideaId=moved.get(ev.task_id)||(ev.idea_id&&w.ideas?.some(i=>i.id===ev.idea_id)?ev.idea_id:null);
-    const dest=ideaId?'idea':ev.claim_id?'claim':ev.task_id?'task':ev.source_id?'source':'';
+    const dest=ideaId?'idea':ev.place_id?'place':ev.relation_id?'relation':ev.claim_id?'claim':ev.task_id?'task':ev.source_id?'source':'';
     const content=`${esc(ev.text)}<small>${shortDate(ev.created_at)} · ${ev.actor==='ai'?'本地 AI':w.sample && ev.sample?'示例':'工作台'}</small>`;
-    return `<li><span>${icon(sym||'history',14)}</span>${dest ? `<button data-action="${dest}" data-id="${esc(ideaId||ev.claim_id||ev.task_id||ev.source_id)}">${content}</button>`:`<div>${content}</div>`}</li>`;
+    return `<li><span>${icon(sym||'history',14)}</span>${dest ? `<button data-action="${dest}" data-id="${esc(ideaId||ev.place_id||ev.relation_id||ev.claim_id||ev.task_id||ev.source_id)}">${content}</button>`:`<div>${content}</div>`}</li>`;
   }).join('')}</ol>`;
 }
 
@@ -125,9 +129,10 @@ const tools=(placeholder,filters) => `<div class="tools">
   ${filters.map(([key,dict,label])=>`<select id="${key}" aria-label="${label}"><option value="">${label}</option>${options(dict)}</select>`).join('')}</div><div id="results"></div>`;
 
 export function results(w,page,f) {
+  if(page==='geography') return geographyResults(w,f);
   const match=(...texts)=>texts.join(' ').toLowerCase().includes(f.search.trim().toLowerCase());
   if(page==='sources') return sourceRows(w,newest(w.sources).filter(s=>
-    (!f.family||s.family===f.family)&&(!f.status||f.status===s.status)&&match(s.title,s.edition,s.text,s.summary,s.filename,s.url)));
+    (!f.family||s.family===f.family)&&(!f.status||f.status===s.status)&&match(s.title,s.edition,s.text,s.summary,s.filename,s.url,s.provenance?.credit,s.provenance?.reference)));
   if(page==='tasks') {
     const rows=newest(w.tasks).filter(t=>(!f.kind||f.kind===t.kind)&&(!f.status||t.status===f.status)&&match(t.title,t.detail))
       .sort((a,b)=>Number(active(b))-Number(active(a)));
@@ -163,6 +168,7 @@ export function view(w,page) {
 function content(w,page) {
   if(page==='overview') return overview(w);
   if(page==='ideas') return ideasPage(w);
+  if(page==='geography') return geographyPage(w);
   if(page==='coverage') return `<div class="cover-list">${Object.entries(families).map(([key,name])=>{
       const c=w.coverage[key];
       const sources=w.sources.filter(s=>s.family===key);

@@ -1,0 +1,34 @@
+.geography .heading{flex-wrap:wrap;gap:12px}
+.geography .tools label{min-width:min(200px,100%)}
+.geography .tools select{max-width:20%;text-overflow:ellipsis}
+.geography .row small,.geo-line small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geography .row .geo-preview{color:#405576}
+.geo-step{display:grid;justify-items:start;gap:12px}
+.geo-warning{background:#fff5e8;color:#844517;border-radius:10px;padding:12px 15px;margin-bottom:12px}
+.geo-warning>summary,.dialog-body .geo-warning>summary{cursor:pointer;color:#844517;font-weight:600;font-size:14px}
+.geo-warning p{font-size:13px;margin-top:8px}
+.geo-warning>div{margin-top:14px;padding-top:12px;border-top:1px solid #e9d6c4}
+.geo-warning .row+.row,.geo-warning .row>svg{border-color:#e9d6c4;color:inherit}
+.geo-warning small{color:#79513a}
+.geo-line{padding:10px 0}
+.geo-evidence,.geo-evidence article,.geo-endpoints{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+.geo-evidence article{padding-top:12px;border-top:1px solid var(--line)}
+.geo-evidence .jump,.geo-endpoints .jump{justify-self:start;white-space:normal;min-width:0}
+.geo-claim{color:var(--ink);line-height:1.7;white-space:pre-wrap;max-height:170px;overflow:auto}
+.geo-picker{min-width:0;max-height:220px;overflow:auto;margin:0;border-radius:10px;border:1px solid var(--line);padding:4px 12px 8px}
+.geo-picker legend,.geo-bounds strong{font-size:13px;font-weight:500}
+.geo-picker label{display:grid;grid-template-columns:17px minmax(0,1fr);gap:9px;cursor:pointer;padding:8px 0}
+.geo-picker label+label{border-top:1px solid var(--line)}
+.geo-picker input{accent-color:var(--accent);width:16px;height:16px;min-height:0;margin:2px 0 0}
+.geo-picker label:has(:checked){color:var(--deep)}
+.geo-picker small{display:block;margin-top:3px}
+.geo-bounds .split{margin-top:6px}
+@media(max-width:720px){
+  .geography .tools select{max-width:100%;padding-inline:5px;font-size:13px}
+  .geography .tools{gap:6px}
+}
+@media(max-width:420px){
+  .geography .tools select{font-size:12px;padding-inline:2px}
+  .geography .heading{align-items:flex-start}
+  .geography .actions{flex:1 0 100%}
+}

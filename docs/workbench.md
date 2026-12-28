@@ -21,7 +21,7 @@ Use the four tabs below the cover.
 | Tab | What you can do |
 | --- | --- |
 | 总览 | Read the sourced setting, inspect the working map when available and check research progress. |
-| 资料库 | Inspect sources in **研究资料**, trace claims in **地理证据**, check gaps in **调查覆盖** and keep creative notes in **个人创想**. |
+| 资料库 | Inspect sources in **研究资料**, trace claims in **地理证据**, compare **地点与关系**, check gaps in **调查覆盖** and keep creative notes in **个人创想**. |
 | 任务 | Find all requests and research tasks. The badge counts open and in-progress items. |
 | 动态 | Review the history of changes, including work reported by your AI. |
 
@@ -35,6 +35,15 @@ Start with **添加资料** or use **AI 接入** to copy the handoff instruction
 4. Open a numbered point on the map or in **关键工作点** to inspect its details or linked task, edit the point or remove it. Use **放大查看** to inspect the map more closely.
 
 Work points keep their positions relative to the image as you resize the window. Selecting a different image in the browser clears the visible markers. Previous selections and point lists remain in the project history. Recheck locations on the new image before marking them again. Changing the cover leaves the map alone.
+
+## Follow a place back to the evidence
+
+1. In **研究资料**, open a source. Expand **出处与使用范围** to record a credit, publication date, upstream reference or limits on use. Keep unknown fields blank. This leaves the original and the analysis status intact.
+2. Save an analysis and record a claim with its basis and locator. In **资料库 → 地点与关系**, choose **添加地点**. Cite the supporting claim. Use aliases for other names and keep same-name places separate.
+3. Use **添加关系** to connect two places. Record the target edition and period, then add the scenario and conditions if applicable. A time is in hours. Straight distance and route length are separate quantities in metres. Leave unresolved values open.
+4. Search for a name or alias. Filter by version, period or scenario, then open a place and a relationship. Follow the cited claim back to its source. Expand **组关系可能冲突** to compare records under matching conditions. A warning asks for a review. No finding changes the evidence.
+
+These additions are permanent entries in the research history. Check the citations before saving. Keep alternatives separate and record corrections with their grounds. The overview links to the list when places exist. No map image or coordinate is necessary.
 
 ## Respond to research requests
 
@@ -82,6 +91,8 @@ Choose **打开示例世界** on first use or in the project switcher. This impo
 In **总览**, progress bars count analyzed sources, verified claims and completed tasks against their respective known totals. New evidence can increase the totals. The number of undiscovered facts is unknown.
 
 ## Work with your own AI
+
+When changing accounts on the same machine, open the intended project and use **AI 接入 → 复制接手指令**. Give that instruction to the next assistant. It includes a [read-only inventory](agent-api.md) with the project ID and port. Have the outgoing assistant finish its report and stop writing before the next one takes over. The new assistant can inspect actual replies, pending work and conflicts without the previous conversation.
 
 Open **AI 接入** on the cover and copy the project-specific instruction to an AI that can access this repository and the same machine. The workbench supplies a local API. It includes no built-in model, web crawler or automatic file interpreter. The AI must report its work. A visible tab checks for updates every 2.5 seconds. A working report becomes stale after two minutes without a fresh report. Connection loss and the last reported AI state are separate.
 
