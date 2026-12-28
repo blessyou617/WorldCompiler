@@ -114,10 +114,11 @@ function navigate(dest='overview',filter={},replace=false) {
 }
 function openWorld(data,initialPage,replace=false) {
   if(historyPending) return modal.close();
+  const first=!world;
   world=data;
   if(data) localStorage.setItem('wc-world',data.id);
   online=true;
-  navigate(initialPage,replace?history.state||{}:{},replace);
+  navigate(initialPage,replace?history.state||{}:{},replace||first);
 }
 async function start() {
   try {
@@ -125,14 +126,13 @@ async function start() {
     const query=new URL(location.href).searchParams;
     const wanted=query.get('world');
     const request=wanted&&query.get('request');
-    const id=wanted||localStorage.getItem('wc-world');
-    const match=worlds.find(w=>w.id===id);
-    const pick=match||worlds[0];
+    const id=wanted??localStorage.getItem('wc-world');
+    const pick=id===null?worlds[0]:worlds.find(w=>w.id===id);
     const dest=location.hash.slice(1);
-    if(wanted && !match) {
-      openWorld(null,undefined,true);
-      show(forms.switcher(null,worlds,unreadable));
-      toast('此项目不存在或无法读取，请选择其他世界。',true);
+    if(id!==null && !pick) {
+      // Keep the original link and remembered ID intact for a retry after recovery.
+      $('#bar').innerHTML=bar(null,'overview',true);
+      $('#main').innerHTML=forms.switcher(null,worlds,unreadable,wanted!==null);
       return;
     }
     openWorld(pick?await api(url(pick.id)):null,request?'tasks':Object.hasOwn(pages,dest)?dest:'overview',true);

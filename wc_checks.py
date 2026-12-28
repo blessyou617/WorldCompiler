@@ -59,7 +59,9 @@ def relation_checks(world):
     orders = defaultdict(list)
     ranges = defaultdict(list)
     for relation in world.get("relations", ()):
-        scope = tuple(relation.get(key, "") for key in ("edition", "period", "scenario", "conditions"))
+        # Apply the writer's whitespace rule to offline records without editing them.
+        scope = tuple(str.strip(relation.get(key, ""))
+                      for key in ("edition", "period", "scenario", "conditions"))
         start, end = relation["from_id"], relation["to_id"]
         predicate = relation["predicate"]
         if predicate in _INVERSE:

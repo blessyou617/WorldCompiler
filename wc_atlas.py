@@ -1,5 +1,6 @@
 """Source-backed setting summaries and working maps for the local overview."""
 
+from copy import deepcopy
 import hashlib
 import json
 
@@ -44,7 +45,7 @@ def cited_text(data, sources, *, heading=False):
         if sources[source_id]["status"] != "analyzed":
             raise Problem(400, "请先分析引用的研究资料。")
     return dict(title=field(data, "title", "" if heading else None, limit=200),
-                text=field(data, "text"), source_ids=ids)
+                text=field(data, "text"), source_ids=ids.copy())
 
 
 def work_point(data, tasks):
@@ -109,5 +110,5 @@ def apply_atlas(world, data, folder):
     entry.update(actor=actor, updated_at=now(), based_on_revision=world["revision"])
     world[action] = entry
     # Keep the published content for audit. Derived flags belong only to the current view.
-    log(world, action, actor, message, **{action: entry.copy()})
+    log(world, action, actor, message, **{action: deepcopy(entry)})
     return world

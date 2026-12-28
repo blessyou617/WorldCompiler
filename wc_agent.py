@@ -3,10 +3,85 @@
 import argparse
 from http.client import HTTPConnection, HTTPException
 import json
+from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
 from wc_checks import relation_checks
+
+
+def verify_files(project):
+    """Read one stopped project or backup. Do not enumerate sibling projects."""
+    from wc_store import MAX_COVER, Problem, Store, check_source_stream, cover_extension, cover_path, safe_path
+
+    folder = Path(project).absolute()
+    store = Store(folder.parent, create=False)
+    try:
+        world = store.read(folder.name)
+        folder = store.root / world["id"]
+        if (type(world["revision"]) is not int or world["revision"] < 1
+                or not isinstance(world["sources"], list) or not isinstance(world["events"], list)
+                or any(s["kind"] not in ("file", "link", "note") for s in world["sources"])
+                or (world["cover"] == "custom" and not world["cover_version"])):
+            raise ValueError("Invalid project records.")
+        files = [s for s in world["sources"] if s["kind"] == "file"]
+        # Cover changes preserve earlier versions only in the event history.
+        covers = set()
+        for row in [world, *world["events"]]:
+            if row.get("cover_version"):
+                covers.add(row["cover_version"])
+            if row.get("cover_suggestion"):
+                covers.add(row["cover_suggestion"]["version"])
+        result = dict(id=world["id"], revision=world["revision"], files=len(files),
+                      covers=len(covers), issues=[])
+        for source in files:
+            sid = source["id"]
+            path = safe_path(folder / "files", sid)
+            if (source["path"] != "files/" + sid or type(source["size"]) is not int
+                    or source["size"] <= 0 or not re.fullmatch("[0-9a-f]{64}", source["sha256"])):
+                raise ValueError("Invalid attachment reference.")
+            try:
+                with path.open("rb") as stream:
+                    check_source_stream(stream, source)
+            except FileNotFoundError:
+                result["issues"].append(dict(source_id=sid, problem="missing"))
+            except Problem:
+                result["issues"].append(dict(source_id=sid, problem="mismatch"))
+            except OSError:
+                result["issues"].append(dict(source_id=sid, problem="unreadable"))
+        for version in sorted(covers):
+            path = cover_path(folder, version)
+            try:
+                with path.open("rb") as stream:
+                    data = stream.read(MAX_COVER + 1)
+                if len(data) > MAX_COVER or cover_extension(data) != path.suffix:
+                    raise ValueError
+            except FileNotFoundError:
+                result["issues"].append(dict(cover_version=version, problem="missing"))
+            except (ValueError, Problem):
+                result["issues"].append(dict(cover_version=version, problem="invalid_header"))
+            except OSError:
+                result["issues"].append(dict(cover_version=version, problem="unreadable"))
+        return result
+    except (KeyError, TypeError, AttributeError, ValueError, Problem, OSError) as exc:
+        raise ValueError("Check the project folder, ID, world.json and local file references.") from exc
+
+
+def _request_updates_since_report(world, requests):
+    """Index receipts and status changes in log order, or None without a report."""
+    if not world.get("agent"):
+        return None
+    request_ids = {t["id"] for t in requests}
+    fields = ("id", "type", "actor", "task_id", "source_id", "status")
+    updates = []
+    for event in reversed(world["events"]):
+        if event["type"] == "activity":
+            updates.reverse()
+            return updates
+        # An analyzed file can arrive again without changing pending or unique source IDs.
+        if event["type"] in ("source", "duplicate", "task_status") and event.get("task_id") in request_ids:
+            updates.append({k: event[k] for k in fields if k in event})
+    return None
 
 
 class Client:
@@ -101,6 +176,7 @@ class Client:
         result.update(
             name=world["name"], manifest_url=self.api + "/" + world["id"],
             last_report=world.get("agent"),
+            request_updates_since_report=_request_updates_since_report(world, requests),
             setting="missing" if not setting else "needs_review" if stale else "current",
             map_source_id=(world.get("map_overview") or {}).get("source_id"),
             coverage={key: value["status"] for key, value in world["coverage"].items()},
@@ -117,17 +193,25 @@ class Client:
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        usage="%(prog)s [--port PORT] (--list | ID | --handoff ID | --new NAME [BRIEF] | --suggest ID SOURCE_ID TITLE REASON)")
+        usage="%(prog)s [--port PORT] (--list | ID | --handoff ID | --verify-files FOLDER | --new NAME [BRIEF] | --suggest ID SOURCE_ID TITLE REASON)")
     parser.add_argument("--port", type=int, default=8765)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--list", action="store_true", help="list existing projects and unreadable IDs")
     mode.add_argument("--handoff", metavar="ID", help="read pending work, replies and checks without writing")
+    mode.add_argument("--verify-files", metavar="FOLDER", type=Path,
+                      help="offline check of one project folder's attachment receipts and cover headers")
     mode.add_argument("--new", nargs="+", metavar="NAME", help="create from a name and optional quoted brief")
     mode.add_argument("--suggest", nargs=4, metavar=("ID", "SOURCE_ID", "TITLE", "REASON"),
                       help="recommend a local image if the cover is still unset")
     mode.add_argument("id", nargs="?", metavar="ID", help="inspect a project without writing")
     args = parser.parse_args()
     try:
+        if args.verify_files is not None:
+            result = verify_files(args.verify_files)
+            print(json.dumps(result, indent=2))
+            if result["issues"]:
+                parser.exit(1)
+            return
         client = Client(args.port)
         if args.list:
             result = client.call(client.api)

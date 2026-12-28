@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, quote
 
-from wc_store import MAX_COVER, Problem, Store
+from wc_store import MAX_COVER, Problem, Store, check_source_stream
 
 
 ROOT = Path(__file__).resolve().parent
@@ -78,9 +78,13 @@ class Handler(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         self.json_response({"error": "请求无效或不支持此方法。"}, code)
 
-    def send_file(self, path, filename=None, *, image_extension=None):
-        mime = ASSETS[image_extension or path.suffix] if filename is None else "application/octet-stream"
+    def send_file(self, path, source=None, *, image_extension=None):
+        mime = ASSETS[image_extension or path.suffix] if source is None else "application/octet-stream"
         with path.open("rb") as stream:
+            filename = None
+            if source is not None:
+                check_source_stream(stream, source)
+                filename = source["filename"]
             self.headers_for(200, mime, os.fstat(stream.fileno()).st_size, filename)
             if self.command != "HEAD":
                 shutil.copyfileobj(stream, self.wfile)

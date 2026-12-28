@@ -1,6 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addForm, sourceTitle, taskForm, sourceForm, provenanceForm } from '../web/dialogs.js';
+import { addForm, aiForm, sourceTitle, taskForm, sourceForm, provenanceForm } from '../web/dialogs.js';
+
+test('a handoff uses the service port and keeps the browser link on the same origin', () => {
+  const id='a'.repeat(32);
+  for (const host of ['localhost','127.0.0.1']) {
+    for (const port of [80,8765,8770]) {
+      const url=new URL(`http://${host}:${port}/?world=${id}#tasks`);
+      const prompt=aiForm({id},url).match(/<textarea[^>]*>([^]*?)<\/textarea>/)[1];
+      assert.ok(prompt.includes(`wc_agent.py --port ${port} --handoff ${id}`));
+      assert.ok(prompt.includes(`${url.origin}/api/worlds/${id}`));
+      assert.match(prompt,/manifest_url/);
+    }
+  }
+});
 
 const question = {
   id: 'request', kind: 'request', status: 'open', title: '从 "北湾" 出发吗？',

@@ -104,6 +104,28 @@ class Atlas(unittest.TestCase):
         for key in ("sources", "claims", "coverage", "tasks"):
             self.assertEqual(self.world[key], before[key])
 
+    def test_store_snapshots_are_independent_of_input_and_current_records(self):
+        # JSON transport would conceal shared lists in the Python store's return value.
+        source_id = self.analyzed_note()
+        chart = self.upload()
+        store = self.client.server.store
+        fact = dict(title="Port", text="Two piers.", source_ids=[source_id])
+        data = dict(action="setting", source_ids=[source_id], text="Port.", facts=[fact],
+                    expected_revision=self.world["revision"])
+        result = store.update(self.world["id"], data)
+        data["source_ids"].clear()
+        fact["source_ids"].clear()
+        self.assertEqual(result["setting"]["source_ids"], [source_id])
+        self.assertEqual(result["setting"]["facts"][0]["source_ids"], [source_id])
+        result["setting"]["facts"][0]["text"] = "Draft correction."
+        self.assertEqual(result["events"][-1]["setting"]["facts"][0]["text"], "Two piers.")
+
+        point = dict(title="Pier", x=0.25, y=0.5)
+        result = store.update(self.world["id"], dict(action="map_overview", source_id=chart["id"],
+                                                     points=[point], expected_revision=result["revision"]))
+        result["map_overview"]["points"][0]["x"] = 1
+        self.assertEqual(result["events"][-1]["map_overview"]["points"][0]["x"], 0.25)
+
     def test_stale_is_derived_from_research_and_scope_only(self):
         source_id = self.analyzed_note()
 

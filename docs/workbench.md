@@ -12,7 +12,7 @@ Run only one server per data directory. The launcher can reopen an existing work
 
 Choose **新建世界**. Only a name is required. Add a description if you know the intended edition or time period. A fresh project has three preliminary research tasks and an empty library. Use the pencil beside the title on the cover to edit the brief.
 
-Click the world name at the top to switch projects. The browser remembers the most recent project. Bookmark the project URL to distinguish projects with the same name.
+Click the world name at the top to switch projects. The browser remembers the most recent project. Bookmark the project URL to distinguish projects with the same name. If the linked or remembered world cannot be opened, check the port and data directory and try **重试**. Selecting a different entry explicitly switches the active world.
 
 ## Find your way around
 
@@ -103,5 +103,9 @@ When an AI posts an unrelated update while you are editing, the workbench checks
 The default path is `worlds/<id>/`. Its readable `world.json` contains the project records, including the setting, map selection, work points and personal ideas. Attachments, including the working map image, are stored under `files/` by ID. Download a file from its source detail. Uploaded covers stay in `covers/`, including earlier versions after a change. **下载项目清单** in **AI 接入** exports the manifest, including personal ideas, notes and activity, without attachment or cover image bytes.
 
 For a complete backup, stop the service and copy the entire project folder. To restore, put that copy under a clean data directory with its original ID and start the server against that directory. Never replace a newer copy without comparing revisions. A project revision tracks local writes. It does not imply approval of a shared base map. If the port changed, reopen the project on the new port, update your bookmark and copy a fresh **AI 接入** instruction.
+
+Before relying on a backup, run `python -X utf8 wc_agent.py --verify-files "path/to/<id>"` on the stopped copy. Replace the whole path with the project directory named by its original ID. This command works offline, checks each source file against its recorded size and fingerprint, and inspects the headers of current and historical covers. It prints counts and issues by ID. Exit code 0 indicates no detected file issue. Exit code 1 indicates a discrepancy or an unreadable project. The check cannot attest to cover contents, detect unrecorded files or validate the truth or completeness of the manifest.
+
+If an original is missing, recover the same bytes from a trusted copy. Uploading them again can restore the original ID. A conflicting download or replacement returns HTTP 409. Preserve the conflicting file and investigate before restoring.
 
 The service binds to this computer only. It has no login, encryption layer or protection from other local programs with access to the machine. Keep files local, avoid exposing the port or forwarding it, and review what your own AI can access. A browser URL on its own gives a remote collaborator no access. The [public discovery plan](product.md) is future work.

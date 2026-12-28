@@ -8,6 +8,12 @@ The current work covers nine README languages, AI setup and comparison requests,
 
 **Next browser check.** Run `python workbench.py --port 8770 --data-dir <fresh-test-directory>` with an empty directory outside the checkout. In a fictional world, add and analyze a note describing a two-hour route. Record a claim, add two places that cite it, enter the travel time, reload and check the result. Use **AI 接入** to verify the copied handoff targets that world and port. Also check that a reused attachment stays visible beside a later reply. These final interactions and the GitHub rendering of the localized pages remain unverified.
 
+## Local recovery and independent review
+
+The [recovery guide](workbench.md) now includes an offline attachment check. Temporary projects exercised missing and changed originals, missing historical covers, malformed records and recovery after an empty files directory was omitted. The read-only [handoff](agent-api.md) distinguishes a repeat receipt after the last report from a new pending source. The browser now offers a choice if a requested project is missing. Node tests cover remembered IDs, retry, explicit selection and the port used in the assistant prompt.
+
+The [Inkroof packet](../examples/transfer/packet.md) and separate [review](../examples/transfer/check.md) exercise a disputed height. A fresh instance of the same model used the packet and general guides without the answer key. It recovered the adopted version, located the dependent bulletin, reproduced the switch between adjacent ramps, left the unscaled run unknown and respected the closed request. Offline relation checks now trim outer whitespace as the writer does. Python callers can no longer mutate previous setting or map snapshots by changing a returned entry.
+
 ## GitHub tool discovery trial
 
 [Tool sharing](tool-sharing.md) is an opt-in procedure for the owner's AI. A synthetic [example file](../examples/tool-sharing/worldcompiler-tool.json) lives under `examples/` so this checkout does not declare itself a specialist tool. The license field is deliberately unresolved. No workbench integration, background search or central registry was added.

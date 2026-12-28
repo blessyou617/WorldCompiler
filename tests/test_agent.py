@@ -52,6 +52,53 @@ class Agent(unittest.TestCase):
                                        pending_sources=0, open_requests=0, doing_requests=0))
         self.assertEqual(self.cli("--list"), self.workbench.request(fixtures.WORLDS))
 
+    def test_offline_file_check_includes_historical_covers_and_keeps_private_names_out(self):
+        path, world = self.workbench.create()
+        folder = self.workbench.root / world["id"]
+        request = self.workbench.request
+        request(path + "/files?name=private-a.txt", b"secret 1")
+        request(path + "/files?name=private-b.txt", b"secret 2")
+        first = request(path + "/cover", fixtures.PNG)
+        last = request(path + "/cover", fixtures.JPEG)
+        before = (folder / "world.json").read_bytes()
+        self.assertEqual(self.cli("--verify-files", folder), dict(
+            id=world["id"], revision=last["revision"], files=2, covers=2, issues=[]))
+        a, b = last["sources"]
+        (folder / a["path"]).write_bytes(b"altered!")
+        (folder / b["path"]).unlink()
+        (folder / "covers" / first["cover_version"]).unlink()
+        (folder / "covers" / last["cover_version"]).write_bytes(fixtures.PNG)
+        result = subprocess.run([sys.executable, str(SCRIPT), "--verify-files", str(folder)],
+                                text=True, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertNotIn("private-", result.stdout)
+        self.assertNotIn("secret", result.stdout)
+        self.assertCountEqual(json.loads(result.stdout)["issues"], [
+            dict(source_id=a["id"], problem="mismatch"), dict(source_id=b["id"], problem="missing"),
+            dict(cover_version=first["cover_version"], problem="missing"),
+            dict(cover_version=last["cover_version"], problem="invalid_header"),
+        ])
+        self.assertEqual((folder / "world.json").read_bytes(), before)
+        self.assertFalse((folder / b["path"]).exists())
+
+    def test_offline_check_does_not_create_missing_folders_or_follow_changed_references(self):
+        missing_parent = self.workbench.root / "missing"
+        self.cli("--verify-files", missing_parent / ("b" * 32), error="project folder")
+        self.assertFalse(missing_parent.exists())
+        path, world = self.workbench.create()
+        folder = self.workbench.root / world["id"]
+        self.workbench.request(path + "/files?name=station.txt", b"data")
+        manifest = folder / "world.json"
+        record = json.loads(manifest.read_bytes())
+        for invalid in (dict(sources={}), dict(events={}), dict(revision="private text"),
+                        dict(cover="custom", cover_version=""), dict(sources=[dict(kind="files")])):
+            with self.subTest(invalid=invalid):
+                manifest.write_text(json.dumps({**record, **invalid}), encoding="utf-8")
+                self.cli("--verify-files", folder, error="project folder")
+        record["sources"][0]["path"] = "../other/world.json"
+        manifest.write_text(json.dumps(record), encoding="utf-8")
+        self.cli("--verify-files", folder, error="project folder")
+
     def test_new_stops_on_ambiguous_inventory(self):
         first = self.cli("--new", "North Sound")
         self.cli("--new", "  nOrTh soUnd ", "A different edition", error="--list")
@@ -117,6 +164,62 @@ class Agent(unittest.TestCase):
         self.assertNotIn("Private log body", json.dumps(result))
         self.assertEqual(self.workbench.request(path), world)
         self.cli("--handoff", "invalid", error="32-character")
+
+    def test_handoff_shows_request_changes_after_report_even_for_analyzed_duplicates(self):
+        path, w = self.workbench.create()
+        act = self.client.act
+        w = act(w, "task", kind="request", title="Edition?")
+        task = w["tasks"][-1]["id"]
+        upload = path + "/files?name=private-chart.png&task_id=" + task
+        w = self.workbench.request(upload, fixtures.PNG)
+        chart = w["sources"][0]["id"]
+        w = act(w, "source", kind="note", title="Date", text="Private note", task_id=task)
+        for source in w["sources"]:
+            w = act(w, "analyze", source_id=source["id"], summary="Still ambiguous")
+        key = "request_updates_since_report"
+        self.assertIsNone(self.client.summary(w, handoff=True)[key])
+        w = act(w, "activity", state="waiting", text="Which edition?")
+        before = self.client.summary(w, handoff=True)
+        self.assertEqual(before[key], [])
+
+        expected = []
+        for status in ("deferred", "open"):
+            w = self.workbench.request(path, dict(action="task_status", task_id=task, status=status))
+            expected.append(dict(id=w["events"][-1]["id"], type="task_status", actor="owner",
+                                 task_id=task, status=status))
+        w = self.workbench.request(upload, fixtures.PNG)
+        expected.append(dict(id=w["events"][-1]["id"], type="duplicate", actor="owner",
+                             task_id=task, source_id=chart))
+        after = self.cli("--handoff", w["id"])
+        self.assertEqual(after[key], expected)
+        self.assertEqual(after["pending_source_ids"], [])
+        self.assertEqual(after["request_replies"], before["request_replies"])
+        self.assertEqual(after["last_report"], before["last_report"])
+        self.assertEqual(self.workbench.request(path)["revision"], w["revision"])
+
+    def test_each_activity_resets_the_request_index_without_marking_sources_reviewed(self):
+        path, w = self.workbench.create()
+        act = self.client.act
+        key = "request_updates_since_report"
+        w = act(w, "task", kind="request", title="Edition?")
+        task = w["tasks"][-1]["id"]
+        w = act(w, "activity", state="waiting", text="Awaiting reply")
+        w = act(w, "task_status", task_id=task, status="unavailable")
+        self.assertEqual(self.client.summary(w, handoff=True)[key][0]["status"], "unavailable")
+        w = act(w, "activity", state="working", text="Checking the chart")
+        w = act(w, "task_status", task_id=w["tasks"][0]["id"], status="doing")
+        w = self.workbench.request(path, dict(action="source", kind="note", title="Edition",
+                                              text="Private answer", task_id=task))
+        result = self.client.summary(w, handoff=True)
+        note = w["sources"][-1]["id"]
+        self.assertEqual(result[key], [dict(id=w["events"][-1]["id"], type="source", actor="owner",
+                                           task_id=task, source_id=note)])
+        self.assertNotIn("Private answer", json.dumps(result))
+        w = act(w, "activity", state="idle", text="Review the new note next")
+        result = self.client.summary(w, handoff=True)
+        self.assertEqual(result[key], [])
+        self.assertEqual(result["pending_source_ids"], [note])
+        self.assertNotIn(key, self.client.summary(w))
 
     def test_completed_reuse_check_survives_a_later_report_without_adding_evidence(self):
         guide = (SCRIPT.parent / "docs" / "reuse.md").read_text(encoding="utf-8")

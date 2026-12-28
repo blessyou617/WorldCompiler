@@ -507,10 +507,36 @@ class Workbench(unittest.TestCase):
         for damaged in (PNG[:8], PNG[:-1] + b"!"):
             with self.subTest(size=len(damaged)):
                 original.write_bytes(damaged)
+                self.request(path + "/files/" + receipt["sources"][0]["id"], expected=409)
                 self.request(url, PNG, expected=409)
                 self.assertEqual(original.read_bytes(), damaged)
                 self.assertEqual(self.request(path), current)
                 self.assertEqual(list(original.parent.iterdir()), [original])
+
+    def test_new_upload_after_a_copy_omitted_the_empty_files_directory(self):
+        path, world = self.create()
+        files = self.root / world["id"] / "files"
+        files.rmdir()
+        receipt = self.request(path + "/files?name=route.txt", b"First survey")
+        source, = receipt["sources"]
+        self.assertEqual((files / source["id"]).read_bytes(), b"First survey")
+        self.assertEqual(self.request(path + "/files/" + source["id"], download=True), b"First survey")
+
+    def test_missing_original_with_inconsistent_size_is_not_restored(self):
+        path, world = self.create()
+        url = path + "/files?name=chart.png"
+        self.request(url, PNG)
+        folder = self.root / world["id"]
+        manifest = folder / "world.json"
+        record = json.loads(manifest.read_bytes())
+        source, = record["sources"]
+        original = folder / source["path"]
+        original.unlink()
+        source["size"] += 1
+        manifest.write_text(json.dumps(record), encoding="utf-8")
+        self.request(url, PNG, expected=409)
+        self.assertEqual(json.loads(manifest.read_bytes()), record)
+        self.assertFalse(original.exists())
 
     def test_evidence_origin_analysis_review_and_adoption_are_separate(self):
         path, _ = self.create()

@@ -369,6 +369,19 @@ def safe_path(folder, identifier, *, pattern="[0-9a-f]{32}"):
     return path
 
 
+def check_source_stream(stream, source):
+    """Check an open original against its receipt and rewind it for the caller."""
+    conflict = Problem(409, "原件与资料指纹不符，已保留原文件。请先核对并备份。")
+    if os.fstat(stream.fileno()).st_size != source["size"]:
+        raise conflict
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(256 * 1024), b""):
+        digest.update(chunk)
+    if digest.hexdigest() != source["sha256"]:
+        raise conflict
+    stream.seek(0)
+
+
 def cover_path(folder, version):
     return safe_path(folder / "covers", version, pattern=r"[0-9a-f]{32}\.(jpg|png|webp)")
 
@@ -478,9 +491,10 @@ def save(folder, world):
 
 
 class Store:
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, *, create=True):
         self.root = Path(data_dir).resolve()
-        self.root.mkdir(parents=True, exist_ok=True)
+        if create:
+            self.root.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
 
     def read(self, world_id):
@@ -616,17 +630,14 @@ class Store:
                 folder = self.root / world_id
                 dest = safe_path(folder / "files", (existing or source)["id"])
                 restore = existing is not None and not dest.exists()
+                if existing and existing["size"] != size:
+                    raise Problem(409, "原件大小与记录不符，请先核对并备份。")
                 if existing and not restore:
                     # A matching manifest entry alone does not establish that the bytes survived.
-                    conflict = Problem(409, "已有原件与资料指纹不符，已保留原文件。请先核对并备份。")
-                    if not dest.is_file() or dest.stat().st_size != size:
-                        raise conflict
-                    current = hashlib.sha256()
+                    if not dest.is_file():
+                        raise Problem(409, "原件位置或大小异常，请先核对并备份。")
                     with dest.open("rb") as original:
-                        for chunk in iter(lambda: original.read(256 * 1024), b""):
-                            current.update(chunk)
-                    if current.digest() != digest.digest():
-                        raise conflict
+                        check_source_stream(original, existing)
                 received(world, data, existing or source, duplicate=existing is not None)
                 created = False
                 try:
@@ -642,6 +653,8 @@ class Store:
                             os.fsync(restored.fileno())
                         world["events"][-1].update(restored=True, text=f"已恢复缺失的原件「{existing['title']}」")
                     elif not existing:
+                        # A copy of a note-only project may omit empty directories.
+                        dest.parent.mkdir(exist_ok=True)
                         staged.replace(dest)
                         created = True
                     save(folder, world)
@@ -664,5 +677,4 @@ class Store:
         return path, source
 
     def attachment(self, world_id, source_id):
-        path, source = self._attachment(self.read(world_id), source_id)
-        return path, source["filename"]
+        return self._attachment(self.read(world_id), source_id)

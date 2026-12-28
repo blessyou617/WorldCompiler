@@ -67,6 +67,18 @@ class RelationChecks(unittest.TestCase):
                     dict(kind="cycle", relation_ids=["1", "2"]),
                     dict(kind="disjoint", relation_ids=["3", "4"])])
 
+    def test_offline_scope_trims_edges_only_and_preserves_original_records(self):
+        padded = dict(edition="  A ", period="\tSpring", scenario="  ", conditions="Low tide\n")
+        trimmed = dict(edition="A", period="Spring", conditions="Low tide")
+        records = [edge("1", "north_of", **padded), edge("2", "south_of", **trimmed),
+                   measure("3", "distance", 0, 2, **padded), measure("4", "distance", 3, 4, **trimmed),
+                   edge("5", "south_of", **dict(trimmed, conditions="Low  tide"))]
+        original = copy.deepcopy(records)
+        self.assertEqual(relation_checks({"relations": records}), [
+            dict(kind="cycle", relation_ids=["1", "2"]),
+            dict(kind="disjoint", relation_ids=["3", "4"])])
+        self.assertEqual(records, original)
+
     def test_intersection_is_inclusive_and_compares_the_entire_group(self):
         records = [measure("d1", "distance", 0, 3), measure("d2", "distance", 3, 9, "b", "a"),
                    measure("d3", "distance", 3, 3), measure("other", "distance", 8, 9, "a", "c")]

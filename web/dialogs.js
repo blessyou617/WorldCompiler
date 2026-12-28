@@ -24,15 +24,20 @@ export function worldForm(w) {
     w?'rename':'create',w?'保存修改':'创建世界');
 }
 
-export function switcher(w,worlds,unreadable) {
+export function switcher(w,worlds,unreadable,fromLink=false) {
   const rows=worlds.map(o=>`<button type="button" class="row" data-action="open" data-id="${o.id}">
     <img class="thumb" loading="lazy" src="${esc(coverUrl(o))}" alt="">
     <span class="grow"><strong>${esc(o.name)}</strong><small>${o.sample?'示例 · ':''}${o.source_count} 份资料 · 更新于 ${shortDate(o.updated_at)} · ${esc(o.id.slice(0,6))}</small></span>
     ${o.id===w?.id?icon('check'):icon('right')}</button>`).join('');
-  return wrap('切换世界',`<div class="picker">${rows}</div>
+  const choices=`${rows?`<div class="picker">${rows}</div>`:''}
     ${unreadable.length?note('有 '+unreadable.length+' 份清单无法读取，请检查本地数据目录。'):''}
     <div class="actions">${button('new','新建世界','plus','btn primary')}
-    ${worlds.some(o=>o.sample)?'':button('sample','打开示例世界','compass')}</div>`);
+    ${worlds.some(o=>o.sample)?'':button('sample','打开示例世界','compass')}</div>`;
+  if(w) return wrap('切换世界',choices);
+  return `<section class="panel progress">
+    <div class="panel-heading"><h2>无法打开${fromLink?'链接中的':'上次使用的'}世界</h2>${button('retry','重试','history','btn compact')}</div>
+    <p>请检查工作台端口和数据目录后重试。${worlds.length?'也可以从下方选择其他世界。':''}</p>
+    ${choices}</section>`;
 }
 
 export function coverForm(w) {
@@ -202,10 +207,10 @@ export function report(w) {
   const info=agentInfo(w);
   return `<strong>${info.status}</strong>${field(info.detail)}${w.agent?note('最近报告 · '+shortDate(w.agent.updated_at)):''}`;
 }
-export function aiForm(w) {
+export function aiForm(w,address=location) {
   const prompt=`请按 WorldCompiler 的 AGENTS.md 和 docs/agent-api.md 接手已有项目，先只读核对进度、答复和待复核项。
-python -X utf8 wc_agent.py --port ${location.port||8765} --handoff ${w.id}
-项目清单：${location.origin}/api/worlds/${w.id}
+python -X utf8 wc_agent.py --port ${address.port||80} --handoff ${w.id}
+用客户端读取上面命令返回的 manifest_url。在浏览器中查看项目清单：${address.origin}/api/worlds/${w.id}
 继续调查，用我的语言展示真实进展和来源。遇到关键选择时，对比选项和依据，发给我直达问题的链接。私人资料只留在本机。`;
   return wrap('接入自己的 AI',`<div class="callout" id="ai-state">${report(w)}</div>
     <p>在本机用你的 AI 打开 WorldCompiler 仓库，发送以下指令。保持工作台服务运行，网页会同步显示它提交的记录。</p>
