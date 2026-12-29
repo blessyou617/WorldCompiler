@@ -1,8 +1,12 @@
 # WorldCompiler updates
 
+## Explore eight worlds in nine languages
+
+Choose a language on the [repository homepage](https://github.com/blessyou617/WorldCompiler) to switch the tour, introduction and AI prompt in place. Each edition includes localized place names and a still image for reduced motion. The eight stops now take 12.8 seconds per loop, down from 19.6. See the [image credits](docs/artwork.md).
+
 ## From a world name to a map another builder can continue
 
-[English guide](README.md) · [简体中文](docs/README.zh-CN.md)
+[English guide](https://github.com/blessyou617/WorldCompiler#user-content-wc-en) · [简体中文](https://github.com/blessyou617/WorldCompiler#user-content-wc-zh-cn)
 
 **Start with one message.** All nine README languages include a prompt you can send unchanged. Your AI asks which world you have in mind, prepares the local workbench and looks for compatible projects before starting a new map. You can choose to work independently.
 

@@ -1,11 +1,10 @@
-# WorldCompiler
-
-[English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Français** · [Deutsch](README.de.md)
+# [WorldCompiler](https://github.com/blessyou617/WorldCompiler#user-content-wc-fr) · Français
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
-    <img src="images/worlds.gif" width="100%" alt="Diaporama de huit mondes, avec des vues d’Aincrad, de Water Seven, de Hoenn et de Poudlard">
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.fr.jpg">
+    <source type="image/webp" srcset="images/worlds.fr.webp">
+    <img src="images/worlds.fr.gif" width="100%" alt="Un voyage à travers Aincrad, Orth, le pont de pierre, Water Seven, Shiganshina, Hoenn, la Comté et Poudlard.">
   </picture>
 </p>
 

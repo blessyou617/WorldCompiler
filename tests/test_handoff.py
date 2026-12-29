@@ -42,9 +42,12 @@ class Repository(unittest.TestCase):
         for folder in ("docs", "examples"):
             pages.extend((ROOT / folder).rglob("*.md"))
         for page in pages:
-            links = re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8"))
+            content = page.read_text(encoding="utf-8")
+            links = re.findall(r"\]\(([^)]+)\)", content)
             for link in links:
-                if "://" not in link:
+                if link.startswith("#"):
+                    self.assertRegex(content, rf'(?:id|name)="{re.escape(link[1:])}"', f"{page} -> {link}")
+                elif "://" not in link:
                     self.assertTrue((page.parent / link).is_file(), f"{page} -> {link}")
             if page in entries:
                 self.assertIn(entries[page], links)

@@ -1,11 +1,10 @@
-# WorldCompiler
-
-[English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · **Deutsch**
+# [WorldCompiler](https://github.com/blessyou617/WorldCompiler#user-content-wc-de) · Deutsch
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
-    <img src="images/worlds.gif" width="100%" alt="Bilder aus acht Welten im Wechsel, darunter Aincrad, Water Seven, Hoenn und Hogwarts">
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.de.jpg">
+    <source type="image/webp" srcset="images/worlds.de.webp">
+    <img src="images/worlds.de.gif" width="100%" alt="Eine Reise durch acht Welten mit Aincrad, Orth, der Steinbrücke, Water Seven, Shiganshina, Hoenn, dem Auenland und Hogwarts.">
   </picture>
 </p>
 

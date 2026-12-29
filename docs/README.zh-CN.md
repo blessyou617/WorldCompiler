@@ -1,11 +1,10 @@
-# WorldCompiler
-
-[English](../README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+# [WorldCompiler](https://github.com/blessyou617/WorldCompiler#user-content-wc-zh-cn) · 简体中文
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
-    <img src="images/worlds.gif" width="100%" alt="八个世界的风景轮播，从艾因格朗特浮空城到水之都、丰缘地区和霍格沃茨城堡">
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.zh-CN.jpg">
+    <source type="image/webp" srcset="images/worlds.zh-CN.webp">
+    <img src="images/worlds.zh-CN.gif" width="100%" alt="八个世界依次登场，艾因格朗特、奥斯、王都外的石桥、水之都、希干希纳区、丰缘地区、夏尔和霍格沃茨。">
   </picture>
 </p>
 

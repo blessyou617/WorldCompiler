@@ -2,7 +2,9 @@
 
 ## Eight worlds in the README
 
-The [animated tour](images/worlds.gif) and its [still opening frame](images/worlds.jpg) use existing illustrations and photographs. The edit includes cropping, scaling, shaded edges, titles and timed transitions. No AI-generated scenery appears in this sequence. The workbench does not import these images as covers, maps or evidence.
+The [homepage](../README.md) presents the same eight illustrations and photographs in nine languages. Each edition has its own titles, place names and alternative text. A stop lasts 1.6 seconds including the transition. The edit includes cropping, scaling, shaded edges, titles and timed transitions. No AI-generated scenery appears in this sequence. The workbench does not import these images as covers, maps or evidence.
+
+The English files are the [animated WebP](images/worlds.webp), [GIF fallback](images/worlds.gif) and [still opening frame](images/worlds.jpg) for readers who prefer reduced motion. The other editions use the same names with the language code before the extension, as in [worlds.zh-CN.webp](images/worlds.zh-CN.webp). All versions share the credits below.
 
 | Stop | Setting | Image source and credits |
 | --- | --- | --- |

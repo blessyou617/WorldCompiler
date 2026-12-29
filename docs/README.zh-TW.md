@@ -1,11 +1,10 @@
-# WorldCompiler
-
-[English](../README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+# [WorldCompiler](https://github.com/blessyou617/WorldCompiler#user-content-wc-zh-tw) · 繁體中文
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
-    <img src="images/worlds.gif" width="100%" alt="輪播艾恩葛朗特、水之都、豐緣地區與霍格華茲等八個世界的風景">
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.zh-TW.jpg">
+    <source type="image/webp" srcset="images/worlds.zh-TW.webp">
+    <img src="images/worlds.zh-TW.gif" width="100%" alt="依序走訪八個世界，艾恩葛朗特、奧斯、王都外的石橋、水之七島、希干希納區、豐緣地區、夏爾與霍格華茲。">
   </picture>
 </p>
 

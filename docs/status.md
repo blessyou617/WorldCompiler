@@ -8,11 +8,15 @@ All nine README prompts now work as text without a name substitution. The [AI se
 
 This revision covers guidance and static prompt checks. No onboarding rehearsal or external collaboration was performed. An open question for future collaboration work is how two independent contributions can preserve their parent revision and resolve overlapping changes.
 
-## README world tour
+## Repository homepage and world tour
 
-All nine introductions use the same [eight-stop sequence and image credits](artwork.md). The local GIF has 248 frames at 1240 × 534 and loops every 19.6 seconds. Decoding the sequence confirmed the timing and loop setting. Headless Chrome loaded the GIF from the nine local picture elements and switched to the JPEG with reduced motion enabled. The checks used 320 and 920 pixel containers. GitHub rendering was not tested for this change.
+Edit the standalone `docs/README.<language>.md` files, then run `python docs/build_readme.py` at the repository root. The generated [homepage](../README.md) contains all nine editions. The language links target anchors inside a group of native disclosure panels. Browsers with grouped disclosure support close the previous edition. Readers can also click a language heading directly. Earlier links to the standalone editions still work.
 
-Before publishing the new sequence, review redistribution terms for the six illustrated settings. The credits record the sources, the two photographic licenses and the modifications. The workbench assets and private world data are unchanged.
+Each edition pairs its prompt with a localized [eight-stop tour](artwork.md). Both animated formats have 208 frames at 1240 × 534 and loop every 12.8 seconds. Chrome requested all nine images even with panels closed. WebP reduces the combined transfer from 24.17 MB of GIFs to 6.25 MB. Reduced motion selects nine still JPEGs instead.
+
+GitHub's Markdown rendering API retained the nine panels and 72 same-page links. In a local preview of that output, Chrome switched between all pairs of languages without leaving the page. Tests covered 320 and 920 pixel containers, direct links, manual disclosure and reduced motion. The preview also used the repository's page layout at 390 and 1440 pixels. All 90 Python tests and 9 view tests on Node 22 passed.
+
+Check the published homepage after the next push and test fragment navigation in other browsers. Redistribution terms for the first six illustrations remain unverified. See the [credits and limitations](artwork.md).
 
 ## Improvements proposed by world builders
 

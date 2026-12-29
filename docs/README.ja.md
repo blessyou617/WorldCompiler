@@ -1,11 +1,10 @@
-# WorldCompiler
-
-[English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+# [WorldCompiler](https://github.com/blessyou617/WorldCompiler#user-content-wc-ja) · 日本語
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
-    <img src="images/worlds.gif" width="100%" alt="アインクラッド、水の都、ホウエン地方、ホグワーツなど、8つの世界を巡るスライドショー">
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.ja.jpg">
+    <source type="image/webp" srcset="images/worlds.ja.webp">
+    <img src="images/worlds.ja.gif" width="100%" alt="アインクラッド、オース、王都郊外の石橋、ウォーターセブン、シガンシナ区、ホウエン地方、ホビット庄、ホグワーツを巡るスライドショー。">
   </picture>
 </p>
 

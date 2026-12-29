@@ -1,11 +1,10 @@
-# WorldCompiler
-
-[English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+# [WorldCompiler](https://github.com/blessyou617/WorldCompiler#user-content-wc-ko) · 한국어
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
-    <img src="images/worlds.gif" width="100%" alt="아인크라드, 물의 도시, 호연지방, 호그와트 등 여덟 세계의 풍경을 차례로 보여 주는 슬라이드 쇼">
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.ko.jpg">
+    <source type="image/webp" srcset="images/worlds.ko.webp">
+    <img src="images/worlds.ko.gif" width="100%" alt="아인크라드, 오스, 왕도 외곽의 돌다리, 워터 세븐, 시간시나 구, 호연지방, 샤이어, 호그와트를 차례로 보여 주는 슬라이드 쇼.">
   </picture>
 </p>
 
