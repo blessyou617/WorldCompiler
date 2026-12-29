@@ -24,10 +24,13 @@ class Images(HTMLParser):
     def __init__(self):
         super().__init__()
         self.images = []
+        self.sources = []
 
     def handle_starttag(self, tag, attrs):
         if tag == "img":
             self.images.append(dict(attrs))
+        if tag == "source":
+            self.sources.append(dict(attrs))
 
 
 class Readmes(unittest.TestCase):
@@ -41,18 +44,24 @@ class Readmes(unittest.TestCase):
                         path = posixpath.relpath(target, posixpath.dirname(page) or ".")
                         self.assertIn(f"[{language}]({path})", content)
 
-    def test_local_illustrations_with_descriptions(self):
+    def test_world_tour_and_reduced_motion_alternative(self):
         for page in PAGES.values():
             with self.subTest(page=page):
                 parser = Images()
                 parser.feed((ROOT / page).read_text(encoding="utf-8"))
-                paths = []
-                for image in parser.images:
-                    self.assertTrue((image.get("alt") or "").strip(), image)
-                    paths.append(posixpath.normpath(posixpath.join(posixpath.dirname(page), image["src"])))
-                self.assertCountEqual(paths, ["docs/images/aincrad.jpg", "docs/images/hoenn.jpg"])
-                for path in paths:
-                    self.assertTrue((ROOT / path).is_file(), path)
+                image, = parser.images
+                still, = parser.sources
+                self.assertTrue(image["alt"].strip())
+                self.assertEqual(still["media"], "(prefers-reduced-motion: reduce)")
+                for path, filename in [(image["src"], "worlds.gif"), (still["srcset"], "worlds.jpg")]:
+                    asset = posixpath.normpath(posixpath.join(posixpath.dirname(page), path))
+                    self.assertEqual(asset, "docs/images/" + filename)
+                    self.assertTrue((ROOT / asset).is_file(), path)
+
+        animation = (ROOT / "docs/images/worlds.gif").read_bytes()
+        self.assertTrue(animation.startswith(b"GIF89a"))
+        self.assertIn(b"NETSCAPE2.0\x03\x01\x00\x00", animation)
+        self.assertTrue(animation.endswith(b";"))
 
     def test_single_copyable_prompt(self):
         for page in PAGES.values():

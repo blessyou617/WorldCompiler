@@ -3,8 +3,10 @@
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
 <p align="center">
-  <a href="images/aincrad.jpg"><img src="images/aincrad.jpg" width="45%" alt="《소드 아트 온라인》의 부유성 아인크라드"></a>
-  <a href="images/hoenn.jpg"><img src="images/hoenn.jpg" width="54%" alt="화산부터 동쪽 섬들까지 한눈에 보이는 《포켓몬스터》의 호연지방 지도"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
+    <img src="images/worlds.gif" width="100%" alt="아인크라드, 물의 도시, 호연지방, 호그와트 등 여덟 세계의 풍경을 차례로 보여 주는 슬라이드 쇼">
+  </picture>
 </p>
 
 **좋아하는 세계에 발을 들일 수 있다면, 어디부터 가 보고 싶으세요?**
@@ -55,4 +57,4 @@ AI는 같은 세계를 다루는 프로젝트를 찾아 이용할 수 있는 자
 
 </details>
 
-*이 페이지에 영감을 준 《소드 아트 온라인》과 《포켓몬스터》의 세계를 담은 이미지입니다. [이미지 출처](artwork.md)*
+*[여덟 세계의 풍경 이미지 출처와 크레디트](artwork.md)*

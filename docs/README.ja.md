@@ -3,8 +3,10 @@
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
 <p align="center">
-  <a href="images/hoenn.jpg"><img src="images/hoenn.jpg" width="54%" alt="『ポケットモンスター』のホウエン地方の地図。火山から東の島々までを見渡せる"></a>
-  <a href="images/aincrad.jpg"><img src="images/aincrad.jpg" width="45%" alt="『ソードアート・オンライン』の浮遊城アインクラッド"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
+    <img src="images/worlds.gif" width="100%" alt="アインクラッド、水の都、ホウエン地方、ホグワーツなど、8つの世界を巡るスライドショー">
+  </picture>
 </p>
 
 **大好きな世界に足を踏み入れたら、まずどこへ行きますか？**
@@ -55,4 +57,4 @@ AI は同じ世界を扱うプロジェクトを探し、利用できる成果�
 
 </details>
 
-*このページの着想のもとになった『ポケットモンスター』と『ソードアート・オンライン』の世界を画像で紹介しています。[画像クレジット](artwork.md)*
+*8つの世界の風景 · [画像の出典とクレジット](artwork.md)*

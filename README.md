@@ -3,8 +3,10 @@
 **English** · [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md)
 
 <p align="center">
-  <a href="docs/images/aincrad.jpg"><img src="docs/images/aincrad.jpg" width="45%" alt="Aincrad, the floating castle from Sword Art Online"></a>
-  <a href="docs/images/hoenn.jpg"><img src="docs/images/hoenn.jpg" width="54%" alt="Map of Hoenn from Pokémon, from the volcano to the eastern islands"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/worlds.jpg">
+    <img src="docs/images/worlds.gif" width="100%" alt="A tour of eight worlds, from the floating castle of Aincrad to Water Seven, Hoenn and Hogwarts">
+  </picture>
 </p>
 
 **If you could step into a world you love, where would you go first?**
@@ -57,4 +59,4 @@ Follow the [Lanwan handoff](examples/lanwan/README.md) to recover a frozen map a
 
 </details>
 
-*Sword Art Online and Pokémon images illustrate the worlds that inspired this page. [Image credits](docs/artwork.md)*
+*[The eight worlds and their image credits](docs/artwork.md)*

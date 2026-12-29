@@ -1,15 +1,21 @@
 # Artwork and credits
 
-## README illustrations
+## Eight worlds in the README
 
-The project owner supplied these two JPEG files for the multilingual introduction. The files retain their original composition, resolution and visible marks. They appear only in the documentation. The workbench does not import them as covers, working maps or evidence.
+The [animated tour](images/worlds.gif) and its [still opening frame](images/worlds.jpg) use existing illustrations and photographs. The edit includes cropping, scaling, shaded edges, titles and timed transitions. No AI-generated scenery appears in this sequence. The workbench does not import these images as covers, maps or evidence.
 
-| Image | Visible attribution | Context |
+| Stop | Setting | Image source and credits |
 | --- | --- | --- |
-| [Aincrad](images/aincrad.jpg) · 1266 × 1080 | ©川原 礫／アスキー・メディアワークス／SAO Project | [Sword Art Online · Aincrad](https://www.swordart-online.net/aincrad/) |
-| [Hoenn](images/hoenn.jpg) · 1200 × 848 | 知乎 @回望风逝 | [Pokémon Omega Ruby and Alpha Sapphire · Hoenn](https://www.pokemon.co.jp/ex/oras/feature/02.html) |
+| 01 · Aincrad | [Sword Art Online](https://www.swordart-online.net/aincrad/) | [Owner-supplied image](images/aincrad.jpg). Visible credit ©川原 礫／アスキー・メディアワークス／SAO Project. |
+| 02 · Orth | Made in Abyss | The city around the Great Pit. [WallpaperAccess image](https://wallpaperaccess.com/full/1620331.png) listed by [TopHinhAnhDep](https://tophinhanhdep.com/anh-anime/made-in-abyss-wallpapers/). |
+| 03 · Stone Bridge | Frieren: Beyond Journey’s End | Bridge outside the royal capital, [スタジオワイエス art board bo001_04](https://frieren-anime.jp/wp-content/uploads/2023/10/bo001_04_%E7%8E%8B%E9%83%BD%E5%91%A8%E8%BE%BA_%E6%A9%8B%E3%81%AE%E8%A2%82_%E6%9C%9D_%E6%99%B4%E3%82%8C-1024x662.jpg) from the [official gallery](https://frieren-anime.jp/special/gallery/). © 山田鐘人・アベツカサ／小学館／「葬送のフリーレン」製作委員会. |
+| 04 · Water Seven | One Piece | [Water Seven panorama](https://opwiki.org/images/Water_Seven.jpg) from [OPwiki](https://opwiki.org/wiki?filetimestamp=20110722092701&title=Datei%3AWater_Seven.jpg). |
+| 05 · Shiganshina | Attack on Titan | City and wall detail from [Alouette](https://www.alouette.fr/le-createur-de-l-attaque-des-titans-tres-attendu-au-festival-de-la-bd-d-angouleme), which credits a YouTube capture by @Ultra_Dean. |
+| 06 · Hoenn | [Pokémon](https://www.pokemon.co.jp/ex/oras/feature/02.html) | [Owner-supplied map](images/hoenn.jpg). Visible mark 知乎 @回望风逝. |
+| 07 · The Shire | The Hobbit | [Hobbiton, New Zealand](https://commons.wikimedia.org/wiki/File:Hobbiton,_New_Zealand.jpg), a photograph of the Bag End set by Tom Hall, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). |
+| 08 · Hogwarts | Harry Potter | [Hogwarts](https://commons.wikimedia.org/wiki/File:Hogwarts_%2828731105444%29.jpg), a night photograph at Universal Studios Hollywood by HarshLight, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). |
 
-The links identify the settings. The original publication pages and redistribution terms for these particular copies have not been verified. A watermark alone does not establish authorship. This project grants no rights to the third-party images.
+The links identify the images or their context. Publication history and redistribution terms for the first six images have not been verified. A mark or a hosting site alone cannot establish authorship. The two photo licenses apply to the respective photographs. This project grants no additional rights to third-party material.
 
 ## Local workbench artwork
 

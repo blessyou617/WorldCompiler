@@ -8,6 +8,12 @@ All nine README prompts now work as text without a name substitution. The [AI se
 
 This revision covers guidance and static prompt checks. No onboarding rehearsal or external collaboration was performed. An open question for future collaboration work is how two independent contributions can preserve their parent revision and resolve overlapping changes.
 
+## README world tour
+
+All nine introductions use the same [eight-stop sequence and image credits](artwork.md). The local GIF has 248 frames at 1240 × 534 and loops every 19.6 seconds. Decoding the sequence confirmed the timing and loop setting. Headless Chrome loaded the GIF from the nine local picture elements and switched to the JPEG with reduced motion enabled. The checks used 320 and 920 pixel containers. GitHub rendering was not tested for this change.
+
+Before publishing the new sequence, review redistribution terms for the six illustrated settings. The credits record the sources, the two photographic licenses and the modifications. The workbench assets and private world data are unchanged.
+
 ## Improvements proposed by world builders
 
 [Decision 13](constitution.md) adds a [feedback procedure](mapping-guide.md) for the owner's AI. In an offline exercise, a fresh instance of the same model kept a village bell schedule local and found the existing rule for silence in a journal. It proposed an issue for an unresolved ambiguity in event order, avoided a duplicate conversion fix and chose a small tested pull request when the duplicate was removed from the scenario.

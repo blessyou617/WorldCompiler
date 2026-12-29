@@ -3,8 +3,10 @@
 [English](../README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
 <p align="center">
-  <a href="images/hoenn.jpg"><img src="images/hoenn.jpg" width="54%" alt="《寶可夢》豐緣地區的火山、海岸與東側群島"></a>
-  <a href="images/aincrad.jpg"><img src="images/aincrad.jpg" width="45%" alt="《刀劍神域》的浮游城艾恩葛朗特"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
+    <img src="images/worlds.gif" width="100%" alt="輪播艾恩葛朗特、水之都、豐緣地區與霍格華茲等八個世界的風景">
+  </picture>
 </p>
 
 **如果能走進最喜歡的世界，你會從哪裡出發？**
@@ -55,4 +57,4 @@ AI 會先尋找同一個世界的專案，在本機接續可沿用的成果。�
 
 </details>
 
-*《寶可夢》和《刀劍神域》圖片用來呈現創作靈感。[圖片說明與署名](artwork.md)*
+*[八個世界的風景圖片來源與署名](artwork.md)*

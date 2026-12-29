@@ -3,8 +3,10 @@
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Français** · [Deutsch](README.de.md)
 
 <p align="center">
-  <a href="images/hoenn.jpg"><img src="images/hoenn.jpg" width="54%" alt="Carte de Hoenn dans Pokémon, du volcan aux îles de l’est"></a>
-  <a href="images/aincrad.jpg"><img src="images/aincrad.jpg" width="45%" alt="Aincrad, le château flottant de Sword Art Online"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
+    <img src="images/worlds.gif" width="100%" alt="Diaporama de huit mondes, avec des vues d’Aincrad, de Water Seven, de Hoenn et de Poudlard">
+  </picture>
 </p>
 
 **Si vous pouviez entrer dans un monde que vous aimez, où iriez-vous en premier ?**
@@ -53,4 +55,4 @@ Suivez l’[exercice de reprise de Lanwan](../examples/lanwan/README.md) pour re
 
 </details>
 
-*Les images de Pokémon et de Sword Art Online illustrent les mondes qui ont inspiré cette page. [Crédits des images](artwork.md)*
+*[Sources et crédits des paysages des huit mondes](artwork.md)*

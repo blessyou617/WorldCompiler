@@ -3,8 +3,10 @@
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · **Deutsch**
 
 <p align="center">
-  <a href="images/aincrad.jpg"><img src="images/aincrad.jpg" width="45%" alt="Aincrad, die schwebende Burg aus Sword Art Online"></a>
-  <a href="images/hoenn.jpg"><img src="images/hoenn.jpg" width="54%" alt="Karte der Pokémon-Region Hoenn, vom Vulkan bis zu den Inseln im Osten"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
+    <img src="images/worlds.gif" width="100%" alt="Bilder aus acht Welten im Wechsel, darunter Aincrad, Water Seven, Hoenn und Hogwarts">
+  </picture>
 </p>
 
 **Wenn du eine deiner Lieblingswelten betreten könntest, wohin würdest du zuerst gehen?**
@@ -53,4 +55,4 @@ Mit der [Anleitung zur Übernahme von Lanwan](../examples/lanwan/README.md) kann
 
 </details>
 
-*Die Bilder aus Sword Art Online und Pokémon zeigen die Welten, die diese Seite inspiriert haben. [Bildnachweise](artwork.md)*
+*[Quellen und Bildnachweise zu den Landschaften der acht Welten](artwork.md)*

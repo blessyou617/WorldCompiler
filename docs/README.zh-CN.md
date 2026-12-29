@@ -3,8 +3,10 @@
 [English](../README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
 <p align="center">
-  <a href="images/aincrad.jpg"><img src="images/aincrad.jpg" width="45%" alt="《刀剑神域》里悬在云层之上的艾因格朗特"></a>
-  <a href="images/hoenn.jpg"><img src="images/hoenn.jpg" width="54%" alt="《宝可梦》丰缘地区地图，从火山一路延伸到东边的群岛"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="images/worlds.jpg">
+    <img src="images/worlds.gif" width="100%" alt="八个世界的风景轮播，从艾因格朗特浮空城到水之都、丰缘地区和霍格沃茨城堡">
+  </picture>
 </p>
 
 **如果能走进你最喜欢的世界，你想先去哪儿？**
@@ -59,4 +61,4 @@ WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字�
 
 </details>
 
-*《刀剑神域》和《宝可梦》配图用于展示创作灵感，工作台不会自动生成这些图片。[图片说明与署名](artwork.md)*
+*[八个世界的图片来源与署名](artwork.md)*
