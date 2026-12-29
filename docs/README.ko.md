@@ -12,7 +12,9 @@
 
 아인크라드 1층 가장자리를 따라 걸어 볼까요? 호연지방의 섬들을 잇는 뱃길을 그려 봐도 좋겠죠. 오래전 공책에 그려 둔 마을에서 출발해도 좋아요.
 
-WorldCompiler는 평소 쓰는 AI와 함께 단서를 모으고, 하나하나 출처를 짚어 가며 지도를 구상하는 공간입니다.
+WorldCompiler는 내 컴퓨터에서 평소 쓰는 AI와 함께 지도를 만드는 작업 공간이에요. 소설, 만화, 애니메이션, 게임 속 세계든 직접 상상한 세계든, 장소와 길에 관한 단서를 모으고 그 출처를 확인할 수 있어요.
+
+함께 떠날 사람을 찾고 있다면 [토론방](https://github.com/blessyou617/WorldCompiler/discussions)에서 꼭 걸어 보고 싶은 길과 모퉁이를 돌면 만나고 싶은 풍경을 이야기해 보세요.
 
 ## AI에 보낼 첫 메시지
 
@@ -52,7 +54,7 @@ AI는 같은 세계를 다루는 프로젝트를 찾아 이용할 수 있는 자
 
 [Lanwan 인수인계 절차](../examples/lanwan/README.md)를 따라 보세요. 지도를 보존 당시의 상태로 복원하고 기존 작업을 덮어쓰지 않고도 수정을 제안할 수 있습니다. Lanwan과 Mist Isles는 모두 연습용으로 만든 가상의 세계입니다. 자료에는 연습용으로 제공된 설명이 들어 있으며 원본 서적이나 스캔본은 없습니다.
 
-[창립 당시 결정 사항](constitution.md) · [제품 방향](product.md) · [로드맵](roadmap.md) · [검증 범위](status.md) · [기여 방법](../AGENTS.md)
+[창립 당시 결정 사항](constitution.md) · [제품 방향](product.md) · [로드맵](roadmap.md) · [검증 범위](status.md) · [기여 방법](../CONTRIBUTING.md) · [AI 작업 지침](../AGENTS.md)
 
 </details>
 

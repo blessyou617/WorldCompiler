@@ -103,3 +103,10 @@ class Readmes(unittest.TestCase):
                 self.assertIn(HOME, prompts[0])
                 self.assertIn("AGENTS.md", prompts[0])
                 self.assertNotRegex(prompts[0], r"\[[^\]\n]+\]", "The prompt should work without edits")
+
+    def test_every_language_invites_builders_and_links_the_agent_guide(self):
+        for code, panel in zip(LANGUAGES, self.panels):
+            with self.subTest(code=code):
+                self.assertIn(f"]({HOME}/discussions)", panel.split("```text")[0])
+                self.assertIn("](CONTRIBUTING.md)", panel)
+                self.assertIn("](AGENTS.md)", panel)

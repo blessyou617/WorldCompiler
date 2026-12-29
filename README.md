@@ -15,13 +15,17 @@
   </picture>
 </p>
 
-Walk the rim of Aincrad’s first floor. Chart a sea route through Hoenn. Or start with the village you sketched in a notebook. WorldCompiler gives you and your AI a place to collect clues, trace each detail to its source and plan a map together.
+Walk the rim of Aincrad’s first floor. Chart a sea route through Hoenn. Or start with the village you sketched in a notebook.
+
+WorldCompiler is a local worldbuilding workbench for mapping fictional worlds. Bring a game, an anime, a manga, a novel or a world of your own. Your AI compares clues across chapters, scenes and maps. Together you can trace a road back to its source and leave a map someone else can continue.
+
+Looking for company? [Tell us which road you’d take](https://github.com/blessyou617/WorldCompiler/discussions) and what you hope to see around the bend. Someone else may be dreaming of the same journey.
 
 [What's new in WorldCompiler](CHANGELOG.md)
 
 ## Start with one prompt
 
-Send this as written to an AI that can edit files and run commands on your computer. You can add a world name, an edition or a favorite place now, or tell your AI when it asks.
+Send this to an AI that can edit files and run commands on your computer. It can follow the [agent guide](AGENTS.md) from just a world name. Add a favorite place now or wait for it to ask.
 
 ```text
 Help me build a world using AGENTS.md at https://github.com/blessyou617/WorldCompiler
@@ -53,13 +57,15 @@ Stop the server with Ctrl+C. Back up the entire `worlds/` folder before changing
 </details>
 
 <details>
-<summary><strong>How the project works</strong></summary>
+<summary><strong>How mapmakers and AI agents work together</strong></summary>
 
-[Local workbench](docs/workbench.md) · [Mapping guide](docs/mapping-guide.md) · [Reuse maps, data and tools](docs/reuse.md) · [Share a tool on GitHub](docs/tool-sharing.md) · [AI interface](docs/agent-api.md) · [Base map agreement](docs/base-map.md)
+The [mapping guide](docs/mapping-guide.md) covers fictional geography, from checking the scale of fantasy maps to comparing different editions of the same place. The [scene guide](docs/scene-guide.md) connects a view you remember to the terrain, weather and light that could make it possible.
+
+[Local workbench](docs/workbench.md) · [Reuse maps, data and tools](docs/reuse.md) · [Share a tool on GitHub](docs/tool-sharing.md) · [AI interface](docs/agent-api.md) · [Base map agreement](docs/base-map.md)
 
 Follow the [Lanwan handoff](examples/lanwan/README.md) to recover a frozen map and propose a correction without overwriting earlier work. Both Lanwan and Mist Isles are fictional exercises. The packets contain descriptions supplied for the exercise, with no underlying books or scans.
 
-[Founding decisions](docs/constitution.md) · [Product](docs/product.md) · [Roadmap](docs/roadmap.md) · [Verified scope](docs/status.md) · [Contributing](AGENTS.md)
+[Founding decisions](docs/constitution.md) · [Product](docs/product.md) · [Roadmap](docs/roadmap.md) · [Verified scope](docs/status.md) · [Contributing](CONTRIBUTING.md)
 
 </details>
 
@@ -82,7 +88,9 @@ Follow the [Lanwan handoff](examples/lanwan/README.md) to recover a frozen map a
 
 沿着艾因格朗特第一层的外缘走一圈，要花几天？从丰缘的港口出海，哪条航线能绕开暗礁？也许你想去的地方，只在自己小时候画的一张草图上。
 
-WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字，AI 去找资料、比对线索，逐步把地点和路线标到地图上。
+想把小说、动漫或游戏里的世界画成地图？告诉你的 AI 一个世界的名字，也可以从自己的原创世界开始。AI 会比对章节、画面和地图里的线索。在 WorldCompiler 的本地工作台上，你能看到每个地点和每条路线的依据，还有哪些地方说不准。
+
+想找人同行？来[讨论区](https://github.com/blessyou617/WorldCompiler/discussions)聊聊你最想走的那条路，还有你期待在转弯处看到的风景。
 
 [查看本次更新说明](CHANGELOG.md)
 
@@ -126,7 +134,7 @@ WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字�
 
 [岚湾交接演练](examples/lanwan/README.md) 展示如何恢复旧版地图、在独立记录中提出修订。岚湾与雾潮群岛都是虚构示例。
 
-[创始决定](docs/constitution.md) · [产品方向](docs/product.md) · [长期路线](docs/roadmap.md) · [验证记录](docs/status.md) · [参与开发](AGENTS.md)
+[创始决定](docs/constitution.md) · [产品方向](docs/product.md) · [长期路线](docs/roadmap.md) · [验证记录](docs/status.md) · [贡献指南](CONTRIBUTING.md) · [AI 工作指南](AGENTS.md)
 
 </details>
 
@@ -149,7 +157,9 @@ WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字�
 
 從豐緣的港口啟航，怎麼走才能避開暗礁？沿著艾恩葛朗特第一層的外緣走一圈，要花幾天？也許你想去的地方，只在童年時畫過的一張草圖上。
 
-WorldCompiler 讓你和自己的 AI 一起考證這個世界。給它一個名字，讓它去比對資料，逐步把地點和路線標在地圖上。
+不論是小說、動漫、遊戲裡的世界，還是你自己的原創世界，都能在 WorldCompiler 的本機工作台上和慣用的 AI 一起繪製地圖。AI 幫你比對線索，你可以隨時查閱地點和路線的出處。
+
+想找個旅伴嗎？來[討論區](https://github.com/blessyou617/WorldCompiler/discussions)聊聊你最想走的那條路，還有你期待在轉角遇見的風景。
 
 ## 把這段話直接傳給 AI
 
@@ -189,7 +199,7 @@ AI 會先尋找同一個世界的專案，在本機接續可沿用的成果。�
 
 [嵐灣交接演練](examples/lanwan/README.md) 示範如何還原舊版地圖並獨立提出修訂。嵐灣和霧潮群島均為虛構範例。
 
-[創始決定](docs/constitution.md) · [產品方向](docs/product.md) · [發展路線](docs/roadmap.md) · [驗證紀錄](docs/status.md) · [參與開發](AGENTS.md)
+[創始決定](docs/constitution.md) · [產品方向](docs/product.md) · [發展路線](docs/roadmap.md) · [驗證紀錄](docs/status.md) · [貢獻指南](CONTRIBUTING.md) · [AI 工作指南](AGENTS.md)
 
 </details>
 
@@ -212,7 +222,9 @@ AI 會先尋找同一個世界的專案，在本機接續可沿用的成果。�
 
 ホウエン地方の島々を巡るなら、どんな航路を取りますか？ アインクラッド第1層の外周を歩いて一周するには、何日かかるでしょう。昔、ノートに描いた村から旅を始めるのもいいですね。
 
-WorldCompiler は、いつもの AI と一緒に手がかりを集め、一つひとつの出典をたどりながら、地図の構想を練る場所です。
+小説や漫画、アニメ、ゲームの世界も、自分で創作した世界も、いつもの AI と一緒に地図にしてみませんか。WorldCompiler は手元のパソコンで使える作業場です。場所や道の手がかりを集めて、出典をたどれます。
+
+旅の仲間を探しているなら、歩いてみたい道や、その曲がり角の先に見たい景色を[ディスカッション](https://github.com/blessyou617/WorldCompiler/discussions)で語り合いませんか？
 
 ## 最初に AI に送るメッセージ
 
@@ -252,7 +264,7 @@ AI は同じ世界を扱うプロジェクトを探し、利用できる成果�
 
 [Lanwan の引き継ぎ手順](examples/lanwan/README.md)に沿って、保存済みの地図を当時の状態に復元し、元の作業を上書きせずに修正を提案できます。Lanwan と Mist Isles はどちらも架空の世界を使った練習例です。資料には練習用に用意した記述を収めています。元になる書籍やスキャン画像はありません。
 
-[設立時の決定事項](docs/constitution.md) · [製品の方針](docs/product.md) · [ロードマップ](docs/roadmap.md) · [検証済みの範囲](docs/status.md) · [開発への参加](AGENTS.md)
+[設立時の決定事項](docs/constitution.md) · [製品の方針](docs/product.md) · [ロードマップ](docs/roadmap.md) · [検証済みの範囲](docs/status.md) · [参加ガイド](CONTRIBUTING.md) · [AI 向けの手引き](AGENTS.md)
 
 </details>
 
@@ -275,7 +287,9 @@ AI は同じ世界を扱うプロジェクトを探し、利用できる成果�
 
 아인크라드 1층 가장자리를 따라 걸어 볼까요? 호연지방의 섬들을 잇는 뱃길을 그려 봐도 좋겠죠. 오래전 공책에 그려 둔 마을에서 출발해도 좋아요.
 
-WorldCompiler는 평소 쓰는 AI와 함께 단서를 모으고, 하나하나 출처를 짚어 가며 지도를 구상하는 공간입니다.
+WorldCompiler는 내 컴퓨터에서 평소 쓰는 AI와 함께 지도를 만드는 작업 공간이에요. 소설, 만화, 애니메이션, 게임 속 세계든 직접 상상한 세계든, 장소와 길에 관한 단서를 모으고 그 출처를 확인할 수 있어요.
+
+함께 떠날 사람을 찾고 있다면 [토론방](https://github.com/blessyou617/WorldCompiler/discussions)에서 꼭 걸어 보고 싶은 길과 모퉁이를 돌면 만나고 싶은 풍경을 이야기해 보세요.
 
 ## AI에 보낼 첫 메시지
 
@@ -315,7 +329,7 @@ AI는 같은 세계를 다루는 프로젝트를 찾아 이용할 수 있는 자
 
 [Lanwan 인수인계 절차](examples/lanwan/README.md)를 따라 보세요. 지도를 보존 당시의 상태로 복원하고 기존 작업을 덮어쓰지 않고도 수정을 제안할 수 있습니다. Lanwan과 Mist Isles는 모두 연습용으로 만든 가상의 세계입니다. 자료에는 연습용으로 제공된 설명이 들어 있으며 원본 서적이나 스캔본은 없습니다.
 
-[창립 당시 결정 사항](docs/constitution.md) · [제품 방향](docs/product.md) · [로드맵](docs/roadmap.md) · [검증 범위](docs/status.md) · [기여 방법](AGENTS.md)
+[창립 당시 결정 사항](docs/constitution.md) · [제품 방향](docs/product.md) · [로드맵](docs/roadmap.md) · [검증 범위](docs/status.md) · [기여 방법](CONTRIBUTING.md) · [AI 작업 지침](AGENTS.md)
 
 </details>
 
@@ -336,7 +350,11 @@ AI는 같은 세계를 다루는 프로젝트를 찾아 이용할 수 있는 자
   </picture>
 </p>
 
-Traza una ruta por mar entre las islas de Hoenn. Recorre a pie el borde del primer piso de Aincrad. O empieza por el pueblo que dibujaste en un cuaderno. Con WorldCompiler puedes reunir pistas, rastrear el origen de cada detalle y planear el mapa junto a tu IA.
+Traza una ruta por mar entre las islas de Hoenn. Recorre a pie el borde del primer piso de Aincrad. O empieza por el pueblo que dibujaste en un cuaderno.
+
+Con WorldCompiler y tu propia IA puedes trazar el mapa de una novela, un anime, un videojuego o un mundo que inventaste. En tu equipo guardas las pistas y las fuentes para comprobar cada detalle.
+
+Si te apetece, [cuéntanos adónde irías](https://github.com/blessyou617/WorldCompiler/discussions). Quizá alguien más quiera dibujar contigo el camino hasta allí.
 
 ## Basta con un mensaje
 
@@ -376,7 +394,7 @@ Detén el servidor con Ctrl+C. Antes de pasar a otra copia del proyecto, haz una
 
 La [guía de Lanwan](examples/lanwan/README.md) te enseña a recuperar una versión fija del mapa y proponer una corrección sin sobrescribir el trabajo anterior. Lanwan y Mist Isles son ejercicios ficticios. Las descripciones se crearon para estos ejercicios y no proceden de libros ni de documentos escaneados.
 
-[Decisiones fundacionales](docs/constitution.md) · [Producto](docs/product.md) · [Hoja de ruta](docs/roadmap.md) · [Alcance verificado](docs/status.md) · [Cómo contribuir](AGENTS.md)
+[Decisiones fundacionales](docs/constitution.md) · [Producto](docs/product.md) · [Hoja de ruta](docs/roadmap.md) · [Alcance verificado](docs/status.md) · [Guía para la IA](AGENTS.md) · [Cómo contribuir](CONTRIBUTING.md)
 
 </details>
 
@@ -397,7 +415,11 @@ La [guía de Lanwan](examples/lanwan/README.md) te enseña a recuperar una versi
   </picture>
 </p>
 
-Trace uma rota de barco pelas ilhas de Hoenn. Dê a volta a pé no primeiro andar de Aincrad. Ou comece pela vila que você desenhou no caderno. No WorldCompiler, você e sua IA podem reunir pistas, descobrir de onde veio cada detalhe e planejar o mapa juntos.
+Trace uma rota de barco pelas ilhas de Hoenn. Dê a volta a pé no primeiro andar de Aincrad. Ou comece pela vila que você desenhou no caderno.
+
+Com o WorldCompiler e a sua própria IA, você pode mapear o universo de um livro, de um anime, de um jogo ou de uma história que você inventou. As pistas ficam no seu computador, com as fontes para você conferir cada detalhe.
+
+Se quiser, [conte aonde você iria](https://github.com/blessyou617/WorldCompiler/discussions). Quem sabe alguém também queira traçar o caminho até lá com você?
 
 ## Comece com uma única mensagem
 
@@ -437,7 +459,7 @@ Use Ctrl+C para encerrar o servidor. Antes de mudar para outra cópia do projeto
 
 O [guia de Lanwan](examples/lanwan/README.md) ensina a recuperar uma versão fixa do mapa e propor uma correção sem sobrescrever o trabalho anterior. Lanwan e Mist Isles são exercícios fictícios. As descrições foram criadas para esses exercícios e não vieram de livros nem de documentos digitalizados.
 
-[Decisões iniciais](docs/constitution.md) · [Produto](docs/product.md) · [Plano de desenvolvimento](docs/roadmap.md) · [Escopo verificado](docs/status.md) · [Como contribuir](AGENTS.md)
+[Decisões iniciais](docs/constitution.md) · [Produto](docs/product.md) · [Plano de desenvolvimento](docs/roadmap.md) · [Escopo verificado](docs/status.md) · [Guia para a IA](AGENTS.md) · [Como contribuir](CONTRIBUTING.md)
 
 </details>
 
@@ -458,7 +480,11 @@ O [guia de Lanwan](examples/lanwan/README.md) ensina a recuperar uma versão fix
   </picture>
 </p>
 
-Tracez une route maritime entre les îles de Hoenn. Longez le bord du premier étage d’Aincrad. Ou partez du village que vous avez dessiné dans un carnet. Avec WorldCompiler, vous et votre IA pouvez rassembler des indices, remonter à la source de chaque détail et préparer une carte ensemble.
+Tracez une route maritime entre les îles de Hoenn. Longez le bord du premier étage d’Aincrad. Ou partez du village que vous avez dessiné dans un carnet.
+
+Avec WorldCompiler et votre propre IA, vous pouvez cartographier l’univers d’un roman, d’un anime, d’un jeu vidéo ou un monde de votre invention. Vous gardez les indices et leurs sources sur votre ordinateur pour vérifier chaque détail.
+
+Si le cœur vous en dit, [racontez-nous où vous iriez](https://github.com/blessyou617/WorldCompiler/discussions). Quelqu’un rêve peut-être de tracer la même route que vous.
 
 ## Un seul message pour commencer
 
@@ -498,7 +524,7 @@ Arrêtez le serveur avec Ctrl+C. Avant de passer à une autre copie du projet, s
 
 Suivez l’[exercice de reprise de Lanwan](examples/lanwan/README.md) pour retrouver une version figée de la carte et proposer une correction sans écraser les travaux précédents. Lanwan et Mist Isles sont deux exercices fictifs. Les dossiers contiennent les descriptions rédigées pour ces exercices, sans livres ni pages numérisées à consulter.
 
-[Décisions fondatrices](docs/constitution.md) · [Présentation du produit](docs/product.md) · [Feuille de route](docs/roadmap.md) · [Fonctionnalités vérifiées](docs/status.md) · [Contribuer](AGENTS.md)
+[Décisions fondatrices](docs/constitution.md) · [Présentation du produit](docs/product.md) · [Feuille de route](docs/roadmap.md) · [Fonctionnalités vérifiées](docs/status.md) · [Guide pour l’IA](AGENTS.md) · [Contribuer](CONTRIBUTING.md)
 
 </details>
 
@@ -519,7 +545,11 @@ Suivez l’[exercice de reprise de Lanwan](examples/lanwan/README.md) pour retro
   </picture>
 </p>
 
-Wandere am Rand der ersten Ebene von Aincrad entlang. Zeichne einen Seeweg durch die Inselwelt von Hoenn ein. Oder fang mit dem Dorf an, das du in deinem Notizbuch skizziert hast. In WorldCompiler kannst du gemeinsam mit deiner KI Hinweise sammeln, jedes Detail bis zur Quelle zurückverfolgen und eine Karte planen.
+Wandere am Rand der ersten Ebene von Aincrad entlang. Zeichne einen Seeweg durch die Inselwelt von Hoenn ein. Oder fang mit dem Dorf an, das du in deinem Notizbuch skizziert hast.
+
+Mit WorldCompiler und deiner eigenen KI kannst du eine Welt aus einem Roman, einem Anime oder einem Spiel kartieren oder dir selbst eine ausdenken. Auf deinem Rechner sammelst du Hinweise und Quellen, damit du jedes Detail nachprüfen kannst.
+
+Wenn du magst, [erzähl uns, wohin du aufbrechen würdest](https://github.com/blessyou617/WorldCompiler/discussions). Vielleicht möchte jemand mit dir den Weg dorthin zeichnen.
 
 ## Eine Nachricht genügt
 
@@ -559,7 +589,7 @@ Mit Strg+C beendest du den Server. Sichere den gesamten Ordner `worlds/`, bevor 
 
 Mit der [Anleitung zur Übernahme von Lanwan](examples/lanwan/README.md) kannst du eine festgeschriebene Kartenversion wiederherstellen und eine Korrektur vorschlagen, ohne frühere Arbeiten zu überschreiben. Lanwan und Mist Isles sind fiktive Übungswelten. Die Unterlagen enthalten eigens für die Übungen verfasste Beschreibungen. Es gibt dazu keine Originalbücher oder Scans.
 
-[Grundsatzentscheidungen](docs/constitution.md) · [Produkt](docs/product.md) · [Roadmap](docs/roadmap.md) · [Geprüfter Funktionsumfang](docs/status.md) · [Mitwirken](AGENTS.md)
+[Grundsatzentscheidungen](docs/constitution.md) · [Produkt](docs/product.md) · [Roadmap](docs/roadmap.md) · [Geprüfter Funktionsumfang](docs/status.md) · [Anleitung für die KI](AGENTS.md) · [Mitwirken](CONTRIBUTING.md)
 
 </details>
 

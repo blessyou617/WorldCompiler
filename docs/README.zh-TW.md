@@ -12,7 +12,9 @@
 
 從豐緣的港口啟航，怎麼走才能避開暗礁？沿著艾恩葛朗特第一層的外緣走一圈，要花幾天？也許你想去的地方，只在童年時畫過的一張草圖上。
 
-WorldCompiler 讓你和自己的 AI 一起考證這個世界。給它一個名字，讓它去比對資料，逐步把地點和路線標在地圖上。
+不論是小說、動漫、遊戲裡的世界，還是你自己的原創世界，都能在 WorldCompiler 的本機工作台上和慣用的 AI 一起繪製地圖。AI 幫你比對線索，你可以隨時查閱地點和路線的出處。
+
+想找個旅伴嗎？來[討論區](https://github.com/blessyou617/WorldCompiler/discussions)聊聊你最想走的那條路，還有你期待在轉角遇見的風景。
 
 ## 把這段話直接傳給 AI
 
@@ -52,7 +54,7 @@ AI 會先尋找同一個世界的專案，在本機接續可沿用的成果。�
 
 [嵐灣交接演練](../examples/lanwan/README.md) 示範如何還原舊版地圖並獨立提出修訂。嵐灣和霧潮群島均為虛構範例。
 
-[創始決定](constitution.md) · [產品方向](product.md) · [發展路線](roadmap.md) · [驗證紀錄](status.md) · [參與開發](../AGENTS.md)
+[創始決定](constitution.md) · [產品方向](product.md) · [發展路線](roadmap.md) · [驗證紀錄](status.md) · [貢獻指南](../CONTRIBUTING.md) · [AI 工作指南](../AGENTS.md)
 
 </details>
 

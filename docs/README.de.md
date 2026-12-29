@@ -10,7 +10,11 @@
 
 **Wenn du eine deiner Lieblingswelten betreten könntest, wohin würdest du zuerst gehen?**
 
-Wandere am Rand der ersten Ebene von Aincrad entlang. Zeichne einen Seeweg durch die Inselwelt von Hoenn ein. Oder fang mit dem Dorf an, das du in deinem Notizbuch skizziert hast. In WorldCompiler kannst du gemeinsam mit deiner KI Hinweise sammeln, jedes Detail bis zur Quelle zurückverfolgen und eine Karte planen.
+Wandere am Rand der ersten Ebene von Aincrad entlang. Zeichne einen Seeweg durch die Inselwelt von Hoenn ein. Oder fang mit dem Dorf an, das du in deinem Notizbuch skizziert hast.
+
+Mit WorldCompiler und deiner eigenen KI kannst du eine Welt aus einem Roman, einem Anime oder einem Spiel kartieren oder dir selbst eine ausdenken. Auf deinem Rechner sammelst du Hinweise und Quellen, damit du jedes Detail nachprüfen kannst.
+
+Wenn du magst, [erzähl uns, wohin du aufbrechen würdest](https://github.com/blessyou617/WorldCompiler/discussions). Vielleicht möchte jemand mit dir den Weg dorthin zeichnen.
 
 ## Eine Nachricht genügt
 
@@ -50,7 +54,7 @@ Mit Strg+C beendest du den Server. Sichere den gesamten Ordner `worlds/`, bevor 
 
 Mit der [Anleitung zur Übernahme von Lanwan](../examples/lanwan/README.md) kannst du eine festgeschriebene Kartenversion wiederherstellen und eine Korrektur vorschlagen, ohne frühere Arbeiten zu überschreiben. Lanwan und Mist Isles sind fiktive Übungswelten. Die Unterlagen enthalten eigens für die Übungen verfasste Beschreibungen. Es gibt dazu keine Originalbücher oder Scans.
 
-[Grundsatzentscheidungen](constitution.md) · [Produkt](product.md) · [Roadmap](roadmap.md) · [Geprüfter Funktionsumfang](status.md) · [Mitwirken](../AGENTS.md)
+[Grundsatzentscheidungen](constitution.md) · [Produkt](product.md) · [Roadmap](roadmap.md) · [Geprüfter Funktionsumfang](status.md) · [Anleitung für die KI](../AGENTS.md) · [Mitwirken](../CONTRIBUTING.md)
 
 </details>
 

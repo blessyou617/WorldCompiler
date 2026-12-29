@@ -6,7 +6,13 @@ Continue from the existing checkout. See the [update notes](../CHANGELOG.md) for
 
 All nine README prompts now work as text without a name substitution. The [AI setup guide](agent-api.md) assigns local preparation to the assistant. The [mapping guide](mapping-guide.md) distinguishes a local workspace from the shared map it builds on and preserves a choice to work independently. These are instructions for the owner's AI. The workbench remains in Simplified Chinese and has no automatic remote matching or synchronization. The [roadmap](roadmap.md) leaves a website and public index undecided.
 
-This revision covers guidance and static prompt checks. No onboarding rehearsal or external collaboration was performed. An open question for future collaboration work is how two independent contributions can preserve their parent revision and resolve overlapping changes.
+## Public discovery and participation
+
+The repository has a bilingual description, nine topics and [Discussions](https://github.com/blessyou617/WorldCompiler/discussions) enabled. The nine homepage editions invite people to share a place they care about. The [contribution guide](../CONTRIBUTING.md) covers joining a world, sharing a method or improving the workbench. The Ideas category accepts a single free-form response. No starter issues or example worlds were published in this change.
+
+Anonymous GitHub repository searches returned WorldCompiler for `topic:worldbuilding topic:cartography topic:ai-agents`, `"fictional worlds" map AI in:description` and `小说 地图 考据 AI in:description`. These are observations from one search session. Rankings can change and assistants choose their own search strategies. The [mapping guide](mapping-guide.md) describes an optional `worldcompiler-world` topic for independently published maps. No cross-repository match or shared map has been verified.
+
+The Ideas, Show and tell and Q&A pages were accessible without sign-in. Posting requires a GitHub account. The homepage link checks, 91 Python tests and 9 Node 22 tests passed. Next, check whether a reader can find a compatible, independently shared map by an alternate name and continue its work with proper credit.
 
 ## Repository homepage and world tour
 
@@ -14,9 +20,9 @@ Edit the standalone `docs/README.<language>.md` files, then run `python docs/bui
 
 Each edition pairs its prompt with a localized [eight-stop tour](artwork.md). Both animated formats have 208 frames at 1240 × 534 and loop every 12.8 seconds. Chrome requested all nine images even with panels closed. WebP reduces the combined transfer from 24.17 MB of GIFs to 6.25 MB. Reduced motion selects nine still JPEGs instead.
 
-GitHub's Markdown rendering API retained the nine panels and 72 same-page links. In a local preview of that output, Chrome switched between all pairs of languages without leaving the page. Tests covered 320 and 920 pixel containers, direct links, manual disclosure and reduced motion. The preview also used the repository's page layout at 390 and 1440 pixels. All 90 Python tests and 9 view tests on Node 22 passed.
+GitHub's Markdown rendering API retained the nine panels and 72 same-page links. In a local preview of that output, Chrome switched between all pairs of languages without leaving the page. Tests covered 320 and 920 pixel containers, direct links, manual disclosure and reduced motion. Chrome also opened all nine languages and the Simplified Chinese deep link on the published repository homepage at 390 and 1440 pixels.
 
-Check the published homepage after the next push and test fragment navigation in other browsers. Redistribution terms for the first six illustrations remain unverified. See the [credits and limitations](artwork.md).
+Fragment navigation in other browsers remains untested. Redistribution terms for the first six illustrations remain unverified. See the [credits and limitations](artwork.md).
 
 ## Improvements proposed by world builders
 

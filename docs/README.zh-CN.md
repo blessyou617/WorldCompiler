@@ -12,7 +12,9 @@
 
 沿着艾因格朗特第一层的外缘走一圈，要花几天？从丰缘的港口出海，哪条航线能绕开暗礁？也许你想去的地方，只在自己小时候画的一张草图上。
 
-WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字，AI 去找资料、比对线索，逐步把地点和路线标到地图上。
+想把小说、动漫或游戏里的世界画成地图？告诉你的 AI 一个世界的名字，也可以从自己的原创世界开始。AI 会比对章节、画面和地图里的线索。在 WorldCompiler 的本地工作台上，你能看到每个地点和每条路线的依据，还有哪些地方说不准。
+
+想找人同行？来[讨论区](https://github.com/blessyou617/WorldCompiler/discussions)聊聊你最想走的那条路，还有你期待在转弯处看到的风景。
 
 [查看本次更新说明](../CHANGELOG.md)
 
@@ -56,7 +58,7 @@ WorldCompiler 让你和自己的 AI 一起考据这个世界。你给出名字�
 
 [岚湾交接演练](../examples/lanwan/README.md) 展示如何恢复旧版地图、在独立记录中提出修订。岚湾与雾潮群岛都是虚构示例。
 
-[创始决定](constitution.md) · [产品方向](product.md) · [长期路线](roadmap.md) · [验证记录](status.md) · [参与开发](../AGENTS.md)
+[创始决定](constitution.md) · [产品方向](product.md) · [长期路线](roadmap.md) · [验证记录](status.md) · [贡献指南](../CONTRIBUTING.md) · [AI 工作指南](../AGENTS.md)
 
 </details>
 

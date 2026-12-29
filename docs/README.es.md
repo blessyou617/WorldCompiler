@@ -10,7 +10,11 @@
 
 **Si pudieras entrar en tu mundo favorito, ¿adónde irías primero?**
 
-Traza una ruta por mar entre las islas de Hoenn. Recorre a pie el borde del primer piso de Aincrad. O empieza por el pueblo que dibujaste en un cuaderno. Con WorldCompiler puedes reunir pistas, rastrear el origen de cada detalle y planear el mapa junto a tu IA.
+Traza una ruta por mar entre las islas de Hoenn. Recorre a pie el borde del primer piso de Aincrad. O empieza por el pueblo que dibujaste en un cuaderno.
+
+Con WorldCompiler y tu propia IA puedes trazar el mapa de una novela, un anime, un videojuego o un mundo que inventaste. En tu equipo guardas las pistas y las fuentes para comprobar cada detalle.
+
+Si te apetece, [cuéntanos adónde irías](https://github.com/blessyou617/WorldCompiler/discussions). Quizá alguien más quiera dibujar contigo el camino hasta allí.
 
 ## Basta con un mensaje
 
@@ -50,7 +54,7 @@ Detén el servidor con Ctrl+C. Antes de pasar a otra copia del proyecto, haz una
 
 La [guía de Lanwan](../examples/lanwan/README.md) te enseña a recuperar una versión fija del mapa y proponer una corrección sin sobrescribir el trabajo anterior. Lanwan y Mist Isles son ejercicios ficticios. Las descripciones se crearon para estos ejercicios y no proceden de libros ni de documentos escaneados.
 
-[Decisiones fundacionales](constitution.md) · [Producto](product.md) · [Hoja de ruta](roadmap.md) · [Alcance verificado](status.md) · [Cómo contribuir](../AGENTS.md)
+[Decisiones fundacionales](constitution.md) · [Producto](product.md) · [Hoja de ruta](roadmap.md) · [Alcance verificado](status.md) · [Guía para la IA](../AGENTS.md) · [Cómo contribuir](../CONTRIBUTING.md)
 
 </details>
 

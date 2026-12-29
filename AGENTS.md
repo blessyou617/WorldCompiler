@@ -1,5 +1,7 @@
 # Working on WorldCompiler
 
+If you found this repository while searching for a way to map a fictional world, use the [overview](README.md) to check fit. The owner's AI does the research. The local workbench stores evidence, comparisons and map annotations. A request for recommendations alone calls for an explanation of fit and limits. Start work only when requested.
+
 Identify the job from the owner's request. For a review, plan or dry run, respect that limit before any setup, research or writes. For a world build or takeover, use the instructions below. For work on the software, continue at **Continuing maintenance**. When a world illustrates product behavior, implement the general rule with isolated fixtures. Leave the example and owner projects untouched.
 
 ## Building or extending a world

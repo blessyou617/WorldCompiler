@@ -10,13 +10,17 @@
 
 **If you could step into a world you love, where would you go first?**
 
-Walk the rim of Aincrad’s first floor. Chart a sea route through Hoenn. Or start with the village you sketched in a notebook. WorldCompiler gives you and your AI a place to collect clues, trace each detail to its source and plan a map together.
+Walk the rim of Aincrad’s first floor. Chart a sea route through Hoenn. Or start with the village you sketched in a notebook.
+
+WorldCompiler is a local worldbuilding workbench for mapping fictional worlds. Bring a game, an anime, a manga, a novel or a world of your own. Your AI compares clues across chapters, scenes and maps. Together you can trace a road back to its source and leave a map someone else can continue.
+
+Looking for company? [Tell us which road you’d take](https://github.com/blessyou617/WorldCompiler/discussions) and what you hope to see around the bend. Someone else may be dreaming of the same journey.
 
 [What's new in WorldCompiler](../CHANGELOG.md)
 
 ## Start with one prompt
 
-Send this as written to an AI that can edit files and run commands on your computer. You can add a world name, an edition or a favorite place now, or tell your AI when it asks.
+Send this to an AI that can edit files and run commands on your computer. It can follow the [agent guide](../AGENTS.md) from just a world name. Add a favorite place now or wait for it to ask.
 
 ```text
 Help me build a world using AGENTS.md at https://github.com/blessyou617/WorldCompiler
@@ -48,13 +52,15 @@ Stop the server with Ctrl+C. Back up the entire `worlds/` folder before changing
 </details>
 
 <details>
-<summary><strong>How the project works</strong></summary>
+<summary><strong>How mapmakers and AI agents work together</strong></summary>
 
-[Local workbench](workbench.md) · [Mapping guide](mapping-guide.md) · [Reuse maps, data and tools](reuse.md) · [Share a tool on GitHub](tool-sharing.md) · [AI interface](agent-api.md) · [Base map agreement](base-map.md)
+The [mapping guide](mapping-guide.md) covers fictional geography, from checking the scale of fantasy maps to comparing different editions of the same place. The [scene guide](scene-guide.md) connects a view you remember to the terrain, weather and light that could make it possible.
+
+[Local workbench](workbench.md) · [Reuse maps, data and tools](reuse.md) · [Share a tool on GitHub](tool-sharing.md) · [AI interface](agent-api.md) · [Base map agreement](base-map.md)
 
 Follow the [Lanwan handoff](../examples/lanwan/README.md) to recover a frozen map and propose a correction without overwriting earlier work. Both Lanwan and Mist Isles are fictional exercises. The packets contain descriptions supplied for the exercise, with no underlying books or scans.
 
-[Founding decisions](constitution.md) · [Product](product.md) · [Roadmap](roadmap.md) · [Verified scope](status.md) · [Contributing](../AGENTS.md)
+[Founding decisions](constitution.md) · [Product](product.md) · [Roadmap](roadmap.md) · [Verified scope](status.md) · [Contributing](../CONTRIBUTING.md)
 
 </details>
 

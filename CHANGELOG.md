@@ -1,5 +1,9 @@
 # WorldCompiler updates
 
+## Find people who want to map the same world
+
+Every homepage language now links to [Discussions](https://github.com/blessyou617/WorldCompiler/discussions). Bring a place you remember, share a map or find someone who knows the same road. The [contribution guide](CONTRIBUTING.md) covers private work, public collaboration and changes to WorldCompiler. The [mapping guide](docs/mapping-guide.md) adds an optional GitHub topic for public world projects and shows how to search for maps with or without it.
+
 ## Explore eight worlds in nine languages
 
 Choose a language on the [repository homepage](https://github.com/blessyou617/WorldCompiler) to switch the tour, introduction and AI prompt in place. Each edition includes localized place names and a still image for reduced motion. The eight stops now take 12.8 seconds per loop, down from 19.6. See the [image credits](docs/artwork.md).

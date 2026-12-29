@@ -1,0 +1,13 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us about a world you love or one you imagined. A single sentence in any language is welcome.
+        A world name in the title helps fellow travelers find you. Please keep private material off this public page.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you love to explore or build?
+      placeholder: I want to follow the old coast road before the harbor flooded. Does anyone remember where it went?
+    validations:
+      required: true
